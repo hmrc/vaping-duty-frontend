@@ -20,8 +20,6 @@ import com.google.inject.{Inject, Singleton}
 import connectors.returns.ObligationsConnector
 import models.identifiers.{PeriodKey, VpdId}
 import models.obligations.Obligation
-import models.returns.ReturnsUserAnswers
-import queries.returns.ObligationsQuery
 import uk.gov.hmrc.http.HeaderCarrier
 
 import scala.concurrent.{ExecutionContext, Future}
@@ -33,13 +31,6 @@ class ObligationService @Inject()(
 
   def getObligations(vpdId: VpdId)(using HeaderCarrier): Future[Seq[Obligation]] =
     obligationsConnector.getObligations(vpdId)
-
-  // Uses the obligations saved in the user answers when present, falling back to the Obligations API
-  def getObligations(userAnswers: ReturnsUserAnswers, vpdId: VpdId)(using HeaderCarrier): Future[Seq[Obligation]] =
-    userAnswers.get(ObligationsQuery) match {
-      case Some(obligations) => Future.successful(obligations)
-      case None              => getObligations(vpdId)
-    }
 
   def getObligationByPeriodKey(vpdId: VpdId, periodKey: PeriodKey)
                               (using HeaderCarrier): Future[Option[Obligation]] =

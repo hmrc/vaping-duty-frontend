@@ -42,7 +42,7 @@ class YourDetailsCheckAnswersControllerSpec extends SpecBase with MockitoSugar {
 
   private def stubbedObligationService(): ObligationService = {
     val mockObligationService = mock[ObligationService]
-    when(mockObligationService.getObligations(any(), any())(using any()))
+    when(mockObligationService.getObligations(any())(using any()))
       .thenReturn(Future.successful(Seq(openObligation(periodKey))))
     mockObligationService
   }

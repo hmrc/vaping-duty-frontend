@@ -38,7 +38,7 @@ class YourDetailsServiceSpec extends SpecBase with MockitoSugar {
 
   private def serviceWith(obligations: Seq[Obligation]): YourDetailsService = {
     val mockObligationService = mock[ObligationService]
-    when(mockObligationService.getObligations(any(), any())(using any()))
+    when(mockObligationService.getObligations(any())(using any()))
       .thenReturn(Future.successful(obligations))
     new YourDetailsService(mockObligationService)
   }
