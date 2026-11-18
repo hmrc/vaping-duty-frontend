@@ -18,9 +18,9 @@ package controllers.returns.submit.yourdetails
 
 import base.SpecBase
 import forms.returns.yourdetails.YourBusinessEmailFormProvider
-import models.identifiers.PeriodKey
-import models.returns.ReturnsUserAnswers
 import models.{CheckMode, NormalMode}
+import models.identifiers.{PeriodKey, VpdId}
+import models.returns.ReturnsUserAnswers
 import navigation.{ReturnsFakeNavigator, ReturnsNavigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
@@ -51,7 +51,7 @@ class YourBusinessEmailControllerSpec extends SpecBase with MockitoSugar {
 
   private def stubbedObligationService(): ObligationService = {
     val mockObligationService = mock[ObligationService]
-    when(mockObligationService.getObligations(any())(using any()))
+    when(mockObligationService.getObligations(any[VpdId]())(using any()))
       .thenReturn(Future.successful(Seq(openObligation(periodKey))))
     mockObligationService
   }
@@ -120,7 +120,7 @@ class YourBusinessEmailControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
-        verify(mockObligationService, never()).getObligations(any())(using any())
+        verify(mockObligationService, never()).getObligations(any[VpdId]())(using any())
       }
     }
 
@@ -183,7 +183,7 @@ class YourBusinessEmailControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to return submission recovery for a GET when adjustments are eligible and not yet complete" in {
       val mockObligationService = mock[ObligationService]
-      when(mockObligationService.getObligations(any())(using any()))
+      when(mockObligationService.getObligations(any[VpdId]())(using any()))
         .thenReturn(Future.successful(Seq(openObligation(periodKey), fulfilledObligation(PeriodKey("26KE")))))
 
       val application = appWith(Some(tasksCompleted), mockObligationService).build()
