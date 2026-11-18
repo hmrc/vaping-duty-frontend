@@ -16,8 +16,8 @@
 
 package controllers.returns.submit
 
-import controllers.actions.{ApprovedVapingManufacturerAuthAction, CheckInsolvencyAction}
 import controllers.actions.returns.*
+import controllers.actions.{ApprovedVapingManufacturerAuthAction, CheckInsolvencyAction}
 import models.NormalMode
 import navigation.ReturnsNavigator
 import pages.returns.DeclarationPage
@@ -45,9 +45,12 @@ class DeclarationController @Inject()(
   def onPageLoad(): Action[AnyContent] = (identify andThen checkInsolvency andThen getData andThen requireData).async {
     implicit request =>
       declarationService
-        .buildViewModel(request.enrolmentVpdId, request.periodKey, request.userAnswers).map(vm =>
-          Ok(view(vm))
-        )
+        .buildViewModel(request.enrolmentVpdId, request.periodKey, request.userAnswers).map {
+          case Some(vm) => Ok(view(vm))
+          case None =>
+            Redirect(s"${controllers.returns.submit.routes.ReturnSubmissionRecoveryController.onPageLoad().url}" +
+              s"?period=${request.periodKey.value}")
+        }
   }
 
   def onSubmit(): Action[AnyContent] = (identify andThen getData andThen requireData).async {
