@@ -20,7 +20,7 @@ import com.google.inject.{Inject, Singleton}
 import models.TaskStatus
 import models.emailverification.ErrorModel
 import models.identifiers.{PeriodKey, VpdId}
-import models.obligations.ObligationDetails
+import models.obligations.Obligation
 import models.requests.returns.ReturnsDataRequest
 import models.returns.{AdjustmentsEligibility, ReturnsUserAnswers}
 import play.api.Logging
@@ -72,8 +72,8 @@ class DeclarationService @Inject()(
       Left(ErrorModel(INTERNAL_SERVER_ERROR, SUBMIT_RETURN_FAILED_MESSAGE))
     }
     
-  private def readyToSubmit(userAnswers: ReturnsUserAnswers, obligations: Seq[ObligationDetails]) = {
-    TaskStatusService.allTasksCompleted(userAnswers, AdjustmentsEligibility.fromObligationDetails(obligations)) &&
+  private def readyToSubmit(userAnswers: ReturnsUserAnswers, obligations: Seq[Obligation]) = {
+    TaskStatusService.allTasksCompleted(userAnswers, AdjustmentsEligibility.fromObligations(obligations)) &&
       TaskStatusService.yourDetailsSubTaskStatus(userAnswers) == TaskStatus.Completed
   }    
 }
