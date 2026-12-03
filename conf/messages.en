@@ -671,6 +671,15 @@ payments.manageCentralAssessment.legend = What you need to do
 payments.manageCentralAssessment.submitReturn = Submit my return
 payments.manageCentralAssessment.payCharge = Pay central assessment charge
 payments.manageCentralAssessment.error.required = Select what you need to do
+
+payments.payCentralAssessment.title = Pay central assessment charge
+payments.payCentralAssessment.heading = Pay central assessment charge
+payments.payCentralAssessment.p1 = You must still submit your return for {0} after making this payment.
+payments.payCentralAssessment.p2 = If your return shows a different amount than this central assessment, you will:
+payments.payCentralAssessment.bullet1 = get credit back if you owe less duty
+payments.payCentralAssessment.bullet2 = need to pay the difference if you owe more duty
+payments.payCentralAssessment.inset = Any late payment interest will be calculated after you pay this charge and added to your outstanding payments.
+payments.payCentralAssessment.payNow = Pay now
 payments.viewPayments.noPayments = You do not currently have any payments due.
 payments.viewPayments.status.due = Due
 payments.viewPayments.status.overdue = Overdue

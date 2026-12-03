@@ -640,6 +640,15 @@ payments.manageCentralAssessment.legend = Yr hyn y mae angen i chi ei wneud
 payments.manageCentralAssessment.submitReturn = Cyflwyno fy natganiad
 payments.manageCentralAssessment.payCharge = Talu’r tâl yn sgil asesiad canolog
 payments.manageCentralAssessment.error.required = Dewiswch yr hyn y mae angen i chi ei wneud
+
+payments.payCentralAssessment.title = Talu’r tâl yn sgil asesiad canolog
+payments.payCentralAssessment.heading = Talu’r tâl yn sgil asesiad canolog
+payments.payCentralAssessment.p1 = Ar ôl gwneud y taliad hwn, bydd dal i fod angen i chi gyflwyno’ch Datganiad ar gyfer mis {0}.
+payments.payCentralAssessment.p2 = Os yw’ch Datganiad yn dangos swm sy’n wahanol i’r asesiad canolog hwn, byddwch:
+payments.payCentralAssessment.bullet1 = yn cael credyd yn ôl os oes arnoch lai o doll
+payments.payCentralAssessment.bullet2 = yn gorfod talu’r gwahaniaeth os oes arnoch fwy o doll
+payments.payCentralAssessment.inset = Bydd unrhyw log am dalu’n hwyr yn cael ei gyfrifo ar ôl i chi dalu’r tâl hwn, a chaiff ei ychwanegu at y taliadau sydd heb eu talu.
+payments.payCentralAssessment.payNow = Talu nawr
 payments.viewPayments.noPayments = Nid oes gennych daliadau sydd heb eu talu.
 payments.viewPayments.status.due = Yn ddyledus
 payments.viewPayments.status.overdue = Yn hwyr

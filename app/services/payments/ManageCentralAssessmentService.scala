@@ -19,7 +19,7 @@ package services.payments
 import models.ChargeReference
 import models.emailverification.ErrorModel
 import models.identifiers.{PeriodKey, VpdId}
-import models.payments.{ManageCentralAssessment, OutstandingPayment}
+import models.payments.ManageCentralAssessment
 import models.returns.ReturnsUserAnswers
 import pages.payments.ManageCentralAssessmentPage
 import play.api.Logging
@@ -43,27 +43,11 @@ class ManageCentralAssessmentService @Inject()(
   // Builds the page view model for the central assessment, only when it was raised for the given period
   def buildViewModel(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
                     (using HeaderCarrier, Messages): Future[Either[ErrorModel, ManageCentralAssessmentViewModel]] =
-    getCentralAssessment(vpdId, chargeReference, periodKey).map(_.flatMap { payment =>
+    financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).map(_.flatMap { payment =>
       ManageCentralAssessmentViewModel(payment, periodKey, returnsDateUtils).toRight(
         ErrorModel(NOT_FOUND, s"Central assessment for charge reference ${chargeReference.value} has no period")
       )
     })
-
-  private def getCentralAssessment(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
-                                  (using HeaderCarrier): Future[Either[ErrorModel, OutstandingPayment]] =
-    financialDataService.getCentralAssessment(vpdId, chargeReference)
-      .map {
-        case Some(payment) if payment.periodKey.contains(periodKey.value) =>
-          Right(payment)
-        case Some(_) =>
-          Left(ErrorModel(NOT_FOUND, s"Central assessment for charge reference ${chargeReference.value} is not for period ${periodKey.value}"))
-        case None =>
-          Left(ErrorModel(NOT_FOUND, s"No central assessment found for charge reference ${chargeReference.value}"))
-      }
-      .recover { case e: Exception =>
-        logger.warn(s"[ManageCentralAssessmentService][getCentralAssessment] Error retrieving financial data. Message: ${e.getMessage}")
-        Left(ErrorModel(INTERNAL_SERVER_ERROR, s"Error retrieving central assessment for charge reference ${chargeReference.value}"))
-      }
 
   // Saves the answer against the returns user answers for the assessed period, creating them if the return has not been started
   def saveAnswer(userAnswers: Option[ReturnsUserAnswers], vpdId: VpdId, periodKey: PeriodKey, answer: ManageCentralAssessment)

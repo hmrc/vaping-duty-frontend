@@ -39,7 +39,7 @@ object ManageCentralAssessmentViewModel {
       ManageCentralAssessmentViewModel(
         chargeReference = payment.chargeReference,
         periodKey       = periodKey,
-        periodDisplay   = s"${returnsDateUtils.getMonthMessage(periodFromDate.getMonth)} ${periodFromDate.getYear}",
+        periodDisplay   = CentralAssessmentPeriod.display(periodFromDate, returnsDateUtils),
         amount          = CurrencyFormatter.currencyFormat(payment.amountDue),
         radioItems      = ManageCentralAssessment.options
       )

@@ -40,7 +40,7 @@ class ManageCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEac
 
   private val chargeReference = testCentralAssessmentPayment.chargeReference
   private val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
-  private val otherPeriodKey = PeriodKey("26KJ")
+  private val lookupError = ErrorModel(NOT_FOUND, "No central assessment found")
   private val expectedViewModel =
     ManageCentralAssessmentViewModel(testCentralAssessmentPayment, centralAssessmentPeriodKey, returnsDateUtils).value
   private val saveError = ErrorModel(INTERNAL_SERVER_ERROR, "Unexpected error setting user answers, status: 500")
@@ -53,56 +53,29 @@ class ManageCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEac
   "buildViewModel" - {
 
     "must return the view model when the central assessment was raised for the given period" in {
-      when(mockFinancialDataService.getCentralAssessment(eqTo(vpdId), eqTo(chargeReference))(using any()))
-        .thenReturn(Future.successful(Some(testCentralAssessmentPayment)))
+      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqTo(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
+        .thenReturn(Future.successful(Right(testCentralAssessmentPayment)))
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
         result mustBe Right(expectedViewModel)
       }
     }
 
-    "must return a not found error when no central assessment exists for the charge reference" in {
-      when(mockFinancialDataService.getCentralAssessment(eqTo(vpdId), eqTo(chargeReference))(using any()))
-        .thenReturn(Future.successful(None))
+    "must return the error when the central assessment cannot be found for the period" in {
+      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqTo(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
+        .thenReturn(Future.successful(Left(lookupError)))
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
-        result.left.map(_.status) mustBe Left(NOT_FOUND)
-      }
-    }
-
-    "must return a not found error when the central assessment was raised for a different period" in {
-      when(mockFinancialDataService.getCentralAssessment(eqTo(vpdId), eqTo(chargeReference))(using any()))
-        .thenReturn(Future.successful(Some(testCentralAssessmentPayment)))
-
-      whenReady(service.buildViewModel(vpdId, chargeReference, otherPeriodKey)) { result =>
-        result.left.map(_.status) mustBe Left(NOT_FOUND)
-      }
-    }
-
-    "must return a not found error when the central assessment has no period" in {
-      when(mockFinancialDataService.getCentralAssessment(eqTo(vpdId), eqTo(chargeReference))(using any()))
-        .thenReturn(Future.successful(Some(testCentralAssessmentPayment.copy(periodKey = None))))
-
-      whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
-        result.left.map(_.status) mustBe Left(NOT_FOUND)
+        result mustBe Left(lookupError)
       }
     }
 
     "must return a not found error when the central assessment has no period from date" in {
-      when(mockFinancialDataService.getCentralAssessment(eqTo(vpdId), eqTo(chargeReference))(using any()))
-        .thenReturn(Future.successful(Some(testCentralAssessmentPayment.copy(periodFromDate = None))))
+      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqTo(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
+        .thenReturn(Future.successful(Right(testCentralAssessmentPayment.copy(periodFromDate = None))))
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
         result.left.map(_.status) mustBe Left(NOT_FOUND)
-      }
-    }
-
-    "must return an internal server error when the financial data cannot be retrieved" in {
-      when(mockFinancialDataService.getCentralAssessment(eqTo(vpdId), eqTo(chargeReference))(using any()))
-        .thenReturn(Future.failed(new RuntimeException("Connector error")))
-
-      whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
-        result.left.map(_.status) mustBe Left(INTERNAL_SERVER_ERROR)
       }
     }
   }

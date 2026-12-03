@@ -18,8 +18,11 @@ package services.payments
 
 import connectors.payments.FinancialDataConnector
 import models.ChargeReference
-import models.identifiers.VpdId
+import models.emailverification.ErrorModel
+import models.identifiers.{PeriodKey, VpdId}
 import models.payments.{OutstandingPayment, PaymentsResponse}
+import play.api.Logging
+import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND}
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.vapingdutyfinance.models.MainTransactionType
 
@@ -29,7 +32,7 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class FinancialDataService @Inject()(
                                       connector: FinancialDataConnector
-                                    )(using ExecutionContext) {
+                                    )(using ExecutionContext) extends Logging {
 
   def getPayments(vpdId: VpdId)(using HeaderCarrier): Future[PaymentsResponse] =
     connector.getPayments(vpdId)
@@ -50,6 +53,23 @@ class FinancialDataService @Inject()(
         payment.chargeReference == chargeReference && payment.mainTransaction == MainTransactionType.CentralAssessment
       }
     }
+
+  // Returns the central assessment for the charge reference, only when it was raised for the given period
+  def getCentralAssessmentForPeriod(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
+                                   (using HeaderCarrier): Future[Either[ErrorModel, OutstandingPayment]] =
+    getCentralAssessment(vpdId, chargeReference)
+      .map {
+        case Some(payment) if payment.periodKey.contains(periodKey.value) =>
+          Right(payment)
+        case Some(_) =>
+          Left(ErrorModel(NOT_FOUND, s"Central assessment for charge reference ${chargeReference.value} is not for period ${periodKey.value}"))
+        case None =>
+          Left(ErrorModel(NOT_FOUND, s"No central assessment found for charge reference ${chargeReference.value}"))
+      }
+      .recover { case e: Exception =>
+        logger.warn(s"[FinancialDataService][getCentralAssessmentForPeriod] Error retrieving financial data. Message: ${e.getMessage}")
+        Left(ErrorModel(INTERNAL_SERVER_ERROR, s"Error retrieving central assessment for charge reference ${chargeReference.value}"))
+      }
 
   def getPaymentDueDate(vpdId: VpdId, chargeReference: ChargeReference)
                        (using HeaderCarrier): Future[Option[LocalDate]] =
