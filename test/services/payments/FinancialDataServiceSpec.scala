@@ -30,6 +30,56 @@ import scala.concurrent.Future
 
 class FinancialDataServiceSpec extends SpecBase {
 
+  "getCentralAssessment" - {
+    "must return the central assessment matching the charge reference" in {
+      val mockConnector = mock[FinancialDataConnector]
+      val service = new FinancialDataService(mockConnector)
+
+      when(mockConnector.getPayments(eqTo(vpdId))(using any()))
+        .thenReturn(Future.successful(testCentralAssessmentPaymentsResponse))
+
+      whenReady(service.getCentralAssessment(vpdId, testCentralAssessmentPayment.chargeReference)) { result =>
+        result mustBe Some(testCentralAssessmentPayment)
+      }
+    }
+
+    "must return None when no outstanding payment matches the charge reference" in {
+      val mockConnector = mock[FinancialDataConnector]
+      val service = new FinancialDataService(mockConnector)
+
+      when(mockConnector.getPayments(eqTo(vpdId))(using any()))
+        .thenReturn(Future.successful(testCentralAssessmentPaymentsResponse))
+
+      whenReady(service.getCentralAssessment(vpdId, ChargeReference("XUNKNOWN000001"))) { result =>
+        result mustBe None
+      }
+    }
+
+    "must return None when the matching outstanding payment is not a central assessment" in {
+      val mockConnector = mock[FinancialDataConnector]
+      val service = new FinancialDataService(mockConnector)
+
+      when(mockConnector.getPayments(eqTo(vpdId))(using any()))
+        .thenReturn(Future.successful(testCentralAssessmentPaymentsResponse))
+
+      whenReady(service.getCentralAssessment(vpdId, testOutstandingPayment.chargeReference)) { result =>
+        result mustBe None
+      }
+    }
+
+    "must propagate errors from the connector" in {
+      val mockConnector = mock[FinancialDataConnector]
+      val service = new FinancialDataService(mockConnector)
+
+      when(mockConnector.getPayments(eqTo(vpdId))(using any()))
+        .thenReturn(Future.failed(new RuntimeException("Connector error")))
+
+      whenReady(service.getCentralAssessment(vpdId, testCentralAssessmentPayment.chargeReference).failed) { exception =>
+        exception.getMessage mustBe "Connector error"
+      }
+    }
+  }
+
   "getPayments" - {
     "must return payments from the connector" in {
       val mockConnector = mock[FinancialDataConnector]

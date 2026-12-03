@@ -21,6 +21,7 @@ import models.ChargeReference
 import models.identifiers.VpdId
 import models.payments.{OutstandingPayment, PaymentsResponse}
 import uk.gov.hmrc.http.HeaderCarrier
+import uk.gov.hmrc.vapingdutyfinance.models.MainTransactionType
 
 import java.time.LocalDate
 import javax.inject.Inject
@@ -41,6 +42,13 @@ class FinancialDataService @Inject()(
           // scalafix:off DisableSyntax.throw
           throw new NoSuchElementException(s"No outstanding payment found for charge reference: ${chargeReference.value}")
         )
+    }
+
+  def getCentralAssessment(vpdId: VpdId, chargeReference: ChargeReference)(using HeaderCarrier): Future[Option[OutstandingPayment]] =
+    getPayments(vpdId).map { payments =>
+      payments.outstanding.find { payment =>
+        payment.chargeReference == chargeReference && payment.mainTransaction == MainTransactionType.CentralAssessment
+      }
     }
 
   def getPaymentDueDate(vpdId: VpdId, chargeReference: ChargeReference)
