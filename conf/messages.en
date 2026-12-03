@@ -650,6 +650,7 @@ payments.viewPayments.table.status = Payment status
 payments.viewPayments.table.action = Action
 payments.viewPayments.table.description.text = Payment
 payments.viewPayments.table.description.interest = Late payment interest
+payments.viewPayments.table.description.central = Central assessment charge
 payments.viewPayments.table.chargeReference = Charge reference
 payments.viewPayments.table.payNow = Pay now
 payments.viewPayments.table.payNow.hidden = amount of {0} due {1}

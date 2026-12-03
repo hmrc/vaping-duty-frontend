@@ -619,6 +619,7 @@ payments.viewPayments.table.status = Statws
 payments.viewPayments.table.action = Camau i’w cymryd
 payments.viewPayments.table.description.text = Taliad
 payments.viewPayments.table.description.interest = Llog am dalu’n hwyr
+payments.viewPayments.table.description.central = Tâl yn sgil asesiad canolog
 payments.viewPayments.table.chargeReference = Cyfeirnod y tâl
 payments.viewPayments.table.payNow = Talu nawr
 payments.viewPayments.table.payNow.hidden = swm o {0} yn ddyledus {1}
