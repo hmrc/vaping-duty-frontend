@@ -18,7 +18,7 @@ package models.payments
 
 import base.SpecBase
 import models.ChargeReference
-import play.api.libs.json.{JsSuccess, Json}
+import play.api.libs.json.{JsString, JsSuccess, Json}
 import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
 
 class OutstandingPaymentSpec extends SpecBase {
@@ -39,6 +39,12 @@ class OutstandingPaymentSpec extends SpecBase {
     "mainTransaction" -> "Return"
   )
 
+  private val CENTRAL_ASSESSMENT_JSON = "CentralAssessment"
+
+  val testCentralAssessmentPayment = testPayment.copy(mainTransaction = MainTransactionType.CentralAssessment)
+
+  val testCentralAssessmentPaymentJson = testPaymentJson + ("mainTransaction" -> JsString(CENTRAL_ASSESSMENT_JSON))
+
   "OutstandingPayment" - {
     "must serialize to JSON correctly" in {
       Json.toJson(testPayment) mustBe testPaymentJson
@@ -51,6 +57,14 @@ class OutstandingPaymentSpec extends SpecBase {
     "must handle round-trip serialization" in {
       val json = Json.toJson(testPayment)
       json.as[OutstandingPayment] mustBe testPayment
+    }
+
+    "must serialize a central assessment payment to JSON correctly" in {
+      Json.toJson(testCentralAssessmentPayment) mustBe testCentralAssessmentPaymentJson
+    }
+
+    "must deserialize a central assessment payment from JSON correctly" in {
+      testCentralAssessmentPaymentJson.validate[OutstandingPayment] mustBe JsSuccess(testCentralAssessmentPayment)
     }
   }
 }

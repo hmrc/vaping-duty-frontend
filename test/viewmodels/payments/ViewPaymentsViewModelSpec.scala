@@ -61,6 +61,17 @@ class ViewPaymentsViewModelSpec extends SpecBase {
     mainTransaction = MainTransactionType.LatePaymentInterest
   )
 
+  private val centralAssessmentChargeReference = "XG123456789012"
+  private val centralAssessmentAmountInTable = "£3,000.00"
+
+  private val testPaymentOverdueCentralAssessment = OutstandingPayment(
+    chargeReference = ChargeReference(centralAssessmentChargeReference),
+    amountDue = BigDecimal("3000.00"),
+    dueDate = LocalDate.of(2025, 2, 25),
+    status = PaymentStatus.Overdue,
+    mainTransaction = MainTransactionType.CentralAssessment
+  )
+
   private val testPaymentRefund = OutstandingPayment(
     chargeReference = ChargeReference("XF123456789012"),
     amountDue = BigDecimal("-2577.44"),
@@ -160,6 +171,18 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         val descriptionCell = vm.outstandingRows.head(1)
         descriptionCell.content.asHtml.body must include("<strong>Payment</strong>")
         descriptionCell.content.asHtml.body must not include "Late payment interest"
+      }
+
+      "must build a row with the normal bold payment heading for an outstanding payment with MainTransactionType.CentralAssessment" in {
+        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdueCentralAssessment), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+
+        vm.outstandingRows must have size 1
+
+        val descriptionCell = vm.outstandingRows.head(1)
+        descriptionCell.content.asHtml.body must include("<strong>Central assessment charge</strong>")
+        descriptionCell.content.asHtml.body must include(centralAssessmentChargeReference)
+        descriptionCell.content.asHtml.body must not include "Late payment interest"
+        vm.outstandingRows.head(2).content.asHtml.body mustBe centralAssessmentAmountInTable
       }
 
       "must build a refund row for an outstanding payment with a negative amount" in {
