@@ -63,13 +63,15 @@ class ViewPaymentsViewModelSpec extends SpecBase {
 
   private val centralAssessmentChargeReference = "XG123456789012"
   private val centralAssessmentAmountInTable = "£3,000.00"
+  private val centralAssessmentPeriodKey = "25KA"
 
   private val testPaymentOverdueCentralAssessment = OutstandingPayment(
     chargeReference = ChargeReference(centralAssessmentChargeReference),
     amountDue = BigDecimal("3000.00"),
     dueDate = LocalDate.of(2025, 2, 25),
     status = PaymentStatus.Overdue,
-    mainTransaction = MainTransactionType.CentralAssessment
+    mainTransaction = MainTransactionType.CentralAssessment,
+    periodKey = Some(centralAssessmentPeriodKey)
   )
 
   private val testPaymentRefund = OutstandingPayment(
@@ -183,6 +185,29 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         descriptionCell.content.asHtml.body must include(centralAssessmentChargeReference)
         descriptionCell.content.asHtml.body must not include "Late payment interest"
         vm.outstandingRows.head(2).content.asHtml.body mustBe centralAssessmentAmountInTable
+      }
+
+      "must show a manage link instead of a pay now link for an outstanding payment with MainTransactionType.CentralAssessment" in {
+        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdueCentralAssessment), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+        val actionCell = vm.outstandingRows.head(4).content.asHtml.body
+        val manageUrl =
+          s"${controllers.payments.routes.ManageCentralAssessmentController.onPageLoad(ChargeReference(centralAssessmentChargeReference)).url}?period=$centralAssessmentPeriodKey"
+
+        actionCell must include(s"""href="$manageUrl"""")
+        actionCell must include("Manage")
+        actionCell must include("central assessment charge of £3,000")
+        actionCell must not include "Pay now"
+        actionCell must not include "Claim repayment"
+      }
+
+      "must show a pay now link for an outstanding payment with MainTransactionType.CentralAssessment that has no period" in {
+        val noPeriod = testPaymentOverdueCentralAssessment.copy(periodKey = None)
+        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(noPeriod), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+        val actionCell = vm.outstandingRows.head(4).content.asHtml.body
+
+        actionCell must include("Pay now")
+        actionCell must include(s"""href="${controllers.payments.routes.StartPaymentController.startPayment(ChargeReference(centralAssessmentChargeReference)).url}"""")
+        actionCell must not include "Manage"
       }
 
       "must build a refund row for an outstanding payment with a negative amount" in {

@@ -36,6 +36,7 @@ final case class ViewPaymentsViewModel(
 
 object ViewPaymentsViewModel {
   private val govukTag = GovukTag()
+  private val PERIOD_QUERY_PARAM = "period"
 
   def apply(payments: PaymentsResponse, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): ViewPaymentsViewModel = {
     val totalOwed = payments.totalAccountBalance.getOrElse(BigDecimal(0))
@@ -77,11 +78,30 @@ object ViewPaymentsViewModel {
       ),
       TableRow(
         content = HtmlContent(
-          if (isRefund) claimRefundLink(payment, repaymentUrl) else payNowLink(payment, returnsDateUtils)
+          actionLink(payment, isRefund, returnsDateUtils, repaymentUrl)
         )
       )
     )
   }
+
+  private def actionLink(payment: OutstandingPayment, isRefund: Boolean, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): String =
+    if (isRefund) claimRefundLink(payment, repaymentUrl)
+    else centralAssessmentPeriodKey(payment).fold(payNowLink(payment, returnsDateUtils))(periodKey => manageLink(payment, periodKey))
+
+  // Only central assessments raised for a known period can be managed, as the manage page needs the missed return's period
+  private def centralAssessmentPeriodKey(payment: OutstandingPayment): Option[String] =
+    payment.periodKey.filter(_ => payment.mainTransaction == MainTransactionType.CentralAssessment)
+
+  private def manageLink(payment: OutstandingPayment, periodKey: String)(implicit messages: Messages): String =
+    s"""<a href="${routes.ManageCentralAssessmentController.onPageLoad(payment.chargeReference).url}?$PERIOD_QUERY_PARAM=$periodKey" class="govuk-link">
+       |${messages("payments.viewPayments.table.manage")}
+       |<span class="govuk-visually-hidden">
+       | ${messages(
+         "payments.viewPayments.table.manage.hidden",
+         CurrencyFormatter.currencyFormat(payment.amountDue)
+       )}
+       |</span>
+       |</a>""".stripMargin
 
   private def payNowLink(payment: OutstandingPayment, returnsDateUtils: ReturnsDateUtils)(implicit messages: Messages): String =
     s"""<a href="${routes.StartPaymentController.startPayment(payment.chargeReference).url}" class="govuk-link">
