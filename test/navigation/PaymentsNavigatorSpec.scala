@@ -36,9 +36,9 @@ class PaymentsNavigatorSpec extends SpecBase {
         s"${controllers.returns.submit.routes.BeforeYouStartController.onPageLoad().url}?period=$testCentralAssessmentPeriodKey"
     }
 
-    "must go from ManageCentralAssessment back to ManageCentralAssessment for the assessed period when pay central assessment charge is selected" in {
+    "must go from ManageCentralAssessment to PayCentralAssessment for the assessed period when pay central assessment charge is selected" in {
       navigator.nextPage(ManageCentralAssessmentPage, answeredWith(ManageCentralAssessment.PayCharge), chargeReference).url mustBe
-        s"${controllers.payments.routes.ManageCentralAssessmentController.onPageLoad(chargeReference).url}?period=$testCentralAssessmentPeriodKey"
+        s"${controllers.payments.routes.PayCentralAssessmentController.onPageLoad(chargeReference).url}?period=$testCentralAssessmentPeriodKey"
     }
 
     "must go from ManageCentralAssessment to JourneyRecovery when no answer has been saved" in {

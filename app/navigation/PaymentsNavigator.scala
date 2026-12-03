@@ -44,9 +44,8 @@ class PaymentsNavigator extends Logging {
     ua.get(ManageCentralAssessmentPage) match {
       case Some(ManageCentralAssessment.SubmitReturn) =>
         withPeriod(controllers.returns.submit.routes.BeforeYouStartController.onPageLoad(), ua.periodKey)
-      // The intermediate pay page is still to be built, so stay on this page for now
       case Some(ManageCentralAssessment.PayCharge)    =>
-        withPeriod(controllers.payments.routes.ManageCentralAssessmentController.onPageLoad(chargeReference), ua.periodKey)
+        withPeriod(controllers.payments.routes.PayCentralAssessmentController.onPageLoad(chargeReference), ua.periodKey)
       case None                                       =>
         routes.JourneyRecoveryController.onPageLoad()
     }

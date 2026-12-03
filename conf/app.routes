@@ -173,6 +173,7 @@ GET        /view-payments                                                       
 GET        /start-payment/:chargeReference                                                  controllers.payments.StartPaymentController.startPayment(chargeReference: ChargeReference)
 GET        /manage-central-assessment/:chargeReference                                      controllers.payments.ManageCentralAssessmentController.onPageLoad(chargeReference: ChargeReference)
 POST       /manage-central-assessment/:chargeReference                                      controllers.payments.ManageCentralAssessmentController.onSubmit(chargeReference: ChargeReference)
+GET        /pay-central-assessment/:chargeReference                                         controllers.payments.PayCentralAssessmentController.onPageLoad(chargeReference: ChargeReference)
 GET        /start-bta-payment                                                               controllers.payments.StartBtaPaymentController.startPayment(chargeReference: Option[ChargeReference] ?= None)
 GET        /start-direct-debit                                                              controllers.payments.StartDirectDebitController.startDirectDebit()
 GET        /start-bta-direct-debit                                                          controllers.payments.StartBtaDirectDebitController.startDirectDebit()
