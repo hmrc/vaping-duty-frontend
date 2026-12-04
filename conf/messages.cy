@@ -288,7 +288,7 @@ returns.spoiltCheckYourAnswers.volume.change.hidden = cyfanswm mililitrau o gynh
 returns.removeSpoiltAdjustment.title = Tynnu cynnyrch sydd wedi’i ddifetha
 returns.removeSpoiltAdjustment.heading = Tynnu cynnyrch sydd wedi’i ddifetha
 returns.removeSpoiltAdjustment.caption = Cynhyrchion sydd wedi’u difetha
-returns.removeSpoiltAdjustment.question = A ydych am gael gwared ar y cynnyrch hwn sydd wedi’i ddifetha?
+returns.removeSpoiltAdjustment.question = A ydych am ddileu’ch cynhyrchion sydd wedi’u difetha ar gyfer {0} {1}?
 returns.removeSpoiltAdjustment.detailsHeading = Manylion cynhyrchion sydd wedi’u difetha
 returns.removeSpoiltAdjustment.month = Mis
 returns.spoiltVolumeByPeriod.hint = Cyfanswm mililitrau o gynhyrchion fepio sydd wedi’u difetha
@@ -591,7 +591,7 @@ returns.adjustmentCheckYourAnswers.volume.change.hidden.overDeclared = cyfanswm 
 returns.removeAdjustment.title = Tynnu addasiad
 returns.removeAdjustment.heading = Tynnu addasiad
 returns.removeAdjustment.caption = Addasiadau wedi’u gor-ddatgan neu wedi’u tan-ddatgan
-returns.removeAdjustment.question = A ydych am dynnu’r addasiad hwn?
+returns.removeAdjustment.question = A ydych am ddileu’ch addasiad ar gyfer {0} {1}?
 returns.removeAdjustment.detailsHeading = Manylion yr addasiad
 returns.removeAdjustment.month = Mis
 
