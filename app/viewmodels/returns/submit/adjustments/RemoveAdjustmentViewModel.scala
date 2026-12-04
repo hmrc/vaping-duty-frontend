@@ -17,14 +17,14 @@
 package viewmodels.returns.submit.adjustments
 
 import models.obligations.Obligation
-import models.returns.DutyRate
+import models.returns.{DutyRate, PeriodDisplay}
 import models.returns.adjustments.{AdjustmentEntry, AdjustmentType}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.{CurrencyFormatter, ReturnsDateUtils}
 
-case class RemoveAdjustmentViewModel(rows: Seq[SummaryListRow])
+case class RemoveAdjustmentViewModel(rows: Seq[SummaryListRow], periodDisplay: PeriodDisplay)
 
 object RemoveAdjustmentViewModel {
 
@@ -35,7 +35,7 @@ object RemoveAdjustmentViewModel {
              returnsDateUtils: ReturnsDateUtils
            )(implicit messages: Messages): RemoveAdjustmentViewModel = {
 
-    val periodDisplay = returnsDateUtils.formatPeriodDisplay(entry.period, obligations)
+    val periodDisplay = returnsDateUtils.getPeriodDisplay(entry.period, obligations)
     val dutyAmount = dutyRate.calculateDuty(entry.volumeInMl)
 
     val (typeMessageKey, volumeLabelKey, signedDuty) = entry.adjustmentType match {
@@ -46,13 +46,13 @@ object RemoveAdjustmentViewModel {
     }
 
     val rows = Seq(
-      row("returns.removeAdjustment.month", periodDisplay),
+      row("returns.removeAdjustment.month", periodDisplay.formatted),
       row("returns.adjustmentCheckYourAnswers.type", messages(typeMessageKey)),
       row(volumeLabelKey, entry.volumeInMl.toString),
       row("returns.adjustmentCheckYourAnswers.duty", CurrencyFormatter.currencyFormatWithLeadingSign(signedDuty))
     )
 
-    RemoveAdjustmentViewModel(rows)
+    RemoveAdjustmentViewModel(rows, periodDisplay)
   }
 
   private def row(keyMessage: String, value: String)(implicit messages: Messages): SummaryListRow =

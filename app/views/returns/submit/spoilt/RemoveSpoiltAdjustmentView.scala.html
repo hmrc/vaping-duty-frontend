@@ -18,6 +18,7 @@
 @import play.api.mvc.Call
 @import components.{Caption, Heading, Heading2}
 @import viewmodels.returns.submit.spoilt.RemoveSpoiltAdjustmentViewModel
+@import viewmodels.LegendSize
 
 @this(
     layout: templates.ReturnsLayout,
@@ -43,17 +44,11 @@
 
         @caption(messages("returns.removeSpoiltAdjustment.caption"))
 
-        @h1(Text(messages("returns.removeSpoiltAdjustment.heading")))
-
-        @h2(Text(messages("returns.removeSpoiltAdjustment.detailsHeading")))
-
-        @govukSummaryList(SummaryList(rows = vm.rows))
-
         @govukRadios(
             RadiosViewModel.yesNo(
                 field = form("value"),
-                legend = LegendViewModel(messages("returns.removeSpoiltAdjustment.question"))
-                    .withCssClass("govuk-fieldset__legend--m")
+                legend = LegendViewModel(messages("returns.removeSpoiltAdjustment.question", vm.periodDisplay.month, vm.periodDisplay.year))
+                .asPageHeading(LegendSize.Large)
             )
         )
 
