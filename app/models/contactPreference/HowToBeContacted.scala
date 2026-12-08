@@ -17,9 +17,6 @@
 package models.contactPreference
 
 import models.{Enumerable, WithName}
-import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.Aliases.Text
-import uk.gov.hmrc.govukfrontend.views.viewmodels.radios.RadioItem
 
 sealed trait HowToBeContacted
 
@@ -31,15 +28,6 @@ object HowToBeContacted extends Enumerable.Implicits {
   val values: Seq[HowToBeContacted] = Seq(
     Email, Post
   )
-
-  def options(contactPreferenceKey: String)(implicit messages: Messages): Seq[RadioItem] = values.zipWithIndex.map {
-    case (value, index) =>
-      RadioItem(
-        content = Text(messages(s"contactPreference.howToBeContacted.$contactPreferenceKey.${value.toString}")),
-        value   = Some(value.toString),
-        id      = Some(s"value_$index")
-      )
-  }
 
   implicit val enumerable: Enumerable[HowToBeContacted] =
     Enumerable(values.map(v => v.toString -> v): _*)
