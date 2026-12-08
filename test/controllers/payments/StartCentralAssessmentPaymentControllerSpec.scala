@@ -16,6 +16,7 @@
 package controllers.payments
 
 import base.SpecBase
+import models.identifiers.PeriodKey
 import models.payments.StartPaymentResponse
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{never, verify, when}
@@ -31,7 +32,7 @@ import scala.concurrent.Future
 class StartCentralAssessmentPaymentControllerSpec extends SpecBase {
 
   private val chargeReference = testCentralAssessmentPayment.chargeReference
-  private val periodKey = testCentralAssessmentPeriodKey
+  private val periodKey = PeriodKey(testCentralAssessmentPeriodKey)
 
   private val paymentResponse = StartPaymentResponse(
     journeyId = "journey-123",
@@ -70,7 +71,7 @@ class StartCentralAssessmentPaymentControllerSpec extends SpecBase {
           redirectLocation(result).value mustEqual paymentResponse.nextUrl
           verify(mockPaymentService).startPayment(
             eqTo(vpdId),
-            eqTo(chargeReference),
+            eqChargeReference(chargeReference),
             eqTo(expectedReturnUrl),
             eqTo(expectedBackUrl)
           )(using any())
