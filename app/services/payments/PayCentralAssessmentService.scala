@@ -37,7 +37,7 @@ class PayCentralAssessmentService @Inject()(
   def buildViewModel(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
                     (using HeaderCarrier, Messages): Future[Either[ErrorModel, PayCentralAssessmentViewModel]] =
     financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).map(_.flatMap { payment =>
-      PayCentralAssessmentViewModel(payment, returnsDateUtils).toRight(
+      PayCentralAssessmentViewModel(payment, periodKey, returnsDateUtils).toRight(
         ErrorModel(NOT_FOUND, s"Central assessment for charge reference ${chargeReference.value} has no period")
       )
     })
