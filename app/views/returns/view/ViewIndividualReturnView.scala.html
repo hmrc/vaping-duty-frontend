@@ -17,6 +17,7 @@
 @import uk.gov.hmrc.govukfrontend.views.html.components.*
 @import views.html.components.*
 @import viewmodels.returns.view.ViewIndividualReturnViewModel
+@import views.formatters.DateDisplay.*
 @import utils.CssConstants.boldFontWeight
 
 @this(
@@ -35,22 +36,22 @@
 
 @(vm: ViewIndividualReturnViewModel, btaLink: String)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = titleNoForm(vm.monthYear)) {
+@layout(pageTitle = titleNoForm(vm.periodFrom.monthYear)) {
 
     @caption(content = messages("viewIndividualReturn.caption"))
 
-    @h1(vm.monthYear)
+    @h1(vm.periodFrom.monthYear)
 
     @govukInsetText(InsetText(content = {
         vm.chargeReference.fold(
             HtmlContent(
-                s"${messages("viewIndividualReturn.chargeDetails.submittedOn", vm.submittedOn)}"
+                s"${messages("viewIndividualReturn.chargeDetails.submittedOn", vm.submittedOn.dayMonthYear)}"
             )
         ) { ref =>
             HtmlContent(
                 s"${messages("viewIndividualReturn.chargeDetails.chargeReference")}  <span class=$boldFontWeight>$ref</span>" +
                         "<br>" +
-                        s"${messages("viewIndividualReturn.chargeDetails.submittedOn", vm.submittedOn)}"
+                        s"${messages("viewIndividualReturn.chargeDetails.submittedOn", vm.submittedOn.dayMonthYear)}"
             )
         }
     }))

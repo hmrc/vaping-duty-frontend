@@ -22,9 +22,9 @@ import models.returns.ConvertToMl
 import models.returns.view.*
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
-import utils.{CurrencyFormatter, ReturnsDateUtils}
+import utils.CurrencyFormatter
 
-import java.time.{Instant, LocalDate, LocalDateTime, ZoneId}
+import java.time.{Instant, LocalDate, ZoneId}
 
 case class ViewIndividualReturnViewModel(
                                           chargeReference: Option[ChargeReference],
@@ -32,8 +32,8 @@ case class ViewIndividualReturnViewModel(
                                           amountProducedLiquid: Option[String],
                                           dutyDue: Option[String],
                                           totalDutySpoiltProducts: String,
-                                          monthYear: String,
-                                          submittedOn: String,
+                                          periodFrom: LocalDate,
+                                          submittedOn: LocalDate,
                                           dutyRate: Option[String],
                                           personalDetailsSummaryList: SummaryList,
                                           dutyDeclarationSummaryList: Option[SummaryList],
@@ -47,8 +47,7 @@ object ViewIndividualReturnViewModel extends CurrencyFormatter {
 
   def apply(
              returnsData: ReturnDisplayResponse,
-             obligations: Seq[Obligation],
-             returnsDateUtils: ReturnsDateUtils
+             obligations: Seq[Obligation]
            )(using messages: Messages): ViewIndividualReturnViewModel = {
 
     val zeroValue = BigDecimal("0")
@@ -84,22 +83,15 @@ object ViewIndividualReturnViewModel extends CurrencyFormatter {
         else formatted.replace("£", "-£")
       }
 
-    val year = success.chargeDetails.fold(LocalDate.now().getYear.toString)(_.periodFrom.getYear.toString)
-
-    val monthFromLocalDate = success.chargeDetails.fold(LocalDate.now().getMonth)(_.periodFrom.getMonth)
+    val periodFrom = success.chargeDetails.fold(LocalDate.now())(_.periodFrom)
 
     val receiptDate = success.chargeDetails.fold(Instant.now())(_.receiptDate)
-    val submittedOn = LocalDateTime.ofInstant(receiptDate, ZoneId.systemDefault())
-    val submittedOnDay = submittedOn.getDayOfMonth
-    val submittedOnMonth = returnsDateUtils.getMonthMessage(submittedOn.getMonth)
-
-    val monthYearString = s"${returnsDateUtils.getMonthMessage(monthFromLocalDate)} $year"
-    val submittedOnString = s"$submittedOnDay $submittedOnMonth ${submittedOn.getYear}"
+    val submittedOn = LocalDate.ofInstant(receiptDate, ZoneId.systemDefault())
 
     val personalDetails = PersonalDetailsSectionBuilder(success.declaration).build()
     val dutyDeclaration = DutyDeclarationSectionBuilder(hasDeclaration, amountProduced, dutyDueAmount).build()
-    val spoiltLists = SpoiltProductSectionBuilder(success.spoiltProduct, totalDutySpoiltProducts, obligations, returnsDateUtils).build()
-    val adjustmentsLists = AdjustmentsSectionBuilder(success.overDeclaration, success.underDeclaration, obligations, returnsDateUtils).build()
+    val spoiltLists = SpoiltProductSectionBuilder(success.spoiltProduct, totalDutySpoiltProducts, obligations).build()
+    val adjustmentsLists = AdjustmentsSectionBuilder(success.overDeclaration, success.underDeclaration, obligations).build()
     val dutySuspenseSummary = DutySuspenseSectionBuilder(success.otherOptions).build()
     val totalDutySummary = TotalDutySectionBuilder(success.totalDutyDue).build()
 
@@ -109,8 +101,8 @@ object ViewIndividualReturnViewModel extends CurrencyFormatter {
       amountProducedLiquid = amountProduced,
       dutyDue = dutyDueAmount,
       totalDutySpoiltProducts = totalDutySpoiltProducts,
-      monthYear = monthYearString,
-      submittedOn = submittedOnString,
+      periodFrom = periodFrom,
+      submittedOn = submittedOn,
       dutyRate = dutyRateFormatted,
       personalDetailsSummaryList = personalDetails,
       dutyDeclarationSummaryList = dutyDeclaration,

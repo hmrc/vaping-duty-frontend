@@ -24,15 +24,12 @@ import models.returns.view.*
 import models.returns.{DeclarationDetails, RegularReturn, VapingProductsProduced}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
-import utils.ReturnsDateUtils
 
-import java.time.{Instant, LocalDate}
+import java.time.{Instant, LocalDate, ZoneId}
 
 class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
 
   implicit val messages: Messages = messages(applicationBuilder(None).build())
-
-  private val returnsDateUtils = new ReturnsDateUtils(clock)
   private val returnResponse = createReturnDisplayResponse()
 
   private val returnResponseNoDeclaration = returnResponse.copy(
@@ -95,15 +92,15 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
 
   "ViewIndividualReturnViewModel" - {
     "must create view model with all fields from ReturnDisplayResponse" in {
-      val result = ViewIndividualReturnViewModel(returnResponse, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val result = ViewIndividualReturnViewModel(returnResponse, Seq(fulfilledObligation(june2026)))
 
       result.chargeReference mustBe Some(ChargeReference("XVC123456789012"))
       result.hasVapingProductsDeclaration mustBe true
       result.amountProducedLiquid mustBe Some("1,000,000.00")
       result.dutyDue mustBe Some("£3,150.00")
       result.totalDutySpoiltProducts mustBe "-£100.00"
-      result.monthYear mustBe "June 2026"
-      result.submittedOn must include("February 2026")
+      result.periodFrom mustBe LocalDate.of(2026, 6, 1)
+      result.submittedOn mustBe LocalDate.ofInstant(Instant.now(clock), ZoneId.systemDefault())
       result.dutyRate mustBe Some("£3.15")
       result.personalDetailsSummaryList.rows.size mustBe 3
       result.dutyDeclarationSummaryList mustBe defined
@@ -112,19 +109,19 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
     }
 
     "must default duty rate to £0 when none is supplied" in {
-      val result = ViewIndividualReturnViewModel(returnResponseNoDeclaration, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val result = ViewIndividualReturnViewModel(returnResponseNoDeclaration, Seq(fulfilledObligation(june2026)))
 
       result.dutyRate mustBe None
     }
 
     "must handle missing charge reference" in {
-      val result = ViewIndividualReturnViewModel(returnResponseNoChargeRef, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val result = ViewIndividualReturnViewModel(returnResponseNoChargeRef, Seq(fulfilledObligation(june2026)))
 
       result.chargeReference mustBe None
     }
 
     "must handle missing vaping products declaration" in {
-      val result = ViewIndividualReturnViewModel(returnResponseNoDeclaration, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val result = ViewIndividualReturnViewModel(returnResponseNoDeclaration, Seq(fulfilledObligation(june2026)))
 
       result.hasVapingProductsDeclaration mustBe false
       result.amountProducedLiquid mustBe None
@@ -132,7 +129,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
     }
 
     "must default to £0.00 when totalDutyDue is missing" in {
-      val result = ViewIndividualReturnViewModel(returnResponseNoTotalDuty, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val result = ViewIndividualReturnViewModel(returnResponseNoTotalDuty, Seq(fulfilledObligation(june2026)))
 
       result.totalDutySpoiltProducts mustBe "£0.00"
     }
@@ -156,7 +153,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
         )
       )
 
-      val result = ViewIndividualReturnViewModel(responseWithDeclaration, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val result = ViewIndividualReturnViewModel(responseWithDeclaration, Seq(fulfilledObligation(june2026)))
 
       result.hasVapingProductsDeclaration mustBe true
       result.amountProducedLiquid mustBe Some("2,000,000.00")
@@ -185,7 +182,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
         )
       )
 
-      val viewModel = ViewIndividualReturnViewModel(responseWithDeclaration, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(responseWithDeclaration, Seq(fulfilledObligation(june2026)))
       val result = viewModel.dutyDeclarationSummaryList
 
       result mustBe defined
@@ -193,7 +190,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
     }
 
     "must include a row with No when no declaration" in {
-      val viewModel = ViewIndividualReturnViewModel(returnResponseNoDeclaration, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(returnResponseNoDeclaration, Seq(fulfilledObligation(june2026)))
       val result = viewModel.dutyDeclarationSummaryList.get.rows.head.value.content
 
       result mustBe Text("No")
@@ -203,7 +200,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
   "spoiltSummaryList" - {
 
     "must be pre-computed with spoilt product detail rows" in {
-      val viewModel = ViewIndividualReturnViewModel(returnResponse, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(returnResponse, Seq(fulfilledObligation(june2026)))
       val result = viewModel.spoiltSummaryLists
 
       result.head.rows.size mustBe 4
@@ -219,7 +216,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
           spoiltProduct = Some(SpoiltProduct(spoiltProductFilled = "0", spoiltProducts = None))
         )
       )
-      val viewModel = ViewIndividualReturnViewModel(noSpoiltResponse, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(noSpoiltResponse, Seq(fulfilledObligation(june2026)))
       val result = viewModel.spoiltSummaryLists
 
       result.head.rows.size mustBe 1
@@ -253,7 +250,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
       )
 
       val exception = intercept[IllegalStateException] {
-        ViewIndividualReturnViewModel(responseWithSpoiltProduct, obligationsWithMissingPeriod, returnsDateUtils)
+        ViewIndividualReturnViewModel(responseWithSpoiltProduct, obligationsWithMissingPeriod)
       }
 
       exception.getMessage must include("Period key 26KC not found in obligations")
@@ -267,7 +264,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
         success = returnResponse.success.copy(otherOptions = None)
       )
 
-      val viewModel = ViewIndividualReturnViewModel(responseNoOtherOptions, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(responseNoOtherOptions, Seq(fulfilledObligation(june2026)))
       val result = viewModel.dutySuspenseSummaryList
 
       result mustBe None
@@ -283,7 +280,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
         success = returnResponse.success.copy(otherOptions = Some(otherOptionsNo))
       )
 
-      val viewModel = ViewIndividualReturnViewModel(responseWithNo, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(responseWithNo, Seq(fulfilledObligation(june2026)))
       val result = viewModel.dutySuspenseSummaryList
 
       result mustBe defined
@@ -302,7 +299,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
         success = returnResponse.success.copy(otherOptions = Some(otherOptionsYes))
       )
 
-      val viewModel = ViewIndividualReturnViewModel(responseWithYes, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(responseWithYes, Seq(fulfilledObligation(june2026)))
       val result = viewModel.dutySuspenseSummaryList
 
       result mustBe defined
@@ -325,7 +322,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
         success = returnResponse.success.copy(otherOptions = Some(otherOptionsZeroReceived))
       )
 
-      val viewModel = ViewIndividualReturnViewModel(responseWithZero, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(responseWithZero, Seq(fulfilledObligation(june2026)))
       val result = viewModel.dutySuspenseSummaryList
 
       result mustBe defined
@@ -342,7 +339,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
         success = returnResponse.success.copy(otherOptions = Some(otherOptionsNoneMoved))
       )
 
-      val viewModel = ViewIndividualReturnViewModel(responseWithNone, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(responseWithNone, Seq(fulfilledObligation(june2026)))
       val result = viewModel.dutySuspenseSummaryList
 
       result mustBe defined
@@ -359,7 +356,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
         success = returnResponse.success.copy(otherOptions = Some(otherOptionsBothZero))
       )
 
-      val viewModel = ViewIndividualReturnViewModel(responseWithBothZero, Seq(fulfilledObligation(june2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(responseWithBothZero, Seq(fulfilledObligation(june2026)))
       val result = viewModel.dutySuspenseSummaryList
 
       result mustBe defined
@@ -386,7 +383,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
       )
 
       val returnDisplayResponse = ReturnDisplayResponse(returnDisplaySuccess)
-      val viewModel = ViewIndividualReturnViewModel(returnDisplayResponse, Seq(fulfilledObligation(june2026), fulfilledObligation(july2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(returnDisplayResponse, Seq(fulfilledObligation(june2026), fulfilledObligation(july2026)))
 
       viewModel.adjustmentsSummaryLists.size mustBe 1
       viewModel.adjustmentsSummaryLists.head.rows.size mustBe 1
@@ -408,7 +405,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
       )
 
       val returnDisplayResponse = ReturnDisplayResponse(returnDisplaySuccess)
-      val viewModel = ViewIndividualReturnViewModel(returnDisplayResponse, Seq(fulfilledObligation(june2026), fulfilledObligation(july2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(returnDisplayResponse, Seq(fulfilledObligation(june2026), fulfilledObligation(july2026)))
 
       // Should have 2 lists: one for the under declaration, one for the reason
       viewModel.adjustmentsSummaryLists.size mustBe 2
@@ -436,7 +433,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
       )
 
       val returnDisplayResponse = ReturnDisplayResponse(returnDisplaySuccess)
-      val viewModel = ViewIndividualReturnViewModel(returnDisplayResponse, Seq(fulfilledObligation(june2026), fulfilledObligation(july2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(returnDisplayResponse, Seq(fulfilledObligation(june2026), fulfilledObligation(july2026)))
 
       // With 1 over declaration and a reason, should have 2 lists
       viewModel.adjustmentsSummaryLists.size mustBe 2
@@ -464,7 +461,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
       )
 
       val returnDisplayResponse = ReturnDisplayResponse(returnDisplaySuccess)
-      val viewModel = ViewIndividualReturnViewModel(returnDisplayResponse, Seq(fulfilledObligation(june2026), fulfilledObligation(july2026)), returnsDateUtils)
+      val viewModel = ViewIndividualReturnViewModel(returnDisplayResponse, Seq(fulfilledObligation(june2026), fulfilledObligation(july2026)))
 
       // Should have 3 summary lists: one for under declaration, one for over declaration, one for reason
       viewModel.adjustmentsSummaryLists.size mustBe 3
