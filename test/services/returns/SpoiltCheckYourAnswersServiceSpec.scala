@@ -18,15 +18,11 @@ package services.returns
 
 import base.SpecBase
 import builders.ObligationsBuilders
-import models.NormalMode
 import models.identifiers.{PeriodKey, VpdId}
-import models.returns.{DutyRate, SpoiltVolumeByPeriod}
+import models.returns.{CheckYourAnswersData, DutyRate, RemovalData, SpoiltVolumeByPeriod}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import play.api.i18n.Messages
-import play.api.test.Helpers.*
-import utils.ReturnsDateUtils
 
 import scala.concurrent.Future
 
@@ -34,13 +30,11 @@ class SpoiltCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar with 
 
   private val mockObligationService: ObligationService = mock[ObligationService]
   private val mockDutyRateService: DutyRateService = mock[DutyRateService]
-  private val mockReturnsDateUtils: ReturnsDateUtils = mock[ReturnsDateUtils]
   private val mockSessionRepository: ReturnsUserAnswersService = mock[ReturnsUserAnswersService]
 
   private val service = new SpoiltCheckYourAnswersService(
     mockObligationService,
     mockDutyRateService,
-    mockReturnsDateUtils,
     mockSessionRepository
   )
 
@@ -54,154 +48,56 @@ class SpoiltCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar with 
 
   private val TEN_POUNDS_PER_10ML = DutyRate(1000)
 
-  implicit val messages: Messages = stubMessages()
+  "checkYourAnswersData" - {
 
-  "buildViewModel" - {
-
-    "must successfully build view model with spoilt products" in {
-      val spoiltEntry = SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = spoiltPeriodKey)
-      val obligationForSpoilt = openObligation(spoiltPeriodKey)
-
-      when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
-        .thenReturn(Future.successful(Seq(obligationForSpoilt)))
-      when(mockDutyRateService.getDutyRatesForPeriods(any(), any()))
-        .thenReturn(Map(spoiltPeriodKey -> TEN_POUNDS_PER_10ML))
-
-      val result = service.buildViewModel(
-        declareSpoiltProducts = Some(true),
-        spoiltList = Some(List(spoiltEntry)),
-        periodKey = periodKey,
-        vpdId = vpdId,
-        mode = NormalMode
-      ).futureValue
-
-      result.hasSpoiltProducts mustBe true
-      result.summaryCards.size mustBe 1
-      result.totalSpoiltDuty mustBe BigDecimal(1000.00)
-    }
-
-    "must successfully build view model with no spoilt products when declareSpoiltProducts is false" in {
-      when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
-        .thenReturn(Future.successful(obligations))
-
-      val result = service.buildViewModel(
-        declareSpoiltProducts = Some(false),
-        spoiltList = None,
-        periodKey = periodKey,
-        vpdId = vpdId,
-        mode = NormalMode
-      ).futureValue
-
-      result.hasSpoiltProducts mustBe false
-      result.summaryCards.size mustBe 1
-      result.totalSpoiltDuty mustBe BigDecimal(0)
-    }
-
-    "must correctly calculate duty rates for multiple periods" in {
+    "must return the obligations and the duty rate for each spoilt period" in {
       val spoiltPeriodKey2 = PeriodKey("24KC")
-
-      val obligationForSpoilt1 = openObligation(spoiltPeriodKey)
-      val obligationForSpoilt2 = openObligation(spoiltPeriodKey2)
-
-      val spoiltEntry1 = SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = spoiltPeriodKey)
-      val spoiltEntry2 = SpoiltVolumeByPeriod(volume = BigDecimal(500), periodKey = spoiltPeriodKey2)
+      val spoiltList = List(
+        SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = spoiltPeriodKey),
+        SpoiltVolumeByPeriod(volume = BigDecimal(500), periodKey = spoiltPeriodKey2),
+        SpoiltVolumeByPeriod(volume = BigDecimal(200), periodKey = spoiltPeriodKey)
+      )
+      val allObligations = Seq(openObligation(spoiltPeriodKey), openObligation(spoiltPeriodKey2))
+      val dutyRates = Map(spoiltPeriodKey -> TEN_POUNDS_PER_10ML, spoiltPeriodKey2 -> TEN_POUNDS_PER_10ML)
 
       when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
-        .thenReturn(Future.successful(Seq(obligationForSpoilt1, obligationForSpoilt2)))
-      when(mockDutyRateService.getDutyRatesForPeriods(any(), any()))
-        .thenReturn(Map(
-          spoiltPeriodKey -> TEN_POUNDS_PER_10ML,
-          spoiltPeriodKey2 -> TEN_POUNDS_PER_10ML
-        ))
+        .thenReturn(Future.successful(allObligations))
+      when(mockDutyRateService.getDutyRatesForPeriods(eqTo(List(spoiltPeriodKey, spoiltPeriodKey2)), eqTo(allObligations)))
+        .thenReturn(dutyRates)
 
-      val result = service.buildViewModel(
-        declareSpoiltProducts = Some(true),
-        spoiltList = Some(List(spoiltEntry1, spoiltEntry2)),
-        periodKey = periodKey,
-        vpdId = vpdId,
-        mode = NormalMode
-      ).futureValue
-
-      result.hasSpoiltProducts mustBe true
-      result.summaryCards.size mustBe 2
-      result.totalSpoiltDuty mustBe BigDecimal(1500.00)
+      service.checkYourAnswersData(Some(spoiltList), vpdId).futureValue mustBe CheckYourAnswersData(allObligations, dutyRates)
     }
 
-    "must handle empty spoilt list" in {
+    "must ask for no duty rates when there is no spoilt list" in {
       when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
         .thenReturn(Future.successful(obligations))
-
-      val result = service.buildViewModel(
-        declareSpoiltProducts = Some(true),
-        spoiltList = Some(List.empty),
-        periodKey = periodKey,
-        vpdId = vpdId,
-        mode = NormalMode
-      ).futureValue
-
-      result.hasSpoiltProducts mustBe false
-      result.summaryCards.size mustBe 0
-      result.totalSpoiltDuty mustBe BigDecimal(0)
-    }
-
-    "must throw RuntimeException when obligation not found for spoilt period" in {
-      val nonExistentPeriodKey = PeriodKey("24KZ")
-      val spoiltEntry = SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = nonExistentPeriodKey)
-
-      when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
-        .thenReturn(Future.successful(obligations))
-      when(mockDutyRateService.getDutyRatesForPeriods(any(), any()))
+      when(mockDutyRateService.getDutyRatesForPeriods(eqTo(List.empty), eqTo(obligations)))
         .thenReturn(Map.empty[PeriodKey, DutyRate])
-      when(mockReturnsDateUtils.formatPeriodDisplay(eqTo(nonExistentPeriodKey), eqTo(obligations))(using any()))
-        .thenThrow(new RuntimeException("No obligation found for period 24ZZ"))
 
-      val exception = intercept[RuntimeException] {
-        service.buildViewModel(
-          declareSpoiltProducts = Some(true),
-          spoiltList = Some(List(spoiltEntry)),
-          periodKey = periodKey,
-          vpdId = vpdId,
-          mode = NormalMode
-        ).futureValue
-      }
-
-      exception.getMessage must include("No obligation found for period 24ZZ")
+      service.checkYourAnswersData(None, vpdId).futureValue mustBe CheckYourAnswersData(obligations, Map.empty)
     }
   }
 
-  "buildRemoveViewModel" - {
+  "removalData" - {
 
-    "must return Some with the details rows when the entry and its obligation are found" in {
+    "must return the entry, its obligation and its duty rate when both are found" in {
       val spoiltEntry = SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = spoiltPeriodKey)
       val obligationForSpoilt = openObligation(spoiltPeriodKey)
 
       when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
-        .thenReturn(Future.successful(Seq(obligationForSpoilt)))
-      when(mockDutyRateService.getDutyRateForDate(any()))
+        .thenReturn(Future.successful(Seq(openObligation(periodKey), obligationForSpoilt)))
+      when(mockDutyRateService.getDutyRateForDate(eqTo(obligationForSpoilt.iCFromDate)))
         .thenReturn(TEN_POUNDS_PER_10ML)
-      when(mockReturnsDateUtils.formatPeriodDisplay(eqTo(spoiltPeriodKey), any[Seq[models.obligations.Obligation]])(using any()))
-        .thenReturn("December 2026")
 
-      val result = service.buildRemoveViewModel(
-        spoiltList = Some(List(spoiltEntry)),
-        spoiltPeriod = spoiltPeriodKey,
-        vpdId = vpdId
-      ).futureValue
-
-      result.value.rows.size mustBe 3
+      service.removalData(Some(List(spoiltEntry)), spoiltPeriodKey, vpdId).futureValue mustBe
+        Some(RemovalData(spoiltEntry, obligationForSpoilt, TEN_POUNDS_PER_10ML))
     }
 
     "must return None when the entry is not in the spoilt list" in {
       when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
         .thenReturn(Future.successful(obligations))
 
-      val result = service.buildRemoveViewModel(
-        spoiltList = Some(List.empty),
-        spoiltPeriod = spoiltPeriodKey,
-        vpdId = vpdId
-      ).futureValue
-
-      result mustBe None
+      service.removalData(Some(List.empty), spoiltPeriodKey, vpdId).futureValue mustBe None
     }
 
     "must return None when no obligation exists for the entry's period" in {
@@ -210,13 +106,7 @@ class SpoiltCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar with 
       when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
         .thenReturn(Future.successful(Seq.empty))
 
-      val result = service.buildRemoveViewModel(
-        spoiltList = Some(List(spoiltEntry)),
-        spoiltPeriod = spoiltPeriodKey,
-        vpdId = vpdId
-      ).futureValue
-
-      result mustBe None
+      service.removalData(Some(List(spoiltEntry)), spoiltPeriodKey, vpdId).futureValue mustBe None
     }
   }
 

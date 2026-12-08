@@ -24,7 +24,7 @@ import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.pagination.PaginationItem
 import uk.gov.hmrc.govukfrontend.views.viewmodels.tasklist.{TaskListItem, TaskListItemTitle}
-import utils.ReturnsDateUtils
+import views.formatters.DateDisplay.*
 
 case class SelectSpoiltPeriodViewModel(
                                         periods: Seq[TaskListItem],
@@ -39,7 +39,6 @@ object SelectSpoiltPeriodViewModel {
              selectedYear: Option[Int],
              currentReturnPeriod: PeriodKey,
              spoiltList: Option[List[SpoiltVolumeByPeriod]],
-             returnsDateUtils: ReturnsDateUtils,
              mode: Mode
            )(implicit messages: Messages): SelectSpoiltPeriodViewModel = {
 
@@ -58,14 +57,12 @@ object SelectSpoiltPeriodViewModel {
     val obligationsForYear = PeriodSelectionHelper.filterObligationsByYearFromDetails(availableObligations, currentYear)
 
     val taskListItems = obligationsForYear.map { obligation =>
-      val month = obligation.iCFromDate.getMonthValue
-      val monthKey = returnsDateUtils.getMonthMessageKey(month)
       val periodKey = obligation.periodKey
       val href = s"${controllers.returns.submit.spoilt.routes.SpoiltVolumeByPeriodController.onPageLoad(mode).url}?period=${currentReturnPeriod.value}&spoiltPeriod=$periodKey"
 
 
       TaskListItem(
-        title = TaskListItemTitle(content = Text(messages(monthKey))),
+        title = TaskListItemTitle(content = Text(obligation.periodMonth)),
         href = Some(href)
       )
     }

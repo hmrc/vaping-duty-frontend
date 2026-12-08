@@ -18,11 +18,8 @@ package viewmodels.returns.submit.adjustments
 
 import base.SpecBase
 import models.returns.adjustments.{AdjustmentEntry, AdjustmentList, AdjustmentType}
-import utils.ReturnsDateUtils
 
 class SelectAdjustmentPeriodViewModelSpec extends SpecBase {
-
-  private val returnsDateUtils = new ReturnsDateUtils(clock)
 
   "SelectAdjustmentPeriodViewModel" - {
 
@@ -36,8 +33,7 @@ class SelectAdjustmentPeriodViewModelSpec extends SpecBase {
         obligations,
         None,
         periodKey,
-        None,
-        returnsDateUtils
+        None
       )
 
       vm.periods.size mustBe 2
@@ -54,8 +50,7 @@ class SelectAdjustmentPeriodViewModelSpec extends SpecBase {
         obligations,
         None,
         periodKey,
-        None,
-        returnsDateUtils
+        None
       )
 
       vm.periods.size mustBe 1
@@ -79,8 +74,7 @@ class SelectAdjustmentPeriodViewModelSpec extends SpecBase {
         obligations,
         None,
         periodKey,
-        Some(adjustmentList),
-        returnsDateUtils
+        Some(adjustmentList)
       )
 
       vm.periods.size mustBe 1
@@ -94,8 +88,7 @@ class SelectAdjustmentPeriodViewModelSpec extends SpecBase {
         obligations,
         None,
         periodKey,
-        None,
-        returnsDateUtils
+        None
       )
 
       vm.periods mustBe empty

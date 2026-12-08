@@ -21,7 +21,8 @@ import models.returns.{DutyRate, SpoiltVolumeByPeriod}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
-import utils.{CurrencyFormatter, ReturnsDateUtils}
+import utils.CurrencyFormatter
+import views.formatters.DateDisplay.*
 
 case class RemoveSpoiltAdjustmentViewModel(rows: Seq[SummaryListRow])
 
@@ -29,16 +30,14 @@ object RemoveSpoiltAdjustmentViewModel {
 
   def apply(
              entry: SpoiltVolumeByPeriod,
-             obligations: Seq[Obligation],
-             dutyRate: DutyRate,
-             returnsDateUtils: ReturnsDateUtils
+             obligation: Obligation,
+             dutyRate: DutyRate
            )(implicit messages: Messages): RemoveSpoiltAdjustmentViewModel = {
 
-    val periodDisplay = returnsDateUtils.formatPeriodDisplay(entry.periodKey, obligations)
     val formattedDuty = CurrencyFormatter.currencyFormatWithLeadingSign(-dutyRate.calculateDuty(entry.volume))
 
     val rows = Seq(
-      row("returns.removeSpoiltAdjustment.month", periodDisplay),
+      row("returns.removeSpoiltAdjustment.month", obligation.periodMonthYear),
       row("returns.spoiltVolumeByPeriod.hint", entry.volume.toString),
       row("returns.spoiltCheckYourAnswers.duty", formattedDuty)
     )

@@ -23,8 +23,10 @@ import models.returns.{DutyRate, SpoiltVolumeByPeriod}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
-import utils.{CurrencyFormatter, ReturnsDateUtils}
+import services.returns.ObligationService
+import utils.CurrencyFormatter
 import viewmodels.returns.submit.PeriodSelectionHelper
+import views.formatters.DateDisplay.*
 
 case class SpoiltCheckYourAnswersViewModel(
                                             summaryCards: Seq[SpoiltSummaryCard],
@@ -43,7 +45,6 @@ object SpoiltCheckYourAnswersViewModel {
              obligations: Seq[Obligation],
              periodKey: PeriodKey,
              dutyRates: Map[PeriodKey, DutyRate],
-             returnsDateUtils: ReturnsDateUtils,
              mode: Mode
            )(implicit messages: Messages): SpoiltCheckYourAnswersViewModel = {
 
@@ -54,7 +55,7 @@ object SpoiltCheckYourAnswersViewModel {
         Seq(buildNoSpoiltProductsCard(periodKey, mode))
       case _ =>
         spoiltEntries.reverse.map { entry =>
-          buildSummaryCard(entry, obligations, periodKey, dutyRates, returnsDateUtils, mode)
+          buildSummaryCard(entry, obligations, periodKey, dutyRates, mode)
         }
     }
 
@@ -105,11 +106,12 @@ object SpoiltCheckYourAnswersViewModel {
                                 obligations: Seq[Obligation],
                                 currentPeriodKey: PeriodKey,
                                 dutyRates: Map[PeriodKey, DutyRate],
-                                returnsDateUtils: ReturnsDateUtils,
                                 mode: Mode
                               )(implicit messages: Messages): SpoiltSummaryCard = {
 
-    val periodDisplay = returnsDateUtils.formatPeriodDisplay(entry.periodKey, obligations)
+    // scalafix:off DisableSyntax.throw
+    val periodDisplay = ObligationService.requireObligation(entry.periodKey, obligations).fold(throw _, _.periodMonthYear)
+    // scalafix:on DisableSyntax.throw
     val dutyAmount = dutyRates.get(entry.periodKey).fold(BigDecimal(0))(_.calculateDuty(entry.volume))
 
     val rows = Seq(

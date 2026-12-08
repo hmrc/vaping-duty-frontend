@@ -19,14 +19,10 @@ package services.returns
 import com.google.inject.{Inject, Singleton}
 import models.identifiers.{PeriodKey, VpdId}
 import models.obligations.Obligation
-import models.returns.adjustments.{AdjustmentDutyCalculator, AdjustmentList}
-import models.returns.{DutyRate, ReturnsUserAnswers}
-import models.{Mode, NormalMode}
+import models.returns.adjustments.{AdjustmentDutyCalculator, AdjustmentEntry, AdjustmentList}
+import models.returns.{CheckYourAnswersData, DutyRate, RemovalData, ReturnsUserAnswers}
 import pages.returns.adjustments.{AdjustmentListPage, AdjustmentReasonPage, DeclareAdjustmentPage}
-import play.api.i18n.Messages
 import uk.gov.hmrc.http.HeaderCarrier
-import utils.ReturnsDateUtils
-import viewmodels.returns.submit.adjustments.{AdjustmentCheckYourAnswersViewModel, RemoveAdjustmentViewModel}
 
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.Try
@@ -35,46 +31,22 @@ import scala.util.Try
 class AdjustmentCheckYourAnswersService @Inject()(
                                                    obligationService: ObligationService,
                                                    dutyRateService: DutyRateService,
-                                                   returnsDateUtils: ReturnsDateUtils,
                                                    sessionRepository: ReturnsUserAnswersService
                                                  )(using ExecutionContext) {
 
-  def buildViewModel(
-                      declareAdjustment: Option[Boolean],
-                      adjustmentList: Option[AdjustmentList],
-                      periodKey: PeriodKey,
-                      vpdId: VpdId,
-                      mode: Mode = NormalMode
-                    )(using HeaderCarrier, Messages): Future[AdjustmentCheckYourAnswersViewModel] = {
+  def checkYourAnswersData(adjustmentList: Option[AdjustmentList], vpdId: VpdId)
+                          (using HeaderCarrier): Future[CheckYourAnswersData] =
     obligationService.getObligations(vpdId).map { obligations =>
-      val dutyRatesMap = getDutyRatesForAdjustments(adjustmentList, obligations)
-      AdjustmentCheckYourAnswersViewModel(
-        declareAdjustment,
-        adjustmentList,
-        obligations,
-        periodKey,
-        dutyRatesMap,
-        returnsDateUtils,
-        mode
-      )
+      CheckYourAnswersData(obligations, getDutyRatesForAdjustments(adjustmentList, obligations))
     }
-  }
 
-  def buildRemoveViewModel(
-                            adjustmentList: Option[AdjustmentList],
-                            adjustmentPeriod: PeriodKey,
-                            vpdId: VpdId
-                          )(using HeaderCarrier, Messages): Future[Option[RemoveAdjustmentViewModel]] =
+  def removalData(adjustmentList: Option[AdjustmentList], adjustmentPeriod: PeriodKey, vpdId: VpdId)
+                 (using HeaderCarrier): Future[Option[RemovalData[AdjustmentEntry]]] =
     obligationService.getObligations(vpdId).map { obligations =>
       for {
         entry      <- adjustmentList.map(_.adjustments).getOrElse(Seq.empty).find(_.period == adjustmentPeriod)
-        obligation <- obligations.find(_.periodKey == adjustmentPeriod.toString)
-      } yield RemoveAdjustmentViewModel(
-        entry,
-        obligations,
-        dutyRateService.getDutyRateForDate(obligation.iCFromDate),
-        returnsDateUtils
-      )
+        obligation <- ObligationService.findObligation(adjustmentPeriod, obligations)
+      } yield RemovalData(entry, obligation, dutyRateService.getDutyRateForDate(obligation.iCFromDate))
     }
 
   def handleRemoval(

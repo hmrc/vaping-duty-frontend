@@ -29,6 +29,7 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.AdjustmentCheckYourAnswersService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import viewmodels.returns.submit.adjustments.RemoveAdjustmentViewModel
 import views.html.returns.submit.adjustments.RemoveAdjustmentView
 
 import javax.inject.Inject
@@ -52,7 +53,8 @@ class RemoveAdjustmentController @Inject()(
     implicit request =>
       withPeriodKey(ReturnsConstants.QUERY_PARAM_ADJUSTMENT_PERIOD) { adjustmentPeriod =>
         adjustmentCheckYourAnswersService
-          .buildRemoveViewModel(request.userAnswers.get(AdjustmentListPage), adjustmentPeriod, request.enrolmentVpdId)
+          .removalData(request.userAnswers.get(AdjustmentListPage), adjustmentPeriod, request.enrolmentVpdId)
+          .map(_.map(data => RemoveAdjustmentViewModel(data.entry, data.obligation, data.dutyRate)))
           .map {
             case Some(vm) => Ok(view(request.periodKey, adjustmentPeriod, form, vm, mode))
             case None => Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
@@ -66,7 +68,8 @@ class RemoveAdjustmentController @Inject()(
         form.bindFromRequest().fold(
           formWithErrors =>
             adjustmentCheckYourAnswersService
-              .buildRemoveViewModel(request.userAnswers.get(AdjustmentListPage), adjustmentPeriod, request.enrolmentVpdId)
+              .removalData(request.userAnswers.get(AdjustmentListPage), adjustmentPeriod, request.enrolmentVpdId)
+              .map(_.map(data => RemoveAdjustmentViewModel(data.entry, data.obligation, data.dutyRate)))
               .map {
                 case Some(vm) => BadRequest(view(request.periodKey, adjustmentPeriod, formWithErrors, vm, mode))
                 case None => Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())

@@ -24,7 +24,6 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.ObligationService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.SelectSpoiltPeriodViewModel
 import views.html.returns.submit.spoilt.SelectSpoiltPeriodView
 
@@ -38,7 +37,6 @@ class SelectSpoiltPeriodController @Inject()(
                                               getData: ReturnsDataRetrievalAction,
                                               requireData: ReturnsDataRequiredAction,
                                               obligationService: ObligationService,
-                                              returnsDateUtils: ReturnsDateUtils,
                                               val controllerComponents: MessagesControllerComponents,
                                               view: SelectSpoiltPeriodView
                                             )(using ExecutionContext) extends FrontendBaseController with I18nSupport {
@@ -48,7 +46,7 @@ class SelectSpoiltPeriodController @Inject()(
 
       obligationService.getObligations(request.enrolmentVpdId).map { obligations =>
         val spoiltList = request.userAnswers.get(SpoiltVolumeByPeriodPage)
-        val viewModel = SelectSpoiltPeriodViewModel(obligations, year, request.periodKey, spoiltList, returnsDateUtils, mode)
+        val viewModel = SelectSpoiltPeriodViewModel(obligations, year, request.periodKey, spoiltList, mode)
         Ok(view(viewModel))
       }
     }

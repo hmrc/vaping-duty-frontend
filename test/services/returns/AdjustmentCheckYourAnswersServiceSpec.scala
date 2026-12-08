@@ -20,14 +20,11 @@ import base.SpecBase
 import builders.ObligationsBuilders
 import models.identifiers.{PeriodKey, VpdId}
 import models.obligations.Obligation
-import models.returns.DutyRate
+import models.returns.{CheckYourAnswersData, DutyRate, RemovalData}
 import models.returns.adjustments.{AdjustmentEntry, AdjustmentList, AdjustmentType}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import play.api.i18n.Messages
-import play.api.test.Helpers.*
-import utils.ReturnsDateUtils
 
 import scala.concurrent.Future
 
@@ -35,13 +32,11 @@ class AdjustmentCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar w
 
   private val mockObligationService: ObligationService = mock[ObligationService]
   private val mockDutyRateService: DutyRateService = mock[DutyRateService]
-  private val mockReturnsDateUtils: ReturnsDateUtils = mock[ReturnsDateUtils]
   private val mockSessionRepository: ReturnsUserAnswersService = mock[ReturnsUserAnswersService]
 
   private val service = new AdjustmentCheckYourAnswersService(
     mockObligationService,
     mockDutyRateService,
-    mockReturnsDateUtils,
     mockSessionRepository
   )
 
@@ -50,8 +45,6 @@ class AdjustmentCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar w
   private val adjustmentPeriodKey = PeriodKey("24KB")
 
   private val TEN_POUNDS_PER_10ML = DutyRate(1000)
-
-  implicit val messages: Messages = stubMessages()
 
   "isReasonMandatory" - {
 
@@ -109,156 +102,60 @@ class AdjustmentCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar w
     }
   }
 
-  "buildViewModel" - {
+  "checkYourAnswersData" - {
 
-    "must successfully build view model with adjustments" in {
-
-      val obligationForAdjustment = openObligation(adjustmentPeriodKey)
-
-      when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
-        .thenReturn(Future.successful(Seq(obligationForAdjustment)))
-      when(mockDutyRateService.getDutyRatesForPeriods(any(), any()))
-        .thenReturn(Map(adjustmentPeriodKey -> TEN_POUNDS_PER_10ML))
-
-      val result = service.buildViewModel(
-        declareAdjustment = Some(true),
-        adjustmentList = Some(AdjustmentList(Seq(
-          underDeclaredAdjustment(february2024, ml(1000))
-        ))),
-        periodKey = january2024,
-        vpdId = vpdId
-      ).futureValue
-
-      result.hasAdjustments mustBe true
-      result.summaryCards.size mustBe 1
-      result.totalAdjustment mustBe BigDecimal(1000.00)
-    }
-
-    "must successfully build view model with no adjustments when declareAdjustment is false" in {
-      stubObligations(Seq(openObligation(january2024)))
-
-      val result = service.buildViewModel(
-        declareAdjustment = Some(false),
-        adjustmentList = None,
-        periodKey = periodKey,
-        vpdId = vpdId
-      ).futureValue
-
-      result.hasAdjustments mustBe false
-      result.summaryCards.size mustBe 1
-      result.totalAdjustment mustBe BigDecimal(0)
-    }
-
-    "must correctly calculate duty rates for multiple periods" in {
+    "must return the obligations and the duty rate for each adjustment period" in {
       val adjustmentPeriodKey2 = PeriodKey("24KC")
-      
-      val obligationForAdjustment1 = openObligation(adjustmentPeriodKey)
-      val obligationForAdjustment2 = openObligation(adjustmentPeriodKey2)
+      val allObligations = Seq(openObligation(adjustmentPeriodKey), openObligation(adjustmentPeriodKey2))
+      val dutyRates = Map(adjustmentPeriodKey -> TEN_POUNDS_PER_10ML, adjustmentPeriodKey2 -> TEN_POUNDS_PER_10ML)
+      val adjustmentList = AdjustmentList(Seq(
+        underDeclaredAdjustment(adjustmentPeriodKey, ml(1000)),
+        overDeclaredAdjustment(adjustmentPeriodKey2, ml(500)),
+        overDeclaredAdjustment(adjustmentPeriodKey, ml(200))
+      ))
 
-      when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
-        .thenReturn(Future.successful(Seq(obligationForAdjustment1, obligationForAdjustment2)))
-      when(mockDutyRateService.getDutyRatesForPeriods(any(), any()))
-        .thenReturn(Map(
-          adjustmentPeriodKey -> TEN_POUNDS_PER_10ML,
-          adjustmentPeriodKey2 -> TEN_POUNDS_PER_10ML
-        ))
+      stubObligations(allObligations)
+      when(mockDutyRateService.getDutyRatesForPeriods(eqTo(Seq(adjustmentPeriodKey, adjustmentPeriodKey2)), eqTo(allObligations)))
+        .thenReturn(dutyRates)
 
-      val result = service.buildViewModel(
-        declareAdjustment = Some(true),
-        adjustmentList = Some(AdjustmentList(Seq(
-          underDeclaredAdjustment(february2024, ml(1000)),
-          overDeclaredAdjustment(march2024, ml(500))
-        ))),
-        periodKey = january2024,
-        vpdId = vpdId
-      ).futureValue
-
-      result.hasAdjustments mustBe true
-      result.summaryCards.size mustBe 2
-      result.totalAdjustment mustBe BigDecimal(500.00) // 1000 - 500
+      service.checkYourAnswersData(Some(adjustmentList), vpdId).futureValue mustBe CheckYourAnswersData(allObligations, dutyRates)
     }
 
-    "must handle empty adjustment list" in {
-      stubObligations(Seq(openObligation(january2024)))
+    "must ask for no duty rates when there is no adjustment list" in {
+      val allObligations = Seq(openObligation(january2024))
 
-      val result = service.buildViewModel(
-        declareAdjustment = Some(true),
-        adjustmentList = Some(AdjustmentList(Seq.empty)),
-        periodKey = january2024,
-        vpdId = vpdId
-      ).futureValue
+      stubObligations(allObligations)
+      when(mockDutyRateService.getDutyRatesForPeriods(eqTo(Seq.empty), eqTo(allObligations)))
+        .thenReturn(Map.empty[PeriodKey, DutyRate])
 
-      result.hasAdjustments mustBe false
-      result.summaryCards.size mustBe 0
-      result.totalAdjustment mustBe BigDecimal(0)
-    }
-
-    "must throw RuntimeException when obligation not found for adjustment period" in {
-      val nonExistentPeriodKey = PeriodKey("24KZ")
-      val adjustmentEntry = AdjustmentEntry(
-        period = nonExistentPeriodKey,
-        adjustmentType = AdjustmentType.UnderDeclared,
-        volumeInMl = BigDecimal(1000)
-      )
-      val adjustmentList = AdjustmentList(Seq(adjustmentEntry))
-
-      when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
-        .thenReturn(Future.successful(Seq.empty))
-      when(mockDutyRateService.getDutyRatesForPeriods(any(), any()))
-        .thenThrow(new RuntimeException("No obligation found for period 24ZZ"))
-
-      val exception = intercept[RuntimeException] {
-        service.buildViewModel(
-          declareAdjustment = Some(true),
-          adjustmentList = Some(adjustmentList),
-          periodKey = periodKey,
-          vpdId = vpdId
-        ).futureValue
-      }
-
-      exception.getMessage must include("No obligation found for period 24ZZ")
+      service.checkYourAnswersData(None, vpdId).futureValue mustBe CheckYourAnswersData(allObligations, Map.empty)
     }
   }
 
-  "buildRemoveViewModel" - {
+  "removalData" - {
 
-    "must return Some with the details rows when the entry and its obligation are found" in {
-      stubObligations(Seq(openObligation(february2024)))
-      stubDutyRate(TEN_POUNDS_PER_10ML)
+    "must return the entry, its obligation and its duty rate when both are found" in {
+      val entry = overDeclaredAdjustment(february2024, ml(1000))
+      val obligationForEntry = openObligation(february2024)
 
-      val result = service.buildRemoveViewModel(
-        adjustmentList = Some(AdjustmentList(Seq(
-          overDeclaredAdjustment(february2024, ml(1000))
-        ))),
-        adjustmentPeriod = february2024,
-        vpdId = vpdId
-      ).futureValue
+      stubObligations(Seq(openObligation(january2024), obligationForEntry))
+      when(mockDutyRateService.getDutyRateForDate(eqTo(obligationForEntry.iCFromDate)))
+        .thenReturn(TEN_POUNDS_PER_10ML)
 
-      result.value.rows.size mustBe 4
+      service.removalData(Some(AdjustmentList(Seq(entry))), february2024, vpdId).futureValue mustBe
+        Some(RemovalData(entry, obligationForEntry, TEN_POUNDS_PER_10ML))
     }
 
     "must return None when the entry is not in the adjustment list" in {
       stubObligations(Seq(openObligation(january2024)))
 
-      val result = service.buildRemoveViewModel(
-        adjustmentList = Some(AdjustmentList(Seq.empty)),
-        adjustmentPeriod = february2024,
-        vpdId = vpdId
-      ).futureValue
-
-      result mustBe None
+      service.removalData(Some(AdjustmentList(Seq.empty)), february2024, vpdId).futureValue mustBe None
     }
 
     "must return None when no obligation exists for the entry's period" in {
       stubObligations(Seq.empty)
 
-      val result = service.buildRemoveViewModel(
-        adjustmentList = Some(AdjustmentList(Seq(underDeclaredAdjustment(february2024, ml(1000))))),
-        adjustmentPeriod = february2024,
-        vpdId = vpdId
-      ).futureValue
-
-      result mustBe None
+      service.removalData(Some(AdjustmentList(Seq(underDeclaredAdjustment(february2024, ml(1000))))), february2024, vpdId).futureValue mustBe None
     }
   }
 
