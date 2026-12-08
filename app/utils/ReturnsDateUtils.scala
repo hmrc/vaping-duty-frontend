@@ -18,8 +18,9 @@ package utils
 
 import models.identifiers.PeriodKey
 import models.obligations.Obligation
-import models.returns.PeriodDisplay
 import play.api.i18n.Messages
+import services.returns.ObligationService
+import views.formatters.DateDisplay.*
 
 import java.time.{Clock, LocalDate, Month, Year}
 import javax.inject.{Inject, Singleton}
@@ -82,38 +83,11 @@ class ReturnsDateUtils @Inject()(clock: Clock) {
       throw new IllegalArgumentException(s"Invalid month number: $month. Must be between 1 and 12.")
   }
 
-  def getPeriodDisplay(
-                        periodKey: PeriodKey,
-                        obligations: Seq[Obligation]
-                      )(implicit messages: Messages): PeriodDisplay = {
-    obligations
-      .find(_.periodKey == periodKey.toString)
-      .map(obligation => getPeriodDisplay(obligation))
-      .getOrElse {
-        val availableKeys = if (obligations.isEmpty) {
-          "none"
-        } else {
-          obligations.map(_.periodKey).mkString(", ")
-        }
-        throw new IllegalStateException(
-          s"Period key '${periodKey.value}' not found in obligations. " +
-            s"Available period keys: $availableKeys"
-        )
-      }
-  }
-
-  def getPeriodDisplay(obligation: Obligation)(implicit messages: Messages): PeriodDisplay = {
-    val month = obligation.iCFromDate.getMonthValue
-    val year = obligation.iCFromDate.getYear
-    val monthKey = getMonthMessageKey(month)
-    PeriodDisplay(messages(monthKey), year.toString)
-  }
-
   def formatPeriodDisplay(
                            periodKey: PeriodKey,
                            obligations: Seq[Obligation]
                          )(implicit messages: Messages): String = {
-    getPeriodDisplay(periodKey, obligations).formatted
+    ObligationService.requireObligation(periodKey, obligations).fold(throw _, _.periodMonthYear)
   }
 
   def formatDayMonthYear(date: LocalDate)(implicit messages: Messages): String = {

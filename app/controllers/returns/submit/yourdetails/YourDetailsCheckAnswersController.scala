@@ -19,13 +19,12 @@ package controllers.returns.submit.yourdetails
 import controllers.actions.{ApprovedVapingManufacturerAuthAction, CheckInsolvencyAction}
 import controllers.actions.returns.*
 import models.TaskStatus
+import models.obligations.Obligation
 import models.requests.returns.ReturnsDataRequest
-import models.returns.PeriodDisplay
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.{ObligationService, TaskStatusService, YourDetailsService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.YourDetailsCheckAnswersViewModel
 import views.html.returns.submit.yourdetails.YourDetailsCheckAnswersView
 
@@ -39,7 +38,6 @@ class YourDetailsCheckAnswersController @Inject()(
                                                    getData: ReturnsDataRetrievalAction,
                                                    requireData: ReturnsDataRequiredAction,
                                                    obligationService: ObligationService,
-                                                   returnsDateUtils: ReturnsDateUtils,
                                                    yourDetailsService: YourDetailsService,
                                                    val controllerComponents: MessagesControllerComponents,
                                                    view: YourDetailsCheckAnswersView
@@ -57,7 +55,7 @@ class YourDetailsCheckAnswersController @Inject()(
           } else {
             YourDetailsCheckAnswersViewModel(request.userAnswers, pk) match {
               case Some(summaryList) =>
-                periodDisplay.map(period => Ok(view(pk, summaryList, period.month, period.year)))
+                obligation.map(obligation => Ok(view(pk, summaryList, obligation)))
               case None =>
                 Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
             }
@@ -70,7 +68,6 @@ class YourDetailsCheckAnswersController @Inject()(
       Redirect(controllers.returns.submit.routes.DeclarationController.onPageLoad().url + s"?period=${request.periodKey.value}")
   }
 
-  private def periodDisplay(using request: ReturnsDataRequest[?]): Future[PeriodDisplay] =
-    obligationService.getObligations(request.userAnswers, request.enrolmentVpdId)
-      .map(obligations => returnsDateUtils.getPeriodDisplay(request.periodKey, obligations))
+  private def obligation(using request: ReturnsDataRequest[?]): Future[Obligation] =
+    obligationService.getObligation(request.userAnswers, request.enrolmentVpdId, request.periodKey)
 }

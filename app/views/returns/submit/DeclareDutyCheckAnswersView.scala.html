@@ -17,6 +17,7 @@
 @import components.*
 @import viewmodels.returns.submit.DeclareDutyCheckAnswersViewModel
 @import models.identifiers.PeriodKey
+@import views.formatters.DateDisplay.*
 @import models.Mode
 
 @this(
@@ -36,7 +37,7 @@
     @h1(vm.heading)
 
     @summaryCard(
-        title = vm.periodDisplay,
+        title = vm.obligation.periodMonthYear,
         summaryList = vm.summaryList
     )
 

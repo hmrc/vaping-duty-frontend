@@ -16,6 +16,8 @@
 
 @import components.{Caption, Heading}
 @import models.identifiers.PeriodKey
+@import models.obligations.Obligation
+@import views.formatters.DateDisplay.*
 
 @this(
     layout: templates.ReturnsLayout,
@@ -26,11 +28,11 @@
     h1: Heading
 )
 
-@(periodKey: PeriodKey, summaryList: SummaryList, periodMonth: String, periodYear: String)(implicit request: Request[_], messages: Messages)
+@(periodKey: PeriodKey, summaryList: SummaryList, obligation: Obligation)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = titleNoForm(messages("returns.yourDetails.checkAnswers.title"))) {
 
-    @caption(messages("returns.caption", periodMonth, periodYear))
+    @caption(messages("returns.caption", obligation.periodMonth, obligation.periodYear))
     @h1(messages("returns.yourDetails.checkAnswers.heading"))
 
     @govukSummaryList(summaryList)

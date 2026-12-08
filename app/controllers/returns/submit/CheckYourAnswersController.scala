@@ -26,12 +26,11 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.{DutyRateService, ObligationService, TaskStatusService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.CheckYourAnswersViewModel
 import views.html.returns.submit.CheckYourAnswersView
 
 import javax.inject.Inject
-import scala.concurrent.ExecutionContext
+import scala.concurrent.{ExecutionContext, Future}
 
 class CheckYourAnswersController @Inject()(
                                             override val messagesApi: MessagesApi,
@@ -43,8 +42,7 @@ class CheckYourAnswersController @Inject()(
                                             obligationService: ObligationService,
                                             navigator: ReturnsNavigator,
                                             val controllerComponents: MessagesControllerComponents,
-                                            view: CheckYourAnswersView,
-                                            returnsDateUtils: ReturnsDateUtils
+                                            view: CheckYourAnswersView
                                           )(using ExecutionContext) extends FrontendBaseController with I18nSupport {
 
   def onPageLoad: Action[AnyContent] = (identify andThen checkInsolvency andThen getData andThen requireData).async { implicit request =>
@@ -62,12 +60,12 @@ class CheckYourAnswersController @Inject()(
 
     for {
       obligations <- obligationService.getObligations(request.enrolmentVpdId)
+      obligation  <- Future.fromTry(ObligationService.requireObligation(pk, obligations).toTry)
       dutyRates = dutyRateService.getDutyRatesForPeriods(allPeriods, obligations)
-      returnPeriod = returnsDateUtils.getPeriodDisplay(pk, obligations)
     } yield {
       val adjustmentsEligibility = AdjustmentsEligibility.fromObligations(obligations)
       if (TaskStatusService.allTasksCompleted(request.userAnswers, adjustmentsEligibility)) {
-        Ok(view(pk, CheckYourAnswersViewModel(request.userAnswers, dutyRates, pk, adjustmentsEligibility, returnPeriod)))
+        Ok(view(pk, CheckYourAnswersViewModel(request.userAnswers, dutyRates, pk, adjustmentsEligibility, obligation)))
       } else {
         Redirect(controllers.returns.submit.routes.ReturnSubmissionRecoveryController.onPageLoad().url + s"?period=${pk.value}")
       }

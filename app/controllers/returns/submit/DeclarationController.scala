@@ -30,7 +30,6 @@ import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
 import queries.returns.ObligationsQuery
 import services.returns.{ObligationService, ReturnsUserAnswersService, SubmitReturnService, TaskStatusService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import views.html.returns.submit.DeclarationView
 
 import javax.inject.Inject
@@ -45,7 +44,6 @@ class DeclarationController @Inject()(
                                        requireData: ReturnsDataRequiredAction,
                                        submitReturnService: SubmitReturnService,
                                        obligationService: ObligationService,
-                                       returnsDateUtils: ReturnsDateUtils,
                                        val controllerComponents: MessagesControllerComponents,
                                        view: DeclarationView,
                                        navigator: ReturnsNavigator,
@@ -58,11 +56,10 @@ class DeclarationController @Inject()(
         if (!readyToSubmit(request.userAnswers, obligations)) {
           Future.successful(Redirect(s"${controllers.returns.submit.routes.ReturnSubmissionRecoveryController.onPageLoad().url}?period=${request.periodKey.value}"))
         } else {
-          val periodDisplay = returnsDateUtils.getPeriodDisplay(request.periodKey, obligations)
-
-          saveObligations(request.userAnswers, obligations).map { _ =>
-            Ok(view(request.periodKey, periodDisplay.month, periodDisplay.year))
-          }
+          for {
+            obligation <- Future.fromTry(ObligationService.requireObligation(request.periodKey, obligations).toTry)
+            _          <- saveObligations(request.userAnswers, obligations)
+          } yield Ok(view(request.periodKey, obligation))
         }
       }
   }

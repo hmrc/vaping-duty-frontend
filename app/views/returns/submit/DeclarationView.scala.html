@@ -16,6 +16,8 @@
 
 @import components.*
 @import models.identifiers.PeriodKey
+@import models.obligations.Obligation
+@import views.formatters.DateDisplay.*
 @import models.returns.DeclarationDetails
 @import views.html.helper.CSPNonce
 
@@ -29,13 +31,13 @@
         spinner: SubmissionSpinner
 )
 
-@(periodKey: PeriodKey, periodMonth: String, periodYear: String)(implicit request: Request[_], messages: Messages)
+@(periodKey: PeriodKey, obligation: Obligation)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = titleNoForm(messages("returns.declaration.title"))) {
 
     <div id="main-content">
     @formHelper(action = Call("POST", s"${controllers.returns.submit.routes.DeclarationController.onSubmit().url}?period=${periodKey.value}"), Symbol("autoComplete") -> "off") {
-        @caption(messages("returns.caption", periodMonth, periodYear))
+        @caption(messages("returns.caption", obligation.periodMonth, obligation.periodYear))
         @h1(messages("returns.declaration.heading"))
 
         @p(Seq(messages("returns.declaration.bySubmitting")))

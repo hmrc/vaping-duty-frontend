@@ -18,7 +18,8 @@ package viewmodels.returns.submit
 
 import models.Mode
 import models.identifiers.PeriodKey
-import models.returns.{DutyRate, PeriodDisplay, ReturnsUserAnswers}
+import models.obligations.Obligation
+import models.returns.{DutyRate, ReturnsUserAnswers}
 import pages.returns.EnterDutyAmountPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
@@ -29,7 +30,7 @@ import viewmodels.implicits.*
 
 case class DeclareDutyCheckAnswersViewModel(
   heading: String,
-  periodDisplay: String,
+  obligation: Obligation,
   volumeFormatted: Option[String],
   dutyDue: String,
   summaryList: SummaryList
@@ -43,10 +44,8 @@ object DeclareDutyCheckAnswersViewModel {
             dutyRate: DutyRate,
             periodKey: PeriodKey,
             mode: Mode,
-            returnPeriod: PeriodDisplay)
+            obligation: Obligation)
            (implicit messages: Messages): Option[DeclareDutyCheckAnswersViewModel] = {
-
-    val periodDisplay = returnPeriod.formatted
 
     userAnswers.get(pages.returns.DeclareDutyPage).flatMap { declareDuty =>
       if (declareDuty) {
@@ -54,7 +53,7 @@ object DeclareDutyCheckAnswersViewModel {
           val dutyAmount = dutyRate.calculateDuty(volumeInMl)
           DeclareDutyCheckAnswersViewModel(
             heading = messages("returns.declareDutyCheckAnswers.heading", ReturnsSummary.currencyFormat(dutyAmount)),
-            periodDisplay = periodDisplay,
+            obligation = obligation,
             volumeFormatted = Some(formatVolume(volumeInMl)),
             dutyDue = ReturnsSummary.currencyFormat(dutyAmount),
             summaryList = buildSummaryListWithDuty(declareDuty, volumeInMl, dutyAmount, periodKey, mode)
@@ -63,7 +62,7 @@ object DeclareDutyCheckAnswersViewModel {
       } else {
         Some(DeclareDutyCheckAnswersViewModel(
           heading = messages("returns.declareDutyCheckAnswers.noDutyHeading"),
-          periodDisplay = periodDisplay,
+          obligation = obligation,
           volumeFormatted = None,
           dutyDue = ReturnsSummary.currencyFormat(BigDecimal(0)),
           summaryList = buildSummaryListNilReturn(declareDuty, periodKey, mode)

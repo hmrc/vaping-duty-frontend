@@ -18,7 +18,6 @@ package controllers.returns.submit
 
 import base.SpecBase
 import models.NormalMode
-import models.returns.PeriodDisplay
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar.mock
@@ -60,7 +59,7 @@ class DeclareDutyCheckAnswersControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         val view = application.injector.instanceOf[DeclareDutyCheckAnswersView]
-        val vm = DeclareDutyCheckAnswersViewModel(ua, testDutyRate, periodKey, NormalMode, PeriodDisplay("June", "2026"))(messages(application)).get
+        val vm = DeclareDutyCheckAnswersViewModel(ua, testDutyRate, periodKey, NormalMode, openObligation(periodKey))(messages(application)).get
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(periodKey, vm, NormalMode)(request, messages(application)).toString

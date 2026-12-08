@@ -17,7 +17,7 @@
 package controllers.returns.submit
 
 import base.SpecBase
-import models.returns.{AdjustmentsEligibility, PeriodDisplay}
+import models.returns.AdjustmentsEligibility
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar.mock
@@ -65,7 +65,7 @@ class CheckYourAnswersControllerSpec extends SpecBase {
 
         val view = application.injector.instanceOf[CheckYourAnswersView]
         val dutyRates = Map(periodKey -> testDutyRate)
-        val vm = CheckYourAnswersViewModel(completedAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))(messages(application))
+        val vm = CheckYourAnswersViewModel(completedAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))(messages(application))
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(periodKey, vm)(request, messages(application)).toString

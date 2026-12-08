@@ -18,20 +18,20 @@ package viewmodels.returns.submit
 
 import base.SpecBase
 import models.NormalMode
-import models.returns.{DutyRate, PeriodDisplay}
+import models.returns.DutyRate
 import pages.returns.EnterDutyAmountPage
 
 class DeclareDutyCheckAnswersViewModelSpec extends SpecBase {
 
   private val dutyRate = DutyRate(220)
   private val volumeInMl = BigDecimal(1000)
-  private val returnPeriod = PeriodDisplay("June", "2026")
+  private val obligation = openObligation(periodKey)
 
   "DeclareDutyCheckAnswersViewModel" - {
 
     "must calculate duty correctly" in {
       val ua = returnsUserAnswers.set(EnterDutyAmountPage, volumeInMl).success.value
-      val vm = DeclareDutyCheckAnswersViewModel(ua, dutyRate, periodKey, NormalMode, returnPeriod)
+      val vm = DeclareDutyCheckAnswersViewModel(ua, dutyRate, periodKey, NormalMode, obligation)
 
       vm mustBe defined
       vm.get.dutyDue mustBe "£220"
@@ -39,7 +39,7 @@ class DeclareDutyCheckAnswersViewModelSpec extends SpecBase {
 
     "must handle zero volume" in {
       val ua = returnsUserAnswers.set(EnterDutyAmountPage, BigDecimal(0)).success.value
-      val vm = DeclareDutyCheckAnswersViewModel(ua, dutyRate, periodKey, NormalMode, returnPeriod)
+      val vm = DeclareDutyCheckAnswersViewModel(ua, dutyRate, periodKey, NormalMode, obligation)
 
       vm mustBe defined
       vm.get.volumeFormatted mustBe Some("0 ml")
@@ -47,14 +47,14 @@ class DeclareDutyCheckAnswersViewModelSpec extends SpecBase {
     }
 
     "must return None when EnterDutyAmountPage is not answered" in {
-      val vm = DeclareDutyCheckAnswersViewModel(returnsUserAnswers, dutyRate, periodKey, NormalMode, returnPeriod)
+      val vm = DeclareDutyCheckAnswersViewModel(returnsUserAnswers, dutyRate, periodKey, NormalMode, obligation)
 
       vm mustBe None
     }
 
     "must create summary list with three rows when user has answered YES" in {
       val ua = returnsUserAnswers.set(EnterDutyAmountPage, volumeInMl).success.value
-      val vm = DeclareDutyCheckAnswersViewModel(ua, dutyRate, periodKey, NormalMode, returnPeriod)
+      val vm = DeclareDutyCheckAnswersViewModel(ua, dutyRate, periodKey, NormalMode, obligation)
 
       vm mustBe defined
       vm.get.summaryList.rows.size mustBe 3
@@ -62,7 +62,7 @@ class DeclareDutyCheckAnswersViewModelSpec extends SpecBase {
 
     "must have volume row with Change link in NormalMode" in {
       val ua = returnsUserAnswers.set(EnterDutyAmountPage, volumeInMl).success.value
-      val vm = DeclareDutyCheckAnswersViewModel(ua, dutyRate, periodKey, NormalMode, returnPeriod)
+      val vm = DeclareDutyCheckAnswersViewModel(ua, dutyRate, periodKey, NormalMode, obligation)
 
       vm mustBe defined
       val volumeRow = vm.get.summaryList.rows(1)

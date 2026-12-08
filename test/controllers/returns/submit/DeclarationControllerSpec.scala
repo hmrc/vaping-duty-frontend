@@ -97,7 +97,7 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
           val view = application.injector.instanceOf[DeclarationView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(june2026, "June", "2026")(request, messages(application)).toString
+          contentAsString(result) mustEqual view(june2026, openObligation(june2026))(request, messages(application)).toString
         }
       }
 

@@ -20,8 +20,8 @@ import controllers.actions.{ApprovedVapingManufacturerAuthAction, CheckInsolvenc
 import controllers.actions.returns.*
 import forms.returns.yourdetails.YourRoleFormProvider
 import models.Mode
+import models.obligations.Obligation
 import models.requests.returns.ReturnsDataRequest
-import models.returns.PeriodDisplay
 import navigation.ReturnsNavigator
 import pages.returns.yourdetails.YourRolePage
 import play.api.data.Form
@@ -29,7 +29,6 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.{ObligationService, ReturnsUserAnswersService, YourDetailsService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import views.html.returns.submit.yourdetails.YourRoleView
 
 import javax.inject.Inject
@@ -44,7 +43,6 @@ class YourRoleController @Inject()(
                                        getData: ReturnsDataRetrievalAction,
                                        requireData: ReturnsDataRequiredAction,
                                        obligationService: ObligationService,
-                                       returnsDateUtils: ReturnsDateUtils,
                                        yourDetailsService: YourDetailsService,
                                        formProvider: YourRoleFormProvider,
                                        val controllerComponents: MessagesControllerComponents,
@@ -63,8 +61,8 @@ class YourRoleController @Inject()(
       yourDetailsService.allTasksCompleted(request.userAnswers, request.enrolmentVpdId).flatMap {
         case false => Future.successful(Redirect(controllers.returns.submit.routes.ReturnSubmissionRecoveryController.onPageLoad().url + s"?period=${request.periodKey.value}"))
         case true  =>
-          periodDisplay.map { period =>
-            Ok(view(request.periodKey, preparedForm, mode, period.month, period.year))
+          obligation.map { obligation =>
+            Ok(view(request.periodKey, preparedForm, mode, obligation))
           }
       }
   }
@@ -73,8 +71,8 @@ class YourRoleController @Inject()(
     implicit request =>
       form.bindFromRequest().fold(
         formWithErrors =>
-          periodDisplay.map { period =>
-            BadRequest(view(request.periodKey, formWithErrors, mode, period.month, period.year))
+          obligation.map { obligation =>
+            BadRequest(view(request.periodKey, formWithErrors, mode, obligation))
           },
 
         value =>
@@ -85,7 +83,6 @@ class YourRoleController @Inject()(
       )
   }
 
-  private def periodDisplay(using request: ReturnsDataRequest[?]): Future[PeriodDisplay] =
-    obligationService.getObligations(request.userAnswers, request.enrolmentVpdId)
-      .map(obligations => returnsDateUtils.getPeriodDisplay(request.periodKey, obligations))
+  private def obligation(using request: ReturnsDataRequest[?]): Future[Obligation] =
+    obligationService.getObligation(request.userAnswers, request.enrolmentVpdId, request.periodKey)
 }

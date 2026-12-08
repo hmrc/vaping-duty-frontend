@@ -19,7 +19,8 @@ package viewmodels.returns.submit
 import models.CheckMode
 import models.identifiers.PeriodKey
 import models.returns.adjustments.AdjustmentType
-import models.returns.{AdjustmentsEligibility, DutyRate, PeriodDisplay, ReturnsUserAnswers}
+import models.obligations.Obligation
+import models.returns.{AdjustmentsEligibility, DutyRate, ReturnsUserAnswers}
 import pages.returns.adjustments.{AdjustmentListPage, AdjustmentReasonPage, DeclareAdjustmentPage}
 import pages.returns.*
 import play.api.i18n.Messages
@@ -40,8 +41,7 @@ case class CheckYourAnswersViewModel(
                                       hasDutySuspended: Boolean,
                                       dutyCalculationParagraph: HtmlFormat.Appendable,
                                       nilReturn: Boolean,
-                                      returnPeriod: String,
-                                      year: String
+                                      obligation: Obligation
                                     )
 
 object CheckYourAnswersViewModel extends CurrencyFormatter {
@@ -52,7 +52,7 @@ object CheckYourAnswersViewModel extends CurrencyFormatter {
             dutyRates: Map[PeriodKey, DutyRate],
             periodKey: PeriodKey,
             adjustmentsEligibility: AdjustmentsEligibility,
-            displayableReturnPeriod: PeriodDisplay)
+            obligation: Obligation)
            (implicit messages: Messages): CheckYourAnswersViewModel = {
 
     val hasDutySuspended = userAnswers.get(DeclareDutySuspensePage).getOrElse(false)
@@ -77,8 +77,7 @@ object CheckYourAnswersViewModel extends CurrencyFormatter {
       hasDutySuspended = hasDutySuspended,
       dutyCalculationParagraph = dutyCalculationParagraph(dutyRates(periodKey)),
       nilReturn = nilReturn,
-      returnPeriod = displayableReturnPeriod.month,
-      year = displayableReturnPeriod.year
+      obligation = obligation
     )
   }
 

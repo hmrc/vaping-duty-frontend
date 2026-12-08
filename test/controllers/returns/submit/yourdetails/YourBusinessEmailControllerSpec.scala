@@ -23,7 +23,7 @@ import models.identifiers.PeriodKey
 import queries.returns.ObligationsQuery
 import navigation.{ReturnsFakeNavigator, ReturnsNavigator}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, times, verify, when}
+import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.returns.{DeclareDutyPage, DeclareDutySuspensePage}
 import pages.returns.yourdetails.YourBusinessEmailPage
@@ -54,6 +54,8 @@ class YourBusinessEmailControllerSpec extends SpecBase with MockitoSugar {
     val mockObligationService = mock[ObligationService]
     when(mockObligationService.getObligations(any(), any())(using any()))
       .thenReturn(Future.successful(Seq(openObligation(periodKey))))
+    when(mockObligationService.getObligation(any(), any(), any())(using any()))
+      .thenReturn(Future.successful(openObligation(periodKey)))
     mockObligationService
   }
 
@@ -77,7 +79,7 @@ class YourBusinessEmailControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[YourBusinessEmailView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(periodKey, form, NormalMode, "June", "2026")(request, messages(application)).toString
+        contentAsString(result) mustEqual view(periodKey, form, NormalMode, openObligation(periodKey))(request, messages(application)).toString
       }
     }
 
@@ -94,7 +96,7 @@ class YourBusinessEmailControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(periodKey, form.fill(validAnswer), CheckMode, "June", "2026")(request, messages(application)).toString
+        contentAsString(result) mustEqual view(periodKey, form.fill(validAnswer), CheckMode, openObligation(periodKey))(request, messages(application)).toString
       }
     }
 
@@ -140,7 +142,7 @@ class YourBusinessEmailControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(periodKey, boundForm, NormalMode, "June", "2026")(request, messages(application)).toString
+        contentAsString(result) mustEqual view(periodKey, boundForm, NormalMode, openObligation(periodKey))(request, messages(application)).toString
       }
     }
 
@@ -164,8 +166,9 @@ class YourBusinessEmailControllerSpec extends SpecBase with MockitoSugar {
         val request = FakeRequest(GET, normalRoute)
 
         status(route(application, request).value) mustEqual OK
-        // Both the task check and the caption read the saved obligations, so neither goes to the Obligations API
-        verify(mockObligationService, times(2)).getObligations(org.mockito.ArgumentMatchers.eq(cachedAnswers), any())(using any())
+        // Both the task check and the caption are given the saved answers, so neither goes to the Obligations API
+        verify(mockObligationService).getObligations(org.mockito.ArgumentMatchers.eq(cachedAnswers), any())(using any())
+        verify(mockObligationService).getObligation(org.mockito.ArgumentMatchers.eq(cachedAnswers), any(), org.mockito.ArgumentMatchers.eq(periodKey))(using any())
         verify(mockObligationService, never()).getObligations(any[models.identifiers.VpdId]())(using any())
       }
     }

@@ -23,7 +23,6 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.{DutyRateService, ObligationService, TaskStatusService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.DeclareDutyCheckAnswersViewModel
 import views.html.returns.submit.DeclareDutyCheckAnswersView
 
@@ -39,8 +38,7 @@ class DeclareDutyCheckAnswersController @Inject()(
                                                    obligationService: ObligationService,
                                                    dutyRateService: DutyRateService,
                                                    val controllerComponents: MessagesControllerComponents,
-                                                   view: DeclareDutyCheckAnswersView,
-                                                   returnsDateUtils: ReturnsDateUtils
+                                                   view: DeclareDutyCheckAnswersView
                                                  )(using ExecutionContext) extends FrontendBaseController with I18nSupport {
 
   def onPageLoad(mode: Mode = NormalMode): Action[AnyContent] = (identify andThen checkInsolvency andThen getData andThen requireData).async { implicit request =>
@@ -56,10 +54,9 @@ class DeclareDutyCheckAnswersController @Inject()(
           case None => Future.failed(Exception(s"Failed to find obligation for $pk"))
         }
         dutyRate = dutyRateService.getDutyRateForDate(obligation.iCFromDate)
-        returnPeriod = returnsDateUtils.getPeriodDisplay(obligation)
       }
       yield {
-        DeclareDutyCheckAnswersViewModel(request.userAnswers, dutyRate, pk, mode, returnPeriod) match {
+        DeclareDutyCheckAnswersViewModel(request.userAnswers, dutyRate, pk, mode, obligation) match {
           case Some(vm) => Ok(view(pk, vm, mode))
           case None => Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
         }
