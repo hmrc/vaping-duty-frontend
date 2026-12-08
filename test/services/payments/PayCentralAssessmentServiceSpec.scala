@@ -46,7 +46,7 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
   "buildViewModel" - {
 
     "must return the view model when the central assessment was raised for the given period" in {
-      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqTo(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
+      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
         .thenReturn(Future.successful(Right(testCentralAssessmentPayment)))
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
@@ -55,7 +55,7 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
     }
 
     "must return the error when the central assessment cannot be found for the period" in {
-      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqTo(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
+      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
         .thenReturn(Future.successful(Left(lookupError)))
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
@@ -64,7 +64,7 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
     }
 
     "must return a not found error when the central assessment has no period from date" in {
-      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqTo(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
+      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
         .thenReturn(Future.successful(Right(testCentralAssessmentPayment.copy(periodFromDate = None))))
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>

@@ -49,7 +49,7 @@ class PayCentralAssessmentControllerSpec extends SpecBase {
 
   private def mockServiceReturning(result: Future[Either[ErrorModel, PayCentralAssessmentViewModel]]): PayCentralAssessmentService = {
     val mockService: PayCentralAssessmentService = mock[PayCentralAssessmentService]
-    when(mockService.buildViewModel(eqTo(vpdId), eqTo(chargeReference), eqTo(requestPeriodKey))(using any(), any()))
+    when(mockService.buildViewModel(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(requestPeriodKey))(using any(), any()))
       .thenReturn(result)
     mockService
   }
@@ -75,7 +75,7 @@ class PayCentralAssessmentControllerSpec extends SpecBase {
 
           status(result) mustEqual OK
           contentAsString(result) mustEqual view(viewModel)(request, messages(application)).toString
-          verify(mockService).buildViewModel(eqTo(vpdId), eqTo(chargeReference), eqTo(requestPeriodKey))(using any(), any())
+          verify(mockService).buildViewModel(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(requestPeriodKey))(using any(), any())
         }
       }
 

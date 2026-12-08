@@ -25,9 +25,11 @@ import controllers.actions.contactPreference.{DataRequiredAction, DataRequiredAc
 import controllers.actions.enrolment.*
 import controllers.actions.returns.{FakeReturnsDataRetrievalAction, ReturnsDataRetrievalAction}
 import data.TestData
+import models.ChargeReference
 import models.contactPreference.PreferenceUserAnswers
 import models.enrolment.EnrolmentUserAnswers
 import models.returns.ReturnsUserAnswers
+import org.mockito.ArgumentMatchers
 import org.scalatest.concurrent.{IntegrationPatience, ScalaFutures}
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
@@ -104,4 +106,9 @@ trait SpecBase
   
   // Common utilities (uses clock from TestData trait)
   val returnsDateUtils: ReturnsDateUtils = new ReturnsDateUtils(clock)
+
+  // ChargeReference is a value class, so at runtime mocks receive the underlying String.
+  // Mockito's eq must therefore compare against the raw value, not the ChargeReference wrapper.
+  def eqChargeReference(chargeReference: ChargeReference): ChargeReference =
+    ArgumentMatchers.eq(chargeReference.value).asInstanceOf[ChargeReference]
 }
