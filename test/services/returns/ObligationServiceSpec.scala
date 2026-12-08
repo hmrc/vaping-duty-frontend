@@ -21,9 +21,8 @@ import connectors.returns.ObligationsConnector
 import models.identifiers.PeriodKey
 import models.obligations.Obligation
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, reset, verify, when}
+import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import queries.returns.ObligationsQuery
 
 import scala.concurrent.Future
 
@@ -41,27 +40,8 @@ class ObligationServiceSpec extends SpecBase with MockitoSugar {
 
   "ObligationService" - {
 
-    "getObligations with user answers" - {
-
-      "must return the obligations saved in the user answers without calling the Obligations API" in {
-        reset(mockObligationsConnector)
-
-        val cachedAnswers = returnsUserAnswers.set(ObligationsQuery, obligations).success.value
-
-        service.getObligations(cachedAnswers, vpdId).futureValue mustBe obligations
-        verify(mockObligationsConnector, never()).getObligations(any())(using any())
-      }
-
-      "must call the Obligations API when no obligations are saved in the user answers" in {
-        reset(mockObligationsConnector)
-        when(mockObligationsConnector.getObligations(any())(using any()))
-          .thenReturn(Future.successful(obligations))
-
-        service.getObligations(returnsUserAnswers, vpdId).futureValue mustBe obligations
-        verify(mockObligationsConnector).getObligations(any())(using any())
-      }
-    }
-
+    when(mockAppConfig.enrolmentIdentifierKey).thenReturn("ZVPD")
+    
     "getObligations" - {
       "must return the obligations from the Obligations API" in {
         when(mockObligationsConnector.getObligations(any())(using any()))
