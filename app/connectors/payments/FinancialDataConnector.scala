@@ -62,8 +62,8 @@ class FinancialDataConnector @Inject()(
       response.json.as[PaymentsResponse]
     } match {
       case Success(payments) => Future.successful(payments)
-      case Failure(_) =>
-        logger.warn(parsingError)
+      case Failure(e) =>
+        logger.warn(s"[FinancialDataConnector][parseJson] $parsingError. Message: ${e.getMessage}")
         Future.failed(InternalServerException(parsingError))
     }
   }
