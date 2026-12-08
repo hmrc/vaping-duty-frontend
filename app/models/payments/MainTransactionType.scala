@@ -14,25 +14,27 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.vapingdutyfinance.models
+package models.payments
 
 import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
 enum MainTransactionType(val code: String, val description: String):
-  case PaymentOnAccount extends MainTransactionType("0060", "Payment on Account")
-  case Return extends MainTransactionType("4060", "Return")
-  case LatePaymentInterest extends MainTransactionType("4061", "Late Payment Interest")
-  case CentralAssessment extends MainTransactionType("4062", "Central Assessment")
+  case PaymentOnAccount          extends MainTransactionType("0060", "Payment on Account")
+  case Return                    extends MainTransactionType("4060", "Return")
+  case LatePaymentInterest       extends MainTransactionType("4061", "Late Payment Interest")
+  case CentralAssessment         extends MainTransactionType("4062", "Central Assessment")
+  case CentralAssessmentInterest extends MainTransactionType("4063", "Central Assessment Interest")
 
 object MainTransactionType {
   given format: Format[MainTransactionType] = new Format[MainTransactionType] {
     override def reads(json: JsValue): JsResult[MainTransactionType] =
       json.validate[String].flatMap {
-        case "PaymentOnAccount"    => JsSuccess(MainTransactionType.PaymentOnAccount)
-        case "Return"              => JsSuccess(MainTransactionType.Return)
-        case "LatePaymentInterest" => JsSuccess(MainTransactionType.LatePaymentInterest)
-        case "CentralAssessment"   => JsSuccess(MainTransactionType.CentralAssessment)
-        case other                 => JsError(s"Unknown MainTransactionType: $other")
+        case "PaymentOnAccount"           => JsSuccess(MainTransactionType.PaymentOnAccount)
+        case "Return"                     => JsSuccess(MainTransactionType.Return)
+        case "LatePaymentInterest"        => JsSuccess(MainTransactionType.LatePaymentInterest)
+        case "CentralAssessment"          => JsSuccess(MainTransactionType.CentralAssessment)
+        case "CentralAssessmentInterest"  => JsSuccess(MainTransactionType.CentralAssessmentInterest)
+        case other                        => JsError(s"Unknown MainTransactionType: $other")
       }
 
     override def writes(value: MainTransactionType): JsValue =
