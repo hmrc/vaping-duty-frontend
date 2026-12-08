@@ -41,7 +41,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.stubControllerComponents
 import services.returns.{DutyRateService, ObligationService, ReturnsUserAnswersService}
 import uk.gov.hmrc.http.HeaderCarrier
-import utils.ReturnsDateUtils
 
 import scala.concurrent.ExecutionContext
 
@@ -101,7 +100,4 @@ trait SpecBase
   val mockReturnsUserAnswersService: ReturnsUserAnswersService = mock[ReturnsUserAnswersService]
   val mockDutyRateService: DutyRateService = mock[DutyRateService]
   val mockGetReturnsConnector: GetReturnsConnector = mock[GetReturnsConnector]
-  
-  // Common utilities (uses clock from TestData trait)
-  val returnsDateUtils: ReturnsDateUtils = new ReturnsDateUtils(clock)
 }
