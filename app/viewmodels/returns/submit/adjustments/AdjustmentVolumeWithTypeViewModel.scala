@@ -19,11 +19,10 @@ package viewmodels.returns.submit.adjustments
 import models.Mode
 import models.identifiers.PeriodKey
 import models.obligations.Obligation
-import play.api.i18n.Messages
 import play.api.mvc.Call
-import utils.ReturnsDateUtils
+import services.returns.ObligationService
 
-case class AdjustmentVolumeWithTypeViewModel(periodDisplay: String, submitAction: Call)
+case class AdjustmentVolumeWithTypeViewModel(adjustmentObligation: Obligation, submitAction: Call)
 
 object AdjustmentVolumeWithTypeViewModel {
 
@@ -31,14 +30,15 @@ object AdjustmentVolumeWithTypeViewModel {
     obligations: Seq[Obligation],
     periodKey: PeriodKey,
     adjustmentPeriodKey: PeriodKey,
-    mode: Mode,
-    returnsDateUtils: ReturnsDateUtils
-  )(implicit messages: Messages): AdjustmentVolumeWithTypeViewModel = {
-    val periodDisplay = returnsDateUtils.formatPeriodDisplay(adjustmentPeriodKey, obligations)
+    mode: Mode
+  ): AdjustmentVolumeWithTypeViewModel = {
+    // scalafix:off DisableSyntax.throw
+    val adjustmentObligation = ObligationService.requireObligation(adjustmentPeriodKey, obligations).fold(throw _, identity)
+    // scalafix:on DisableSyntax.throw
     val submitAction = Call(
       "POST",
       s"${controllers.returns.submit.adjustments.routes.AdjustmentVolumeWithTypeController.onSubmit(mode).url}?period=${periodKey.value}&adjustmentPeriod=${adjustmentPeriodKey.value}"
     )
-    AdjustmentVolumeWithTypeViewModel(periodDisplay, submitAction)
+    AdjustmentVolumeWithTypeViewModel(adjustmentObligation, submitAction)
   }
 }

@@ -20,21 +20,16 @@ import models.identifiers.PeriodKey
 import models.obligations.Obligation
 import models.returns.{AdjustmentsEligibility, ReturnsUserAnswers}
 import play.api.i18n.Messages
-import utils.ReturnsDateUtils
 
 case class TaskListPageViewModel(
                                   sections: Seq[TaskListSection],
-                                  returnPeriod: String,
-                                  year: String,
-                                  dueYear: String,
-                                  dueDate: String,
-                                  dayDue: String,
+                                  obligation: Obligation,
                                   periodKey: PeriodKey
                                 )
 
 object TaskListPageViewModel {
 
-  def apply(userAnswers: ReturnsUserAnswers, obligations: Seq[Obligation], periodKey: PeriodKey, returnsDateUtils: ReturnsDateUtils)(implicit messages: Messages): TaskListPageViewModel = {
+  def apply(userAnswers: ReturnsUserAnswers, obligations: Seq[Obligation], periodKey: PeriodKey)(implicit messages: Messages): TaskListPageViewModel = {
     
     val adjustmentsEligibility = AdjustmentsEligibility.fromObligations(obligations)
 
@@ -43,20 +38,10 @@ object TaskListPageViewModel {
       // scalafix:off DisableSyntax.throw
       .getOrElse(throw new IllegalStateException(s"No obligation found for period key: ${periodKey.toString}."))
 
-    val monthOfObligation = currentObligation.iCFromDate.getMonth
-    val dayDue            = currentObligation.iCDueDate.getDayOfMonth.toString
-    val monthDue          = currentObligation.iCDueDate.getMonth
-    val yearOfObligation  = currentObligation.iCFromDate.getYear.toString
-    val yearDue           = currentObligation.iCDueDate.getYear.toString
-
     TaskListPageViewModel(
-      sections     = TaskList.sections(userAnswers, adjustmentsEligibility),
-      returnPeriod = returnsDateUtils.getReturnMonth(monthOfObligation),
-      year         = yearOfObligation,
-      dueYear      = yearDue,
-      dueDate      = returnsDateUtils.getDueDate(monthDue),
-      dayDue       = dayDue,
-      periodKey    = periodKey
+      sections   = TaskList.sections(userAnswers, adjustmentsEligibility),
+      obligation = currentObligation,
+      periodKey  = periodKey
     )
   }
 }

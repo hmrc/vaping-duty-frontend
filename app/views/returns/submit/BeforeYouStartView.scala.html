@@ -18,6 +18,7 @@
 @import viewmodels.returns.submit.BeforeYouStartViewModel
 @import models.identifiers.PeriodKey
 @import models.returns.AdjustmentsEligibility
+@import views.formatters.DateDisplay.*
 
 @this(
         layout: templates.ReturnsLayout,
@@ -33,12 +34,12 @@
 
 @layout(pageTitle = titleNoForm(messages("returns.beforeYouStart.title"))) {
 
-    @caption(messages("returns.caption", vm.returnPeriod, vm.yearOfReturn.toString))
+    @caption(messages("returns.caption", vm.obligation.periodMonth, vm.obligation.periodYear))
     @h1(messages("returns.beforeYouStart.heading"))
 
     @govukWarningText(WarningText(
         iconFallbackText = Some(messages("site.warning")),
-        content = Text(messages("returns.beforeYouStart.deadline", vm.dueDate, vm.dueYear.toString))
+        content = Text(messages("returns.beforeYouStart.deadline", vm.obligation.dueDayMonth, vm.obligation.iCDueDate.getYear.toString))
     ))
 
     @p(Seq(messages("returns.beforeYouStart.youWill")))

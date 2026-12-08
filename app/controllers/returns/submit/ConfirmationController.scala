@@ -30,7 +30,6 @@ import services.payments.FinancialDataService
 import services.returns.ObligationService
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.ConfirmationViewModel
 import views.html.returns.submit.ReturnConfirmationView
 
@@ -47,8 +46,7 @@ class ConfirmationController @Inject()(
                                         getReturnsConnector: GetReturnsConnector,
                                         obligationService: ObligationService,
                                         financialDataService: FinancialDataService,
-                                        config: FrontendAppConfig,
-                                        returnsDateUtils: ReturnsDateUtils
+                                        config: FrontendAppConfig
                                       )(using ExecutionContext) extends FrontendBaseController with I18nSupport {
 
   def onPageLoad(): Action[AnyContent] = (identify andThen checkInsolvency).async { implicit request =>
@@ -68,8 +66,7 @@ class ConfirmationController @Inject()(
         BtaLink(config),
         config.makeChapsPayment,
         config.repaymentUrl,
-        paymentDueDate,
-        returnsDateUtils
+        paymentDueDate
       )
       Ok(view(viewModel))
     }

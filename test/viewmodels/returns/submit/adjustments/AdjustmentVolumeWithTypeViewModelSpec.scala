@@ -19,25 +19,21 @@ package viewmodels.returns.submit.adjustments
 import base.SpecBase
 import models.{CheckMode, NormalMode}
 import models.identifiers.PeriodKey
-import utils.ReturnsDateUtils
 
 class AdjustmentVolumeWithTypeViewModelSpec extends SpecBase {
 
-  private lazy val app = applicationBuilder().build()
-  private lazy val dateUtils = app.injector.instanceOf[ReturnsDateUtils]
-
   "AdjustmentVolumeWithTypeViewModel" - {
 
-    "must return the formatted month and year when a matching obligation is found" in {
-      val obligations = Seq(fulfilledObligation(october2027))
-      val vm = AdjustmentVolumeWithTypeViewModel(obligations, periodKey, october2027, NormalMode, dateUtils)
+    "must hold the obligation for the adjustment period" in {
+      val obligations = Seq(fulfilledObligation(september2025), fulfilledObligation(october2027))
+      val vm = AdjustmentVolumeWithTypeViewModel(obligations, periodKey, october2027, NormalMode)
 
-      vm.periodDisplay mustBe "October 2027"
+      vm.adjustmentObligation mustBe fulfilledObligation(october2027)
     }
 
     "must build the POST submit action with the period and adjustment period query params" in {
       val obligations = Seq(fulfilledObligation(october2027))
-      val vm = AdjustmentVolumeWithTypeViewModel(obligations, periodKey, october2027, NormalMode, dateUtils)
+      val vm = AdjustmentVolumeWithTypeViewModel(obligations, periodKey, october2027, NormalMode)
 
       vm.submitAction.method mustBe "POST"
       vm.submitAction.url mustBe
@@ -47,7 +43,7 @@ class AdjustmentVolumeWithTypeViewModelSpec extends SpecBase {
 
     "must build the submit action for CheckMode" in {
       val obligations = Seq(fulfilledObligation(october2027))
-      val vm = AdjustmentVolumeWithTypeViewModel(obligations, periodKey, october2027, CheckMode, dateUtils)
+      val vm = AdjustmentVolumeWithTypeViewModel(obligations, periodKey, october2027, CheckMode)
 
       vm.submitAction.url mustBe
         controllers.returns.submit.adjustments.routes.AdjustmentVolumeWithTypeController.onSubmit(CheckMode).url +
@@ -59,7 +55,7 @@ class AdjustmentVolumeWithTypeViewModelSpec extends SpecBase {
       val obligations = Seq(fulfilledObligation(october2027))
 
       val exception = intercept[IllegalStateException] {
-        AdjustmentVolumeWithTypeViewModel(obligations, periodKey, unknownPeriodKey, NormalMode, dateUtils)
+        AdjustmentVolumeWithTypeViewModel(obligations, periodKey, unknownPeriodKey, NormalMode)
       }
 
       exception.getMessage must include("Period key '99ZZ' not found in obligations")
@@ -67,37 +63,12 @@ class AdjustmentVolumeWithTypeViewModelSpec extends SpecBase {
     }
 
     "must throw IllegalStateException when obligations list is empty" in {
-      val obligations = Seq.empty
-
       val exception = intercept[IllegalStateException] {
-        AdjustmentVolumeWithTypeViewModel(obligations, periodKey, october2027, NormalMode, dateUtils)
+        AdjustmentVolumeWithTypeViewModel(Seq.empty, periodKey, october2027, NormalMode)
       }
 
       exception.getMessage must include(s"Period key '${october2027.value}' not found in obligations")
       exception.getMessage must include("Available period keys: none")
-    }
-
-    "must return the correct display for all twelve months" in {
-      val allMonthPeriodKeys = Seq(
-        PeriodKey("26KA") -> "January 2026",
-        PeriodKey("26KB") -> "February 2026",
-        PeriodKey("26KC") -> "March 2026",
-        PeriodKey("26KD") -> "April 2026",
-        PeriodKey("26KE") -> "May 2026",
-        PeriodKey("26KF") -> "June 2026",
-        PeriodKey("26KG") -> "July 2026",
-        PeriodKey("26KH") -> "August 2026",
-        PeriodKey("26KI") -> "September 2026",
-        PeriodKey("26KJ") -> "October 2026",
-        PeriodKey("26KK") -> "November 2026",
-        PeriodKey("26KL") -> "December 2026"
-      )
-
-      allMonthPeriodKeys.foreach { case (key, expectedDisplay) =>
-        val obligations = Seq(fulfilledObligation(key))
-        val vm = AdjustmentVolumeWithTypeViewModel(obligations, periodKey, key, NormalMode, dateUtils)
-        vm.periodDisplay mustBe expectedDisplay
-      }
     }
   }
 }

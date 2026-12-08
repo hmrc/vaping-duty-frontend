@@ -24,7 +24,6 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.{ObligationService, ReturnsUserAnswersService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.BeforeYouStartViewModel
 import views.html.returns.submit.BeforeYouStartView
 
@@ -37,7 +36,6 @@ class BeforeYouStartController @Inject()(
                                           checkInsolvency: CheckInsolvencyAction,
                                           sessionRepository: ReturnsUserAnswersService,
                                           obligationService: ObligationService,
-                                          returnsDateUtils: ReturnsDateUtils,
                                           val controllerComponents: MessagesControllerComponents,
                                           view: BeforeYouStartView,
                                           getData: ReturnsDataRetrievalAction
@@ -55,7 +53,7 @@ class BeforeYouStartController @Inject()(
       }
 
       obligationService.getObligations(request.enrolmentVpdId).flatMap { obligations =>
-        BeforeYouStartViewModel(obligations, periodKey, returnsDateUtils) match {
+        BeforeYouStartViewModel(obligations, periodKey) match {
           case Some(vm) =>
             sessionRepository.set(ua).map(_ => Ok(view(periodKey, vm)))
           case None =>

@@ -28,7 +28,6 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.{AdjustmentVolumeService, ObligationService, ReturnsUserAnswersService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.adjustments.AdjustmentVolumeWithTypeViewModel
 import views.html.returns.submit.adjustments.AdjustmentVolumeWithTypeView
 
@@ -46,7 +45,6 @@ class AdjustmentVolumeWithTypeController @Inject()(
                                                     formProvider: AdjustmentVolumeWithTypeFormProvider,
                                                     obligationService: ObligationService,
                                                     adjustmentVolumeService: AdjustmentVolumeService,
-                                                    returnsDateUtils: ReturnsDateUtils,
                                                     val controllerComponents: MessagesControllerComponents,
                                                     view: AdjustmentVolumeWithTypeView
                                                   )(using ExecutionContext) extends FrontendBaseController with I18nSupport with PeriodKeyExtraction {
@@ -64,7 +62,7 @@ class AdjustmentVolumeWithTypeController @Inject()(
             adjustmentPeriodKey
           )
           val preparedForm = adjustmentVolumeService.prepareFormWithData(form, existingAdjustment)
-          val vm = AdjustmentVolumeWithTypeViewModel(obligations, request.periodKey, adjustmentPeriodKey, mode, returnsDateUtils)
+          val vm = AdjustmentVolumeWithTypeViewModel(obligations, request.periodKey, adjustmentPeriodKey, mode)
           Ok(view(preparedForm, vm))
         }
       }
@@ -84,7 +82,7 @@ class AdjustmentVolumeWithTypeController @Inject()(
             form.bind(cleanedData).fold(
               formWithErrors => {
                 val updatedForm = adjustmentVolumeService.prepareFormForDisplay(formWithErrors)
-                val vm = AdjustmentVolumeWithTypeViewModel(obligations, request.periodKey, adjustmentPeriodKey, mode, returnsDateUtils)
+                val vm = AdjustmentVolumeWithTypeViewModel(obligations, request.periodKey, adjustmentPeriodKey, mode)
                 Future.successful(BadRequest(view(updatedForm, vm)))
               },
 
