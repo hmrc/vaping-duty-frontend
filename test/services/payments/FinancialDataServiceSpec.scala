@@ -20,12 +20,11 @@ import base.SpecBase
 import connectors.payments.FinancialDataConnector
 import models.ChargeReference
 import models.identifiers.PeriodKey
-import models.payments.{OutstandingPayment, PaymentsResponse}
+import models.payments.{MainTransactionType, OutstandingPayment, PaymentStatus, PaymentsResponse}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar.mock
 import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND}
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
 
 import java.time.LocalDate
 import scala.concurrent.Future

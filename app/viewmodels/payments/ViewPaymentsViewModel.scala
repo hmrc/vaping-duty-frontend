@@ -17,11 +17,10 @@
 package viewmodels.payments
 
 import controllers.payments.routes
-import models.payments.{ClearedPayment, OutstandingPayment, PaymentOnAccount, PaymentsResponse}
+import models.payments.{ClearedPayment, MainTransactionType, OutstandingPayment, PaymentOnAccount, PaymentStatus, PaymentsResponse}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.{HtmlContent, TableRow, Tag, Text}
 import uk.gov.hmrc.govukfrontend.views.html.components.GovukTag
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
 import utils.{CssConstants, CurrencyFormatter, ReturnsDateUtils}
 
 import java.time.LocalDate
@@ -175,10 +174,11 @@ object ViewPaymentsViewModel {
     }
 
   private def descriptionMessageKey(payment: OutstandingPayment): String = payment.mainTransaction match {
-    case MainTransactionType.Return              => "payments.viewPayments.table.description.text"
-    case MainTransactionType.LatePaymentInterest => "payments.viewPayments.table.description.interest"
-    case MainTransactionType.PaymentOnAccount    => "payments.viewPayments.table.description.text"
-    case MainTransactionType.CentralAssessment   => "payments.viewPayments.table.description.central"
+    case MainTransactionType.Return                     => "payments.viewPayments.table.description.text"
+    case MainTransactionType.LatePaymentInterest        => "payments.viewPayments.table.description.interest"
+    case MainTransactionType.PaymentOnAccount           => "payments.viewPayments.table.description.text"
+    case MainTransactionType.CentralAssessment          => "payments.viewPayments.table.description.central"
+    case MainTransactionType.CentralAssessmentInterest  => "payments.viewPayments.table.description.interest"
   }
 
   private def statusMessageKey(status: PaymentStatus): String = status match {

@@ -28,7 +28,6 @@ import models.returns.view.*
 import models.{ChargeReference, InsolvencyStatus, SubscriptionInsolvencyStatus}
 import pages.returns.EnterDutyAmountPage
 import play.api.libs.json.{JsObject, Json}
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
 
 import java.time.*
 

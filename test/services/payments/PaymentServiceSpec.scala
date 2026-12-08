@@ -19,12 +19,11 @@ package services.payments
 import base.SpecBase
 import connectors.payments.PaymentConnector
 import models.ChargeReference
-import models.payments.{OutstandingPayment, PaymentsResponse, StartPaymentRequest, StartPaymentResponse}
+import models.payments.{MainTransactionType, OutstandingPayment, PaymentStatus, PaymentsResponse, StartPaymentRequest, StartPaymentResponse}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatestplus.mockito.MockitoSugar.mock
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
 
 import java.time.LocalDate
 import scala.concurrent.Future
