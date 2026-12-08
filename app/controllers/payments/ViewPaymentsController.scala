@@ -25,7 +25,6 @@ import play.api.mvc.Results.Redirect
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.payments.FinancialDataService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import viewmodels.payments.ViewPaymentsViewModel
 import views.html.payments.ViewPaymentsView
 
@@ -37,7 +36,6 @@ class ViewPaymentsController @Inject()(
   identify: ApprovedVapingManufacturerAuthAction,
   checkInsolvency: CheckInsolvencyAction,                          
   service: FinancialDataService,
-  returnsDateUtils: ReturnsDateUtils,
   config: FrontendAppConfig,
   val controllerComponents: MessagesControllerComponents,
   view: ViewPaymentsView
@@ -46,7 +44,7 @@ class ViewPaymentsController @Inject()(
   def onPageLoad: Action[AnyContent] = (identify andThen checkInsolvency).async { implicit request =>
     service.getPayments(request.enrolmentVpdId)
       .map { payments =>
-        val vm = ViewPaymentsViewModel(payments, returnsDateUtils, config.repaymentUrl)
+        val vm = ViewPaymentsViewModel(payments, config.repaymentUrl)
         Ok(view(vm))
       }
       .recover { case e: Exception =>

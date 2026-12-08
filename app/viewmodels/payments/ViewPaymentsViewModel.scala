@@ -22,7 +22,8 @@ import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.{HtmlContent, TableRow, Tag, Text}
 import uk.gov.hmrc.govukfrontend.views.html.components.GovukTag
 import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
-import utils.{CssConstants, CurrencyFormatter, ReturnsDateUtils}
+import utils.{CssConstants, CurrencyFormatter}
+import views.formatters.DateDisplay.*
 
 import java.time.LocalDate
 
@@ -37,26 +38,26 @@ final case class ViewPaymentsViewModel(
 object ViewPaymentsViewModel {
   private val govukTag = GovukTag()
 
-  def apply(payments: PaymentsResponse, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): ViewPaymentsViewModel = {
+  def apply(payments: PaymentsResponse, repaymentUrl: String)(implicit messages: Messages): ViewPaymentsViewModel = {
     val totalOwed = payments.totalAccountBalance.getOrElse(BigDecimal(0))
 
     ViewPaymentsViewModel(
       totalOwed = CurrencyFormatter.currencyFormat(totalOwed),
       hasOutstandingBalance = totalOwed > 0,
-      outstandingRows = payments.outstanding.map(buildOutstandingRow(_, returnsDateUtils, repaymentUrl)),
-      paymentOnAccountRows = payments.paymentOnAccount.map(buildPaymentOnAccountRow(_, returnsDateUtils, repaymentUrl)),
-      clearedRows = payments.cleared.map(buildClearedRow(_, returnsDateUtils))
+      outstandingRows = payments.outstanding.map(buildOutstandingRow(_, repaymentUrl)),
+      paymentOnAccountRows = payments.paymentOnAccount.map(buildPaymentOnAccountRow(_, repaymentUrl)),
+      clearedRows = payments.cleared.map(buildClearedRow(_))
     )
   }
 
-  private def buildOutstandingRow(payment: OutstandingPayment, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): Seq[TableRow] = {
+  private def buildOutstandingRow(payment: OutstandingPayment, repaymentUrl: String)(implicit messages: Messages): Seq[TableRow] = {
     val isRefund = payment.amountDue < 0
     val descriptionKey = if (isRefund) "payments.viewPayments.table.description.repayment" else descriptionMessageKey(payment)
     val status = if (isRefund) PaymentStatus.NothingToPay else payment.status
 
     Seq(
       TableRow(
-        content = Text(formatDateWithTranslatedMonth(if (isRefund) None else Some(payment.dueDate), returnsDateUtils))
+        content = Text(formatDateOrNotAvailable(if (isRefund) None else Some(payment.dueDate)))
       ),
       TableRow(
         content = HtmlContent(
@@ -77,20 +78,20 @@ object ViewPaymentsViewModel {
       ),
       TableRow(
         content = HtmlContent(
-          if (isRefund) claimRefundLink(payment, repaymentUrl) else payNowLink(payment, returnsDateUtils)
+          if (isRefund) claimRefundLink(payment, repaymentUrl) else payNowLink(payment)
         )
       )
     )
   }
 
-  private def payNowLink(payment: OutstandingPayment, returnsDateUtils: ReturnsDateUtils)(implicit messages: Messages): String =
+  private def payNowLink(payment: OutstandingPayment)(implicit messages: Messages): String =
     s"""<a href="${routes.StartPaymentController.startPayment(payment.chargeReference).url}" class="govuk-link">
        |${messages("payments.viewPayments.table.payNow")}
        |<span class="govuk-visually-hidden">
        | ${messages(
          "payments.viewPayments.table.payNow.hidden",
          CurrencyFormatter.currencyFormat(payment.amountDue),
-         formatDateWithTranslatedMonth(Some(payment.dueDate), returnsDateUtils)
+         formatDateOrNotAvailable(Some(payment.dueDate))
        )}
        |</span>
        |</a>""".stripMargin
@@ -106,10 +107,10 @@ object ViewPaymentsViewModel {
        |</span>
        |</a>""".stripMargin
 
-  private def buildPaymentOnAccountRow(payment: PaymentOnAccount, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): Seq[TableRow] =
+  private def buildPaymentOnAccountRow(payment: PaymentOnAccount, repaymentUrl: String)(implicit messages: Messages): Seq[TableRow] =
     Seq(
       TableRow(
-        content = Text(formatDateWithTranslatedMonth(payment.paymentDate, returnsDateUtils))
+        content = Text(formatDateOrNotAvailable(payment.paymentDate))
       ),
       TableRow(content = Text(messages("payments.viewPayments.unallocated.description.placeholder"))),
       TableRow(
@@ -124,7 +125,7 @@ object ViewPaymentsViewModel {
              | ${messages(
                "payments.viewPayments.unallocated.action.claimRepayment.hidden",
                CurrencyFormatter.currencyFormat(payment.amount),
-               formatDateWithTranslatedMonth(payment.paymentDate, returnsDateUtils)
+               formatDateOrNotAvailable(payment.paymentDate)
              )}
              |</span>
              |</a>""".stripMargin
@@ -132,10 +133,10 @@ object ViewPaymentsViewModel {
       )
     )
 
-  private def buildClearedRow(payment: ClearedPayment, returnsDateUtils: ReturnsDateUtils)(implicit messages: Messages): Seq[TableRow] =
+  private def buildClearedRow(payment: ClearedPayment)(implicit messages: Messages): Seq[TableRow] =
     Seq(
       TableRow(
-        content = Text(formatDateWithTranslatedMonth(payment.clearedDate, returnsDateUtils))
+        content = Text(formatDateOrNotAvailable(payment.clearedDate))
       ),
       TableRow(
         content = HtmlContent(
@@ -148,11 +149,8 @@ object ViewPaymentsViewModel {
       )
     )
 
-  private def formatDateWithTranslatedMonth(dateOpt: Option[LocalDate], returnsDateUtils: ReturnsDateUtils)(implicit messages: Messages): String =
-    dateOpt.fold(messages("payments.viewPayments.notAvailable")) { date =>
-      val monthName = returnsDateUtils.getMonthMessage(date.getMonth)
-      s"${date.getDayOfMonth} $monthName ${date.getYear}"
-    }
+  private def formatDateOrNotAvailable(dateOpt: Option[LocalDate])(implicit messages: Messages): String =
+    dateOpt.fold(messages("payments.viewPayments.notAvailable"))(_.dayMonthYear)
 
   private def descriptionMessageKey(payment: OutstandingPayment): String = payment.mainTransaction match {
     case MainTransactionType.Return              => "payments.viewPayments.table.description.text"

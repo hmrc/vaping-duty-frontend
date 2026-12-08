@@ -22,13 +22,13 @@ import models.returns.view.{OverDeclaration, UnderDeclaration}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
-import utils.{CssConstants, CurrencyFormatter, ReturnsDateUtils}
+import utils.{CssConstants, CurrencyFormatter}
+import views.formatters.DateDisplay.*
 
 final case class AdjustmentsSectionBuilder(
   overDeclaration: Option[OverDeclaration],
   underDeclaration: Option[UnderDeclaration],
-  obligations: Seq[Obligation],
-  returnsDateUtils: ReturnsDateUtils
+  obligations: Seq[Obligation]
 ) extends CurrencyFormatter {
 
   def build()(implicit messages: Messages): Seq[SummaryList] = {
@@ -182,11 +182,7 @@ final case class AdjustmentsSectionBuilder(
   private def lookupPeriodKey(periodKey: String)(implicit messages: Messages): String = {
     obligations
       .find(_.periodKey == periodKey)
-      .map { obligation =>
-        val month = obligation.iCFromDate.getMonth
-        val year = obligation.iCFromDate.getYear
-        s"${returnsDateUtils.getMonthMessage(month)} $year"
-      }
+      .map(_.periodMonthYear)
       .getOrElse {
         // scalafix:off DisableSyntax.throw
         throw new IllegalStateException(s"Period key $periodKey not found in obligations. This indicates a data integrity issue.")

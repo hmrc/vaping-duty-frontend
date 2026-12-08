@@ -20,13 +20,10 @@ import base.SpecBase
 import data.TestData
 import models.returns.view.{OverDeclaration, OverDeclarationProduct, UnderDeclaration, UnderDeclarationProduct}
 import play.api.i18n.Messages
-import utils.ReturnsDateUtils
 
 class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
 
   implicit val messages: Messages = messages(applicationBuilder(None).build())
-
-  private val returnsDateUtils = new ReturnsDateUtils(clock)
   private val underDeclarationProduct = UnderDeclarationProduct(
     returnPeriodAffected = "26KG",
     taxType = "614",
@@ -54,8 +51,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
           obligations = Seq(
             fulfilledObligation(june2026),
             fulfilledObligation(july2026)
-          ),
-          returnsDateUtils = returnsDateUtils
+          )
         )
         val result = builder.build()
 
@@ -77,8 +73,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
           obligations = Seq(
             fulfilledObligation(june2026),
             fulfilledObligation(july2026)
-          ),
-          returnsDateUtils = returnsDateUtils
+          )
         )
         val result = builder.build()
 
@@ -99,8 +94,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
           obligations = Seq(
             fulfilledObligation(june2026),
             fulfilledObligation(july2026)
-          ),
-          returnsDateUtils = returnsDateUtils
+          )
         )
         val result = builder.build()
 
@@ -126,8 +120,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
           obligations = Seq(
             fulfilledObligation(june2026),
             fulfilledObligation(july2026)
-          ),
-          returnsDateUtils = returnsDateUtils
+          )
         )
         val result = builder.build()
 
@@ -149,8 +142,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
           obligations = Seq(
             fulfilledObligation(june2026),
             fulfilledObligation(july2026)
-          ),
-          returnsDateUtils = returnsDateUtils
+          )
         )
         val result = builder.build()
 
@@ -170,8 +162,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
           obligations = Seq(
             fulfilledObligation(june2026),
             fulfilledObligation(july2026)
-          ),
-          returnsDateUtils = returnsDateUtils
+          )
         )
         val result = builder.build()
 
@@ -190,8 +181,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
           obligations = Seq(
             fulfilledObligation(june2026),
             fulfilledObligation(july2026)
-          ),
-          returnsDateUtils = returnsDateUtils
+          )
         )
         val result = builder.build()
 
@@ -210,8 +200,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
           obligations = Seq(
             fulfilledObligation(june2026),
             fulfilledObligation(july2026)
-          ),
-          returnsDateUtils = returnsDateUtils
+          )
         )
         val result = builder.build()
 
@@ -235,8 +224,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
           obligations = Seq(
             fulfilledObligation(june2026),
             fulfilledObligation(july2026)
-          ),
-          returnsDateUtils = returnsDateUtils
+          )
         )
         val result = builder.build()
 
@@ -256,8 +244,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
           obligations = Seq(
             fulfilledObligation(june2026),
             fulfilledObligation(july2026)
-          ),
-          returnsDateUtils = returnsDateUtils
+          )
         )
         val result = builder.build()
 
@@ -280,8 +267,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
           obligations = Seq(
             fulfilledObligation(june2026),
             fulfilledObligation(july2026)
-          ),
-          returnsDateUtils = returnsDateUtils
+          )
         )
         val result = builder.build()
 

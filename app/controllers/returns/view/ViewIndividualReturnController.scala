@@ -26,7 +26,6 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.ObligationService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import viewmodels.returns.view.ViewIndividualReturnViewModel
 import views.html.returns.view.ViewIndividualReturnView
 
@@ -41,7 +40,6 @@ class ViewIndividualReturnController @Inject()(
                                        obligationService: ObligationService,
                                        val controllerComponents: MessagesControllerComponents,
                                        view: ViewIndividualReturnView,
-                                       returnsDateUtils: ReturnsDateUtils,
                                        config: FrontendAppConfig
                                      )(using ExecutionContext) extends FrontendBaseController with I18nSupport with Logging {
 
@@ -51,7 +49,7 @@ class ViewIndividualReturnController @Inject()(
         returnData <- connector.getReturn(periodKey, request.enrolmentVpdId)
         obligations <- obligationService.getObligations(request.enrolmentVpdId)
       } yield {
-        Ok(view(ViewIndividualReturnViewModel(returnData, obligations, returnsDateUtils), BtaLink(config)))
+        Ok(view(ViewIndividualReturnViewModel(returnData, obligations), BtaLink(config)))
       }
   }
 }

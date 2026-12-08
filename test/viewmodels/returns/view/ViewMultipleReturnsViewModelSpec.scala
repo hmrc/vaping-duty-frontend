@@ -25,14 +25,13 @@ class ViewMultipleReturnsViewModelSpec extends SpecBase {
   given Clock = clock
 
   private val now = LocalDate.now(clock)
-  private val returnsDateUtils = new utils.ReturnsDateUtils(clock)
   
   "ViewMultipleReturnsViewModel" - {
 
     "must create view model with outstanding and completed returns for current year" in {
       val obligations = Seq(openObligation(january2024), fulfilledObligation(february2024))
 
-      val result = ViewMultipleReturnsViewModel(obligations, 2024, now, returnsDateUtils)
+      val result = ViewMultipleReturnsViewModel(obligations, 2024, now)
 
       result.outstandingReturnsSection.items.length mustBe 1
       result.outstandingReturnsSection.showEmptyMessage mustBe false
@@ -45,7 +44,7 @@ class ViewMultipleReturnsViewModelSpec extends SpecBase {
     "must create view model with only outstanding returns" in {
       val obligations = Seq(openObligation(january2024))
 
-      val result = ViewMultipleReturnsViewModel(obligations, 2024, now, returnsDateUtils)
+      val result = ViewMultipleReturnsViewModel(obligations, 2024, now)
 
       result.outstandingReturnsSection.items.length mustBe 1
       result.outstandingReturnsSection.showEmptyMessage mustBe false
@@ -55,7 +54,7 @@ class ViewMultipleReturnsViewModelSpec extends SpecBase {
     "must create view model with only completed returns for specified year" in {
       val obligations = Seq(fulfilledObligation(december2023))
 
-      val result = ViewMultipleReturnsViewModel(obligations, 2023, now, returnsDateUtils)
+      val result = ViewMultipleReturnsViewModel(obligations, 2023, now)
 
       result.outstandingReturnsSection.items.length mustBe 0
       result.outstandingReturnsSection.showEmptyMessage mustBe true
@@ -66,7 +65,7 @@ class ViewMultipleReturnsViewModelSpec extends SpecBase {
     "must create view model with no returns" in {
       val obligations = Seq.empty
 
-      val result = ViewMultipleReturnsViewModel(obligations, 2024, now, returnsDateUtils)
+      val result = ViewMultipleReturnsViewModel(obligations, 2024, now)
 
       result.outstandingReturnsSection.items.length mustBe 0
       result.outstandingReturnsSection.showEmptyMessage mustBe true
@@ -76,7 +75,7 @@ class ViewMultipleReturnsViewModelSpec extends SpecBase {
     "must show pagination when multiple years of completed returns exist" in {
       val obligations = Seq(fulfilledObligation(february2024), fulfilledObligation(december2023))
 
-      val result = ViewMultipleReturnsViewModel(obligations, 2024, now, returnsDateUtils)
+      val result = ViewMultipleReturnsViewModel(obligations, 2024, now)
 
       result.paginationViewModel mustBe defined
       result.paginationViewModel.get.paginationItems.length mustBe 2
@@ -89,7 +88,7 @@ class ViewMultipleReturnsViewModelSpec extends SpecBase {
     "must not show pagination when only one year of completed returns exists" in {
       val obligations = Seq(fulfilledObligation(february2024))
 
-      val result = ViewMultipleReturnsViewModel(obligations, 2024, now, returnsDateUtils)
+      val result = ViewMultipleReturnsViewModel(obligations, 2024, now)
 
       result.paginationViewModel mustBe None
     }
@@ -100,7 +99,7 @@ class ViewMultipleReturnsViewModelSpec extends SpecBase {
         fulfilledObligation(december2023),
         fulfilledObligation(december2022))
 
-      val result = ViewMultipleReturnsViewModel(obligations, 2023, now, returnsDateUtils)
+      val result = ViewMultipleReturnsViewModel(obligations, 2023, now)
 
       result.paginationViewModel mustBe defined
       result.paginationViewModel.get.paginationItems.length mustBe 3
@@ -115,7 +114,7 @@ class ViewMultipleReturnsViewModelSpec extends SpecBase {
     "must show empty message for completed returns when year has no completed returns" in {
       val obligations = Seq(fulfilledObligation(december2023))
 
-      val result = ViewMultipleReturnsViewModel(obligations, 2024, now, returnsDateUtils)
+      val result = ViewMultipleReturnsViewModel(obligations, 2024, now)
 
       result.completedReturnsSection.showEmptyMessage mustBe true
       result.completedReturnsSection.items.length mustBe 0
@@ -124,7 +123,7 @@ class ViewMultipleReturnsViewModelSpec extends SpecBase {
     "must format outstanding returns with month and year" in {
       val obligations = Seq(openObligation(january2024))
 
-      val result = ViewMultipleReturnsViewModel(obligations, 2024, now, returnsDateUtils)
+      val result = ViewMultipleReturnsViewModel(obligations, 2024, now)
 
       val taskListItem = result.outstandingReturnsSection.items.head
       taskListItem.title.content.asHtml.body must include("January 2024")
@@ -133,7 +132,7 @@ class ViewMultipleReturnsViewModelSpec extends SpecBase {
     "must format completed returns with month only" in {
       val obligations = Seq(fulfilledObligation(february2024))
 
-      val result = ViewMultipleReturnsViewModel(obligations, 2024, now, returnsDateUtils)
+      val result = ViewMultipleReturnsViewModel(obligations, 2024, now)
 
       val taskListItem = result.completedReturnsSection.items.head
       taskListItem.title.content.asHtml.body must include("February")

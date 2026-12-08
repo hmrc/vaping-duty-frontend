@@ -21,13 +21,10 @@ import data.TestData
 import models.identifiers.PeriodKey
 import models.returns.view.{SpoiltProduct, SpoiltProductItem}
 import play.api.i18n.Messages
-import utils.ReturnsDateUtils
 
 class SpoiltProductSectionBuilderSpec extends SpecBase with TestData {
 
   implicit val messages: Messages = messages(applicationBuilder(None).build())
-
-  private val returnsDateUtils = new ReturnsDateUtils(clock)
   private val spoiltProductItem = SpoiltProductItem(
     returnPeriodAffected = periodKey.value,
     taxType = "311",
@@ -44,8 +41,7 @@ class SpoiltProductSectionBuilderSpec extends SpecBase with TestData {
         val builder = SpoiltProductSectionBuilder(
           spoiltProduct = None,
           totalDutySpoiltProducts = "£0",
-          obligations = Seq(fulfilledObligation(june2026)),
-          returnsDateUtils = returnsDateUtils
+          obligations = Seq(fulfilledObligation(june2026))
         )
         val result = builder.build()
 
@@ -57,8 +53,7 @@ class SpoiltProductSectionBuilderSpec extends SpecBase with TestData {
         val builder = SpoiltProductSectionBuilder(
           spoiltProduct = Some(spoiltProduct),
           totalDutySpoiltProducts = "£0",
-          obligations = Seq(fulfilledObligation(june2026)),
-          returnsDateUtils = returnsDateUtils
+          obligations = Seq(fulfilledObligation(june2026))
         )
         val result = builder.build()
 
@@ -73,8 +68,7 @@ class SpoiltProductSectionBuilderSpec extends SpecBase with TestData {
         val builder = SpoiltProductSectionBuilder(
           spoiltProduct = Some(spoiltProduct),
           totalDutySpoiltProducts = "-£100",
-          obligations = Seq(fulfilledObligation(june2026)),
-          returnsDateUtils = returnsDateUtils
+          obligations = Seq(fulfilledObligation(june2026))
         )
         val result = builder.build()
 
@@ -92,8 +86,7 @@ class SpoiltProductSectionBuilderSpec extends SpecBase with TestData {
         val builder = SpoiltProductSectionBuilder(
           spoiltProduct = Some(spoiltProduct),
           totalDutySpoiltProducts = "-£100",
-          obligations = Seq(fulfilledObligation(june2026)),
-          returnsDateUtils = returnsDateUtils
+          obligations = Seq(fulfilledObligation(june2026))
         )
         val result = builder.build()
 
@@ -111,8 +104,7 @@ class SpoiltProductSectionBuilderSpec extends SpecBase with TestData {
         val builder = SpoiltProductSectionBuilder(
           spoiltProduct = Some(spoiltProduct),
           totalDutySpoiltProducts = "-£250",
-          obligations = Seq(fulfilledObligation(june2026)),
-          returnsDateUtils = returnsDateUtils
+          obligations = Seq(fulfilledObligation(june2026))
         )
         val result = builder.build()
 
@@ -126,8 +118,7 @@ class SpoiltProductSectionBuilderSpec extends SpecBase with TestData {
         val builder = SpoiltProductSectionBuilder(
           spoiltProduct = Some(spoiltProduct),
           totalDutySpoiltProducts = "-£100",
-          obligations = Seq(fulfilledObligation(june2026)),
-          returnsDateUtils = returnsDateUtils
+          obligations = Seq(fulfilledObligation(june2026))
         )
         val result = builder.build()
 
@@ -139,8 +130,7 @@ class SpoiltProductSectionBuilderSpec extends SpecBase with TestData {
         val builder = SpoiltProductSectionBuilder(
           spoiltProduct = Some(spoiltProduct),
           totalDutySpoiltProducts = "-£100",
-          obligations = Seq(fulfilledObligation(june2026)),
-          returnsDateUtils = returnsDateUtils
+          obligations = Seq(fulfilledObligation(june2026))
         )
         val result = builder.build()
 
@@ -152,8 +142,7 @@ class SpoiltProductSectionBuilderSpec extends SpecBase with TestData {
         val builder = SpoiltProductSectionBuilder(
           spoiltProduct = Some(spoiltProduct),
           totalDutySpoiltProducts = "-£100",
-          obligations = Seq(fulfilledObligation(june2026)),
-          returnsDateUtils = returnsDateUtils
+          obligations = Seq(fulfilledObligation(june2026))
         )
         val result = builder.build()
 
@@ -167,8 +156,7 @@ class SpoiltProductSectionBuilderSpec extends SpecBase with TestData {
         val builder = SpoiltProductSectionBuilder(
           spoiltProduct = Some(spoiltProduct),
           totalDutySpoiltProducts = "-£100",
-          obligations = obligationsWithMissingPeriod,
-          returnsDateUtils = returnsDateUtils
+          obligations = obligationsWithMissingPeriod
         )
 
         val exception = intercept[IllegalStateException] {
