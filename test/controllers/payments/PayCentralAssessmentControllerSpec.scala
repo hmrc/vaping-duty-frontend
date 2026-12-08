@@ -45,7 +45,7 @@ class PayCentralAssessmentControllerSpec extends SpecBase {
   private val notFoundError = ErrorModel(NOT_FOUND, "No central assessment found")
 
   private val viewModel: PayCentralAssessmentViewModel =
-    PayCentralAssessmentViewModel(testCentralAssessmentPayment, returnsDateUtils).value
+    PayCentralAssessmentViewModel(testCentralAssessmentPayment, requestPeriodKey, returnsDateUtils).value
 
   private def mockServiceReturning(result: Future[Either[ErrorModel, PayCentralAssessmentViewModel]]): PayCentralAssessmentService = {
     val mockService: PayCentralAssessmentService = mock[PayCentralAssessmentService]
@@ -87,7 +87,9 @@ class PayCentralAssessmentControllerSpec extends SpecBase {
           val result = route(application, request).value
 
           status(result) mustEqual OK
-          contentAsString(result) must include(s"""href="${routes.StartPaymentController.startPayment(chargeReference).url}"""")
+          contentAsString(result) must include(
+            s"""href="${routes.StartCentralAssessmentPaymentController.startPayment(chargeReference).url}?period=${requestPeriodKey.value}""""
+          )
         }
       }
 

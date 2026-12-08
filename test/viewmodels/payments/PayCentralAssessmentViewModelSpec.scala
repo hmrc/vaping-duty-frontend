@@ -16,22 +16,25 @@
 package viewmodels.payments
 
 import base.SpecBase
+import models.identifiers.PeriodKey
 
 class PayCentralAssessmentViewModelSpec extends SpecBase {
 
   private val EXPECTED_PERIOD_DISPLAY = "November 2026"
+  private val periodKey = PeriodKey(testCentralAssessmentPeriodKey)
 
   "PayCentralAssessmentViewModel" - {
 
     "must build the view model from a central assessment with a period" in {
-      PayCentralAssessmentViewModel(testCentralAssessmentPayment, returnsDateUtils) mustBe Some(PayCentralAssessmentViewModel(
+      PayCentralAssessmentViewModel(testCentralAssessmentPayment, periodKey, returnsDateUtils) mustBe Some(PayCentralAssessmentViewModel(
         periodDisplay = EXPECTED_PERIOD_DISPLAY,
-        payNowUrl     = controllers.payments.routes.StartPaymentController.startPayment(testCentralAssessmentPayment.chargeReference).url
+        payNowUrl     =
+          s"${controllers.payments.routes.StartCentralAssessmentPaymentController.startPayment(testCentralAssessmentPayment.chargeReference).url}?period=$testCentralAssessmentPeriodKey"
       ))
     }
 
     "must return None when the central assessment has no period" in {
-      PayCentralAssessmentViewModel(testCentralAssessmentPayment.copy(periodFromDate = None), returnsDateUtils) mustBe None
+      PayCentralAssessmentViewModel(testCentralAssessmentPayment.copy(periodFromDate = None), periodKey, returnsDateUtils) mustBe None
     }
   }
 }

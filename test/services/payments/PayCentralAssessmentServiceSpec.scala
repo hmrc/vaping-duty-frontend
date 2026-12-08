@@ -36,7 +36,7 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
   private val chargeReference = testCentralAssessmentPayment.chargeReference
   private val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
   private val lookupError = ErrorModel(NOT_FOUND, "No central assessment found")
-  private val expectedViewModel = PayCentralAssessmentViewModel(testCentralAssessmentPayment, returnsDateUtils).value
+  private val expectedViewModel = PayCentralAssessmentViewModel(testCentralAssessmentPayment, centralAssessmentPeriodKey, returnsDateUtils).value
 
   override def beforeEach(): Unit = {
     super.beforeEach()
