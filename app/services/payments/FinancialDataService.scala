@@ -24,7 +24,7 @@ import models.payments.{OutstandingPayment, PaymentsResponse}
 import play.api.Logging
 import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND}
 import uk.gov.hmrc.http.HeaderCarrier
-import uk.gov.hmrc.vapingdutyfinance.models.MainTransactionType
+import models.payments.MainTransactionType
 
 import java.time.LocalDate
 import javax.inject.Inject

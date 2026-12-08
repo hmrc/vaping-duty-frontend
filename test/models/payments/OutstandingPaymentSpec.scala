@@ -21,7 +21,6 @@ import models.ChargeReference
 import models.identifiers.PeriodKey
 import org.scalactic.Prettifier.default
 import play.api.libs.json.{JsString, JsSuccess, Json}
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
 
 class OutstandingPaymentSpec extends SpecBase {
 
@@ -58,7 +57,7 @@ class OutstandingPaymentSpec extends SpecBase {
   )
 
   private val paymentWithPeriodJson = testPaymentJson ++ Json.obj(
-    PERIOD_KEY_FIELD -> periodKey,
+    PERIOD_KEY_FIELD -> periodKey.value,
     PERIOD_FROM_DATE_FIELD -> periodFromDate
   )
 

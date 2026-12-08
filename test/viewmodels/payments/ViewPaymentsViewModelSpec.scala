@@ -18,8 +18,7 @@ package viewmodels.payments
 
 import base.SpecBase
 import models.ChargeReference
-import models.payments.{ClearedPayment, OutstandingPayment, PaymentOnAccount, PaymentsResponse}
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
+import models.payments.{ClearedPayment, OutstandingPayment, PaymentOnAccount, PaymentsResponse, MainTransactionType, PaymentStatus}
 import utils.ReturnsDateUtils
 
 import java.time.LocalDate
