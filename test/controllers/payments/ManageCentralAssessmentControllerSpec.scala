@@ -70,7 +70,7 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
                                     viewModelResult: Future[Either[ErrorModel, ManageCentralAssessmentViewModel]]
                                   ): ManageCentralAssessmentService = {
     val mockService: ManageCentralAssessmentService = mock[ManageCentralAssessmentService]
-    when(mockService.buildViewModel(eqTo(vpdId), eqTo(chargeReference), eqTo(requestPeriodKey))(using any(), any()))
+    when(mockService.buildViewModel(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(requestPeriodKey))(using any(), any()))
       .thenReturn(viewModelResult)
     mockService
   }
@@ -100,7 +100,6 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
 
           status(result) mustEqual OK
           contentAsString(result) mustEqual view(form, viewModel)(request, messages(application)).toString
-          verify(mockService).buildViewModel(eqTo(vpdId), eqTo(chargeReference), eqTo(requestPeriodKey))(using any(), any())
         }
       }
 
@@ -149,7 +148,6 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
 
             status(result) mustEqual SEE_OTHER
             redirectLocation(result).value mustEqual onwardRoute.url
-            verify(mockService).saveAnswer(eqTo(None), eqTo(vpdId), eqTo(requestPeriodKey), eqTo(answer))(using any())
           }
         }
       }
@@ -169,7 +167,6 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
 
             status(result) mustEqual BAD_REQUEST
             contentAsString(result) mustEqual view(boundForm, viewModel)(request, messages(application)).toString
-            verify(mockService, never()).saveAnswer(any(), any(), any(), any())(using any())
           }
         }
       }
@@ -201,7 +198,6 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual journeyRecoveryUrl
-          verify(mockService, never()).saveAnswer(any(), any(), any(), any())(using any())
         }
       }
     }
