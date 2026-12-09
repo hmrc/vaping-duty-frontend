@@ -60,6 +60,16 @@ class ViewPaymentsViewModelSpec extends SpecBase {
     mainTransaction = MainTransactionType.LatePaymentInterest
   )
 
+  private val centralAssessmentInterestChargeReference = "XH123456789012"
+
+  private val testPaymentOverdueCentralAssessmentInterest = OutstandingPayment(
+    chargeReference = ChargeReference(centralAssessmentInterestChargeReference),
+    amountDue = BigDecimal("150.00"),
+    dueDate = LocalDate.of(2025, 2, 25),
+    status = PaymentStatus.Overdue,
+    mainTransaction = MainTransactionType.CentralAssessmentInterest
+  )
+
   private val centralAssessmentChargeReference = "XG123456789012"
   private val centralAssessmentAmountInTable = "£3,000.00"
   private val centralAssessmentPeriodKey = "25KA"
@@ -184,6 +194,18 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         descriptionCell.content.asHtml.body must include(centralAssessmentChargeReference)
         descriptionCell.content.asHtml.body must not include "Late payment interest"
         vm.outstandingRows.head(2).content.asHtml.body mustBe centralAssessmentAmountInTable
+      }
+
+      "must show a bold 'Central assessment interest charge' heading for an outstanding payment with MainTransactionType.CentralAssessmentInterest" in {
+        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdueCentralAssessmentInterest), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+
+        vm.outstandingRows must have size 1
+
+        val descriptionCell = vm.outstandingRows.head(1).content.asHtml.body
+        descriptionCell must include("<strong>Central assessment interest charge</strong>")
+        descriptionCell must include(centralAssessmentInterestChargeReference)
+        descriptionCell must not include "Late payment interest"
+        vm.outstandingRows.head(4).content.asHtml.body must include("Pay now")
       }
 
       "must show a manage link instead of a pay now link for an outstanding payment with MainTransactionType.CentralAssessment" in {
