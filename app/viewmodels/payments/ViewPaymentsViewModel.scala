@@ -178,7 +178,7 @@ object ViewPaymentsViewModel {
     case MainTransactionType.LatePaymentInterest        => "payments.viewPayments.table.description.interest"
     case MainTransactionType.PaymentOnAccount           => "payments.viewPayments.table.description.text"
     case MainTransactionType.CentralAssessment          => "payments.viewPayments.table.description.central"
-    case MainTransactionType.CentralAssessmentInterest  => "payments.viewPayments.table.description.interest"
+    case MainTransactionType.CentralAssessmentInterest  => "payments.viewPayments.table.description.centralInterest"
   }
 
   private def statusMessageKey(status: PaymentStatus): String = status match {
