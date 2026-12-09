@@ -18,11 +18,13 @@ package viewmodels.payments
 import base.SpecBase
 import models.identifiers.PeriodKey
 import models.payments.ManageCentralAssessment
+import play.api.mvc.Call
 
 class ManageCentralAssessmentViewModelSpec extends SpecBase {
 
   private val EXPECTED_PERIOD_DISPLAY = "November 2026"
   private val EXPECTED_AMOUNT = "£10,000.98"
+  private val POST_METHOD = "POST"
   private val periodKey = PeriodKey(testCentralAssessmentPeriodKey)
 
   "ManageCentralAssessmentViewModel" - {
@@ -31,8 +33,10 @@ class ManageCentralAssessmentViewModelSpec extends SpecBase {
       val result = ManageCentralAssessmentViewModel(testCentralAssessmentPayment, periodKey, returnsDateUtils)
 
       result mustBe Some(ManageCentralAssessmentViewModel(
-        chargeReference = testCentralAssessmentPayment.chargeReference,
-        periodKey       = periodKey,
+        submitAction    = Call(
+          POST_METHOD,
+          s"${controllers.payments.routes.ManageCentralAssessmentController.onSubmit(testCentralAssessmentPayment.chargeReference).url}?period=$testCentralAssessmentPeriodKey"
+        ),
         periodDisplay   = EXPECTED_PERIOD_DISPLAY,
         amount          = EXPECTED_AMOUNT,
         radioItems      = ManageCentralAssessment.options

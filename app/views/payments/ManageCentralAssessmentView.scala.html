@@ -53,7 +53,7 @@
         messages("payments.manageCentralAssessment.bullet2")
     ), classes = "govuk-list govuk-list--bullet")
 
-    @formHelper(action = Call("POST", s"${controllers.payments.routes.ManageCentralAssessmentController.onSubmit(vm.chargeReference).url}?period=${vm.periodKey.value}"), Symbol("autoComplete") -> "off") {
+    @formHelper(action = vm.submitAction, Symbol("autoComplete") -> "off") {
 
         @govukRadios(
             RadiosViewModel(
