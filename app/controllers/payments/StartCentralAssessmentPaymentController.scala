@@ -41,16 +41,17 @@ class StartCentralAssessmentPaymentController @Inject()(
   def startPayment(chargeReference: ChargeReference): Action[AnyContent] =
     (identify andThen checkInsolvency).async { implicit request =>
       withPeriodKey(ReturnsConstants.QUERY_PARAM_PERIOD) { periodKey =>
-        paymentService.startPayment(
+        paymentService.startCentralAssessmentPayment(
           request.enrolmentVpdId,
           chargeReference,
+          periodKey,
           returnUrl,
           backUrl(chargeReference, periodKey)
-        ).map { response =>
-          Redirect(response.nextUrl)
-        }.recover {
-          case e: Exception =>
-            logger.warn(s"[StartCentralAssessmentPaymentController][startPayment] Error starting payment for charge reference ${chargeReference.value}. Message: ${e.getMessage}")
+        ).map {
+          case Right(response) =>
+            Redirect(response.nextUrl)
+          case Left(error) =>
+            logger.warn(s"[StartCentralAssessmentPaymentController][startPayment] Unable to start payment for charge reference ${chargeReference.value}. Status: ${error.status} Message: ${error.message}")
             Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
         }
       }
