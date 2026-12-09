@@ -24,10 +24,13 @@ import javax.inject.Inject
 
 class ManageCentralAssessmentFormProvider @Inject() extends Mappings {
 
+  val VALUE = "value"
+  val FIRST_OPTION_ID = s"${VALUE}_0"
+
   private val REQUIRED_KEY = "payments.manageCentralAssessment.error.required"
 
   def apply(): Form[ManageCentralAssessment] =
     Form(
-      "value" -> enumerable[ManageCentralAssessment](REQUIRED_KEY)
+      VALUE -> enumerable[ManageCentralAssessment](REQUIRED_KEY)
     )
 }

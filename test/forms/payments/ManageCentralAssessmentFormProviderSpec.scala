@@ -21,11 +21,12 @@ import play.api.data.FormError
 
 class ManageCentralAssessmentFormProviderSpec extends OptionFieldBehaviours {
 
-  val form = new ManageCentralAssessmentFormProvider()()
+  private val formProvider = new ManageCentralAssessmentFormProvider()
+  val form = formProvider()
 
   ".value" - {
 
-    val fieldName = "value"
+    val fieldName = formProvider.VALUE
     val requiredKey = "payments.manageCentralAssessment.error.required"
 
     behave like optionsField[ManageCentralAssessment](
