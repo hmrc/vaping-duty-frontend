@@ -19,7 +19,7 @@ package navigation
 import controllers.routes
 import models.ChargeReference
 import models.payments.ManageCentralAssessment
-import models.returns.ReturnsUserAnswers
+import models.returns.{ReturnsConstants, ReturnsUserAnswers}
 import pages.*
 import pages.payments.ManageCentralAssessmentPage
 import play.api.Logging
@@ -30,10 +30,8 @@ import javax.inject.Singleton
 @Singleton
 class PaymentsNavigator extends Logging {
 
-  private val PERIOD_QUERY_PARAM = "period"
-
   private def withPeriod(call: Call, periodKey: String): Call =
-    Call(call.method, s"${call.url}?$PERIOD_QUERY_PARAM=$periodKey")
+    Call(call.method, s"${call.url}?${ReturnsConstants.QUERY_PARAM_PERIOD}=$periodKey")
 
   private def normalRoutes(chargeReference: ChargeReference): Page => ReturnsUserAnswers => Call = {
     case ManageCentralAssessmentPage => ua => manageCentralAssessmentPageRoutes(ua, chargeReference)

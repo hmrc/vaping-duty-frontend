@@ -18,6 +18,7 @@ package viewmodels.payments
 
 import controllers.payments.routes
 import models.payments.{ClearedPayment, MainTransactionType, OutstandingPayment, PaymentOnAccount, PaymentStatus, PaymentsResponse}
+import models.returns.ReturnsConstants
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.{HtmlContent, TableRow, Tag, Text}
 import uk.gov.hmrc.govukfrontend.views.html.components.GovukTag
@@ -35,7 +36,6 @@ final case class ViewPaymentsViewModel(
 
 object ViewPaymentsViewModel {
   private val govukTag = GovukTag()
-  private val PERIOD_QUERY_PARAM = "period"
 
   def apply(payments: PaymentsResponse, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): ViewPaymentsViewModel = {
     val totalOwed = payments.totalAccountBalance.getOrElse(BigDecimal(0))
@@ -92,7 +92,7 @@ object ViewPaymentsViewModel {
     payment.periodKey.filter(_ => payment.mainTransaction == MainTransactionType.CentralAssessment && payment.periodFromDate.isDefined)
 
   private def manageLink(payment: OutstandingPayment, periodKey: String)(implicit messages: Messages): String =
-    s"""<a href="${routes.ManageCentralAssessmentController.onPageLoad(payment.chargeReference).url}?$PERIOD_QUERY_PARAM=$periodKey" class="govuk-link">
+    s"""<a href="${routes.ManageCentralAssessmentController.onPageLoad(payment.chargeReference).url}?${ReturnsConstants.QUERY_PARAM_PERIOD}=$periodKey" class="govuk-link">
        |${messages("payments.viewPayments.table.manage")}
        |<span class="govuk-visually-hidden">
        | ${messages(
