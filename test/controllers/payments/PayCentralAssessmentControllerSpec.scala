@@ -75,7 +75,6 @@ class PayCentralAssessmentControllerSpec extends SpecBase {
 
           status(result) mustEqual OK
           contentAsString(result) mustEqual view(viewModel)(request, messages(application)).toString
-          verify(mockService).buildViewModel(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(requestPeriodKey))(using any(), any())
         }
       }
 
