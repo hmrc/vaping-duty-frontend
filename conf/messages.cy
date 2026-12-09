@@ -288,7 +288,6 @@ returns.spoiltCheckYourAnswers.volume.change.hidden = cyfanswm mililitrau o gynh
 returns.removeSpoiltAdjustment.title = A ydych am ddileu’ch cynhyrchion sydd wedi’u difetha ar gyfer {0} {1}?
 returns.removeSpoiltAdjustment.caption = Cynhyrchion sydd wedi’u difetha
 returns.removeSpoiltAdjustment.question = A ydych am ddileu’ch cynhyrchion sydd wedi’u difetha ar gyfer {0} {1}?
-returns.removeSpoiltAdjustment.detailsHeading = Manylion cynhyrchion sydd wedi’u difetha
 returns.removeSpoiltAdjustment.month = Mis
 returns.spoiltVolumeByPeriod.hint = Cyfanswm mililitrau o gynhyrchion fepio sydd wedi’u difetha
 
