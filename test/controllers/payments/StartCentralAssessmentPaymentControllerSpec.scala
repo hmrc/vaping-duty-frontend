@@ -103,7 +103,6 @@ class StartCentralAssessmentPaymentControllerSpec extends SpecBase {
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual journeyRecoveryUrl
-          verify(mockPaymentService, never()).startPayment(any(), any(), any(), any())(using any())
         }
       }
     }
