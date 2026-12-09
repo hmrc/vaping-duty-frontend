@@ -16,12 +16,14 @@
 package controllers.payments
 
 import base.SpecBase
+import models.emailverification.ErrorModel
 import models.identifiers.PeriodKey
 import models.payments.StartPaymentResponse
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar.mock
 import play.api.Application
+import play.api.http.Status.NOT_FOUND
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -48,6 +50,20 @@ class StartCentralAssessmentPaymentControllerSpec extends SpecBase {
   private lazy val expectedBackUrl = s"$host${routes.PayCentralAssessmentController.onPageLoad(chargeReference).url}?period=$periodKey"
   private lazy val journeyRecoveryUrl = controllers.routes.JourneyRecoveryController.onPageLoad().url
 
+  private val lookupError = ErrorModel(NOT_FOUND, "No central assessment found")
+
+  private def mockPaymentServiceReturning(result: Future[Either[ErrorModel, StartPaymentResponse]]): PaymentService = {
+    val mockPaymentService: PaymentService = mock[PaymentService]
+    when(mockPaymentService.startCentralAssessmentPayment(
+      eqTo(vpdId),
+      eqChargeReference(chargeReference),
+      eqTo(periodKey),
+      eqTo(expectedReturnUrl),
+      eqTo(expectedBackUrl)
+    )(using any())).thenReturn(result)
+    mockPaymentService
+  }
+
   private def buildApplication(paymentService: PaymentService): Application =
     applicationBuilder()
       .overrides(bind[PaymentService].toInstance(paymentService))
@@ -58,10 +74,7 @@ class StartCentralAssessmentPaymentControllerSpec extends SpecBase {
     "startPayment" - {
 
       "must redirect to the payment provider with a back url to the pay central assessment page" in {
-        val mockPaymentService: PaymentService = mock[PaymentService]
-        when(mockPaymentService.startPayment(any(), any(), any(), any())(using any()))
-          .thenReturn(Future.successful(paymentResponse))
-        val application = buildApplication(mockPaymentService)
+        val application = buildApplication(mockPaymentServiceReturning(Future.successful(Right(paymentResponse))))
 
         running(application) {
           val request = FakeRequest(GET, startPaymentRoute)
@@ -69,20 +82,11 @@ class StartCentralAssessmentPaymentControllerSpec extends SpecBase {
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual paymentResponse.nextUrl
-          verify(mockPaymentService).startPayment(
-            eqTo(vpdId),
-            eqChargeReference(chargeReference),
-            eqTo(expectedReturnUrl),
-            eqTo(expectedBackUrl)
-          )(using any())
         }
       }
 
       "must redirect to Journey Recovery when the payment cannot be started" in {
-        val mockPaymentService: PaymentService = mock[PaymentService]
-        when(mockPaymentService.startPayment(any(), any(), any(), any())(using any()))
-          .thenReturn(Future.failed(new RuntimeException("Payment service error")))
-        val application = buildApplication(mockPaymentService)
+        val application = buildApplication(mockPaymentServiceReturning(Future.successful(Left(lookupError))))
 
         running(application) {
           val request = FakeRequest(GET, startPaymentRoute)

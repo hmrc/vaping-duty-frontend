@@ -19,11 +19,14 @@ package services.payments
 import base.SpecBase
 import connectors.payments.PaymentConnector
 import models.ChargeReference
+import models.emailverification.ErrorModel
+import models.identifiers.PeriodKey
 import models.payments.{MainTransactionType, OutstandingPayment, PaymentStatus, PaymentsResponse, StartPaymentRequest, StartPaymentResponse}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatestplus.mockito.MockitoSugar.mock
+import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND}
 
 import java.time.LocalDate
 import scala.concurrent.Future
@@ -216,6 +219,55 @@ class PaymentServiceSpec extends SpecBase with ScalaFutures {
 
       whenReady(result.failed) { exception =>
         exception mustBe expectedException
+      }
+    }
+  }
+
+  "startCentralAssessmentPayment must" - {
+
+    val centralAssessmentChargeReference = testCentralAssessmentPayment.chargeReference
+    val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
+    val centralAssessmentAmountInPence = 1000098L
+    val lookupError = ErrorModel(NOT_FOUND, "No central assessment found")
+
+    val centralAssessmentRequest = StartPaymentRequest(
+      vapingDutyReference = vpdId.value,
+      amountInPence = centralAssessmentAmountInPence,
+      chargeReferenceNumber = Some(centralAssessmentChargeReference.value),
+      returnUrl = returnUrl,
+      backUrl = backUrl
+    )
+
+    def stubCentralAssessment(result: Either[ErrorModel, OutstandingPayment]): Unit =
+      when(mockFinancialDataService.getCentralAssessmentForPeriod(
+        eqTo(vpdId), eqChargeReference(centralAssessmentChargeReference), eqTo(centralAssessmentPeriodKey)
+      )(using any())).thenReturn(Future.successful(result))
+
+    "start a payment for the central assessment amount when it was raised for the given period" in {
+      stubCentralAssessment(Right(testCentralAssessmentPayment))
+      when(mockConnector.startPayment(eqTo(centralAssessmentRequest))(using any()))
+        .thenReturn(Future.successful(expectedResponse))
+
+      whenReady(service.startCentralAssessmentPayment(vpdId, centralAssessmentChargeReference, centralAssessmentPeriodKey, returnUrl, backUrl)) { result =>
+        result mustBe Right(expectedResponse)
+      }
+    }
+
+    "return the lookup error without starting a payment when the central assessment is not for the given period" in {
+      stubCentralAssessment(Left(lookupError))
+
+      whenReady(service.startCentralAssessmentPayment(vpdId, centralAssessmentChargeReference, centralAssessmentPeriodKey, returnUrl, backUrl)) { result =>
+        result mustBe Left(lookupError)
+      }
+    }
+
+    "return an internal server error when the payment cannot be started" in {
+      stubCentralAssessment(Right(testCentralAssessmentPayment))
+      when(mockConnector.startPayment(eqTo(centralAssessmentRequest))(using any()))
+        .thenReturn(Future.failed(new RuntimeException("Payment service error")))
+
+      whenReady(service.startCentralAssessmentPayment(vpdId, centralAssessmentChargeReference, centralAssessmentPeriodKey, returnUrl, backUrl)) { result =>
+        result.left.map(_.status) mustBe Left(INTERNAL_SERVER_ERROR)
       }
     }
   }
