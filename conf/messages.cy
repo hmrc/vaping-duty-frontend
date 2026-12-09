@@ -285,8 +285,7 @@ returns.spoiltCheckYourAnswers.duty = Toll sy’n ddyledus
 returns.spoiltCheckYourAnswers.volume.change.hidden = cyfanswm mililitrau o gynhyrchion fepio datganedig
 
 
-returns.removeSpoiltAdjustment.title = Tynnu cynnyrch sydd wedi’i ddifetha
-returns.removeSpoiltAdjustment.heading = Tynnu cynnyrch sydd wedi’i ddifetha
+returns.removeSpoiltAdjustment.title = A ydych am ddileu’ch cynhyrchion sydd wedi’u difetha ar gyfer {0} {1}?
 returns.removeSpoiltAdjustment.caption = Cynhyrchion sydd wedi’u difetha
 returns.removeSpoiltAdjustment.question = A ydych am ddileu’ch cynhyrchion sydd wedi’u difetha ar gyfer {0} {1}?
 returns.removeSpoiltAdjustment.detailsHeading = Manylion cynhyrchion sydd wedi’u difetha
@@ -588,11 +587,9 @@ returns.adjustmentCheckYourAnswers.type.change.hidden = math o addasiad
 returns.adjustmentCheckYourAnswers.volume.change.hidden.underDeclared = cyfanswm mililitrau o gynhyrchion sydd wedi’u gorddatgan
 returns.adjustmentCheckYourAnswers.volume.change.hidden.overDeclared = cyfanswm mililitrau o gynhyrchion sydd wedi’u tanddatgan
 
-returns.removeAdjustment.title = Tynnu addasiad
-returns.removeAdjustment.heading = Tynnu addasiad
+returns.removeAdjustment.title = A ydych am ddileu’ch addasiad ar gyfer {0} {1}?
 returns.removeAdjustment.caption = Addasiadau wedi’u gor-ddatgan neu wedi’u tan-ddatgan
 returns.removeAdjustment.question = A ydych am ddileu’ch addasiad ar gyfer {0} {1}?
-returns.removeAdjustment.detailsHeading = Manylion yr addasiad
 returns.removeAdjustment.month = Mis
 
 returns.adjustmentReason.title = Pam wnaethoch chi wneud yr addasiadau hyn?
