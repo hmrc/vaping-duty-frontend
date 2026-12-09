@@ -16,16 +16,17 @@
 
 package viewmodels.payments
 
-import models.ChargeReference
 import models.identifiers.PeriodKey
 import models.payments.{ManageCentralAssessment, OutstandingPayment}
+import models.returns.ReturnsConstants
+import play.api.http.HttpVerbs.POST
 import play.api.i18n.Messages
+import play.api.mvc.Call
 import uk.gov.hmrc.govukfrontend.views.viewmodels.radios.RadioItem
 import utils.{CurrencyFormatter, ReturnsDateUtils}
 
 final case class ManageCentralAssessmentViewModel(
-  chargeReference: ChargeReference,
-  periodKey: PeriodKey,
+  submitAction: Call,
   periodDisplay: String,
   amount: String,
   radioItems: Seq[RadioItem]
@@ -37,8 +38,10 @@ object ManageCentralAssessmentViewModel {
   def apply(payment: OutstandingPayment, periodKey: PeriodKey, returnsDateUtils: ReturnsDateUtils)(using messages: Messages): Option[ManageCentralAssessmentViewModel] =
     payment.periodFromDate.map { periodFromDate =>
       ManageCentralAssessmentViewModel(
-        chargeReference = payment.chargeReference,
-        periodKey       = periodKey,
+        submitAction    = Call(
+          POST,
+          s"${controllers.payments.routes.ManageCentralAssessmentController.onSubmit(payment.chargeReference).url}?${ReturnsConstants.QUERY_PARAM_PERIOD}=${periodKey.value}"
+        ),
         periodDisplay   = CentralAssessmentPeriod.display(periodFromDate, returnsDateUtils),
         amount          = CurrencyFormatter.currencyFormat(payment.amountDue),
         radioItems      = ManageCentralAssessment.options
