@@ -42,7 +42,6 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
 
   private def onwardRoute = Call("GET", "/foo")
 
-  private val FORM_FIELD = "value"
   private val INVALID_VALUE = "invalid"
 
   // FakeReturnsDataRetrievalAction always gives the request this period key
@@ -55,7 +54,8 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
     s"${routes.ManageCentralAssessmentController.onSubmit(chargeReference).url}?period=${requestPeriodKey.value}"
   private lazy val journeyRecoveryUrl = controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-  private val form = new ManageCentralAssessmentFormProvider()()
+  private val formProvider = new ManageCentralAssessmentFormProvider()
+  private val form = formProvider()
 
   private val notFoundError = ErrorModel(NOT_FOUND, "No central assessment found")
   private val saveError = ErrorModel(INTERNAL_SERVER_ERROR, "Unable to save")
@@ -143,7 +143,7 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
 
           running(application) {
             val request = FakeRequest(POST, manageCentralAssessmentSubmitRoute)
-              .withFormUrlEncodedBody(FORM_FIELD -> answer.toString)
+              .withFormUrlEncodedBody(formProvider.VALUE -> answer.toString)
             val result = route(application, request).value
 
             status(result) mustEqual SEE_OTHER
@@ -159,10 +159,10 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
 
           running(application) {
             val request = FakeRequest(POST, manageCentralAssessmentSubmitRoute)
-              .withFormUrlEncodedBody(FORM_FIELD -> value)
+              .withFormUrlEncodedBody(formProvider.VALUE -> value)
             val result = route(application, request).value
 
-            val boundForm = form.bind(Map(FORM_FIELD -> value))
+            val boundForm = form.bind(Map(formProvider.VALUE -> value))
             val view = application.injector.instanceOf[ManageCentralAssessmentView]
 
             status(result) mustEqual BAD_REQUEST
@@ -179,7 +179,7 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
 
         running(application) {
           val request = FakeRequest(POST, manageCentralAssessmentSubmitRoute)
-            .withFormUrlEncodedBody(FORM_FIELD -> ManageCentralAssessment.SubmitReturn.toString)
+            .withFormUrlEncodedBody(formProvider.VALUE -> ManageCentralAssessment.SubmitReturn.toString)
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
@@ -193,7 +193,7 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
 
         running(application) {
           val request = FakeRequest(POST, manageCentralAssessmentSubmitRoute)
-            .withFormUrlEncodedBody(FORM_FIELD -> ManageCentralAssessment.SubmitReturn.toString)
+            .withFormUrlEncodedBody(formProvider.VALUE -> ManageCentralAssessment.SubmitReturn.toString)
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER

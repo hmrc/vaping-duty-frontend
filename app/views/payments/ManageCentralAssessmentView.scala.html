@@ -15,6 +15,7 @@
  *@
 
 @import components.*
+@import forms.payments.ManageCentralAssessmentFormProvider
 @import viewmodels.LegendSize
 @import viewmodels.payments.ManageCentralAssessmentViewModel
 
@@ -27,7 +28,8 @@
     govukButton: GovukButton,
     h1: Heading,
     p: Paragraph,
-    list: List
+    list: List,
+    formProvider: ManageCentralAssessmentFormProvider
 )
 
 @(form: Form[_], vm: ManageCentralAssessmentViewModel)(implicit request: Request[_], messages: Messages)
@@ -35,7 +37,7 @@
 @layout(pageTitle = title(form, messages("payments.manageCentralAssessment.title"))) {
 
     @if(form.errors.nonEmpty) {
-        @govukErrorSummary(ErrorSummaryViewModel(form, errorLinkOverrides = Map("value" -> "value_0")))
+        @govukErrorSummary(ErrorSummaryViewModel(form, errorLinkOverrides = Map(formProvider.VALUE -> formProvider.FIRST_OPTION_ID)))
     }
 
     @h1(messages("payments.manageCentralAssessment.heading"))
@@ -57,7 +59,7 @@
 
         @govukRadios(
             RadiosViewModel(
-                field  = form("value"),
+                field  = form(formProvider.VALUE),
                 legend = LegendViewModel(messages("payments.manageCentralAssessment.legend")).withCssClass(LegendSize.Medium.toString),
                 items  = vm.radioItems
             )
