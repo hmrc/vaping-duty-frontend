@@ -20,11 +20,10 @@ import connectors.payments.FinancialDataConnector
 import models.ChargeReference
 import models.emailverification.ErrorModel
 import models.identifiers.{PeriodKey, VpdId}
-import models.payments.{OutstandingPayment, PaymentsResponse}
+import models.payments.{MainTransactionType, OutstandingPayment, PaymentsResponse}
 import play.api.Logging
 import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND}
 import uk.gov.hmrc.http.HeaderCarrier
-import models.payments.MainTransactionType
 
 import java.time.LocalDate
 import javax.inject.Inject

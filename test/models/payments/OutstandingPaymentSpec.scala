@@ -19,7 +19,6 @@ package models.payments
 import base.SpecBase
 import models.ChargeReference
 import models.identifiers.PeriodKey
-import org.scalactic.Prettifier.default
 import play.api.libs.json.{JsString, JsSuccess, Json}
 
 class OutstandingPaymentSpec extends SpecBase {
