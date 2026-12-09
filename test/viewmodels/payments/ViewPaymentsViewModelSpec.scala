@@ -80,7 +80,8 @@ class ViewPaymentsViewModelSpec extends SpecBase {
     dueDate = LocalDate.of(2025, 2, 25),
     status = PaymentStatus.Overdue,
     mainTransaction = MainTransactionType.CentralAssessment,
-    periodKey = Some(centralAssessmentPeriodKey)
+    periodKey = Some(centralAssessmentPeriodKey),
+    periodFromDate = Some(LocalDate.of(2025, 1, 1))
   )
 
   private val testPaymentRefund = OutstandingPayment(
@@ -224,6 +225,16 @@ class ViewPaymentsViewModelSpec extends SpecBase {
       "must show a pay now link for an outstanding payment with MainTransactionType.CentralAssessment that has no period" in {
         val noPeriod = testPaymentOverdueCentralAssessment.copy(periodKey = None)
         val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(noPeriod), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+        val actionCell = vm.outstandingRows.head(4).content.asHtml.body
+
+        actionCell must include("Pay now")
+        actionCell must include(s"""href="${controllers.payments.routes.StartPaymentController.startPayment(ChargeReference(centralAssessmentChargeReference)).url}"""")
+        actionCell must not include "Manage"
+      }
+
+      "must show a pay now link for an outstanding payment with MainTransactionType.CentralAssessment that has no period from date" in {
+        val noPeriodFromDate = testPaymentOverdueCentralAssessment.copy(periodFromDate = None)
+        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(noPeriodFromDate), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
         val actionCell = vm.outstandingRows.head(4).content.asHtml.body
 
         actionCell must include("Pay now")
