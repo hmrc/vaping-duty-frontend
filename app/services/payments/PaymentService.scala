@@ -18,8 +18,11 @@ package services.payments
 
 import connectors.payments.PaymentConnector
 import models.ChargeReference
-import models.identifiers.VpdId
+import models.emailverification.ErrorModel
+import models.identifiers.{PeriodKey, VpdId}
 import models.payments.{StartPaymentRequest, StartPaymentResponse}
+import play.api.Logging
+import play.api.http.Status.INTERNAL_SERVER_ERROR
 import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
@@ -28,7 +31,9 @@ import scala.concurrent.{ExecutionContext, Future}
 class PaymentService @Inject()(
                                 connector: PaymentConnector,
                                 financialDataService: FinancialDataService
-                              )(using ExecutionContext) {
+                              )(using ExecutionContext) extends Logging {
+
+  private val PENCE_IN_POUND = 100
 
   def startPayment(
                     vpdId: VpdId,
@@ -37,18 +42,45 @@ class PaymentService @Inject()(
                     backUrl: String
                   )(using HeaderCarrier): Future[StartPaymentResponse] = {
     for {
-      payment <- financialDataService.getOutstandingPayment(vpdId, chargeReference)
-      amountInPence = (payment.amountDue * 100).toLong
-      request = StartPaymentRequest(
-        vapingDutyReference = vpdId.value,
-        amountInPence = amountInPence,
-        chargeReferenceNumber = Some(chargeReference.value),
-        returnUrl = returnUrl,
-        backUrl = backUrl
-      )
-      response <- connector.startPayment(request)
+      payment  <- financialDataService.getOutstandingPayment(vpdId, chargeReference)
+      response <- connector.startPayment(startPaymentRequest(vpdId, chargeReference, payment.amountDue, returnUrl, backUrl))
     } yield response
   }
+
+  // Starts a payment for a central assessment, only when it was raised for the given period
+  def startCentralAssessmentPayment(
+                                     vpdId: VpdId,
+                                     chargeReference: ChargeReference,
+                                     periodKey: PeriodKey,
+                                     returnUrl: String,
+                                     backUrl: String
+                                   )(using HeaderCarrier): Future[Either[ErrorModel, StartPaymentResponse]] =
+    financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).flatMap {
+      case Right(payment) =>
+        connector.startPayment(startPaymentRequest(vpdId, chargeReference, payment.amountDue, returnUrl, backUrl))
+          .map(Right(_))
+          .recover { case e: Exception =>
+            logger.warn(s"[PaymentService][startCentralAssessmentPayment] Error starting payment for charge reference ${chargeReference.value}. Message: ${e.getMessage}")
+            Left(ErrorModel(INTERNAL_SERVER_ERROR, s"Unable to start payment for charge reference ${chargeReference.value}"))
+          }
+      case Left(error) =>
+        Future.successful(Left(error))
+    }
+
+  private def startPaymentRequest(
+                                   vpdId: VpdId,
+                                   chargeReference: ChargeReference,
+                                   amountDue: BigDecimal,
+                                   returnUrl: String,
+                                   backUrl: String
+                                 ): StartPaymentRequest =
+    StartPaymentRequest(
+      vapingDutyReference = vpdId.value,
+      amountInPence = (amountDue * PENCE_IN_POUND).toLong,
+      chargeReferenceNumber = Some(chargeReference.value),
+      returnUrl = returnUrl,
+      backUrl = backUrl
+    )
 
   def startBtaPayment(
                        vpdId: VpdId,

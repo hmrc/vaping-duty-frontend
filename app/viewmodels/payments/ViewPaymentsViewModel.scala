@@ -17,11 +17,11 @@
 package viewmodels.payments
 
 import controllers.payments.routes
-import models.payments.{ClearedPayment, OutstandingPayment, PaymentOnAccount, PaymentsResponse}
+import models.payments.{ClearedPayment, MainTransactionType, OutstandingPayment, PaymentOnAccount, PaymentStatus, PaymentsResponse}
+import models.returns.ReturnsConstants
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.{HtmlContent, TableRow, Tag, Text}
 import uk.gov.hmrc.govukfrontend.views.html.components.GovukTag
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
 import utils.{CssConstants, CurrencyFormatter, ReturnsDateUtils}
 
 import java.time.LocalDate
@@ -77,11 +77,30 @@ object ViewPaymentsViewModel {
       ),
       TableRow(
         content = HtmlContent(
-          if (isRefund) claimRefundLink(payment, repaymentUrl) else payNowLink(payment, returnsDateUtils)
+          actionLink(payment, isRefund, returnsDateUtils, repaymentUrl)
         )
       )
     )
   }
+
+  private def actionLink(payment: OutstandingPayment, isRefund: Boolean, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): String =
+    if (isRefund) claimRefundLink(payment, repaymentUrl)
+    else centralAssessmentPeriodKey(payment).fold(payNowLink(payment, returnsDateUtils))(periodKey => manageLink(payment, periodKey))
+
+  // Only central assessments raised for a known period can be managed, as the manage page needs the missed return's period and its start date
+  private def centralAssessmentPeriodKey(payment: OutstandingPayment): Option[String] =
+    payment.periodKey.filter(_ => payment.mainTransaction == MainTransactionType.CentralAssessment && payment.periodFromDate.isDefined)
+
+  private def manageLink(payment: OutstandingPayment, periodKey: String)(implicit messages: Messages): String =
+    s"""<a href="${routes.ManageCentralAssessmentController.onPageLoad(payment.chargeReference).url}?${ReturnsConstants.QUERY_PARAM_PERIOD}=$periodKey" class="govuk-link">
+       |${messages("payments.viewPayments.table.manage")}
+       |<span class="govuk-visually-hidden">
+       | ${messages(
+         "payments.viewPayments.table.manage.hidden",
+         CurrencyFormatter.currencyFormat(payment.amountDue)
+       )}
+       |</span>
+       |</a>""".stripMargin
 
   private def payNowLink(payment: OutstandingPayment, returnsDateUtils: ReturnsDateUtils)(implicit messages: Messages): String =
     s"""<a href="${routes.StartPaymentController.startPayment(payment.chargeReference).url}" class="govuk-link">
@@ -155,9 +174,11 @@ object ViewPaymentsViewModel {
     }
 
   private def descriptionMessageKey(payment: OutstandingPayment): String = payment.mainTransaction match {
-    case MainTransactionType.Return              => "payments.viewPayments.table.description.text"
-    case MainTransactionType.LatePaymentInterest => "payments.viewPayments.table.description.interest"
-    case MainTransactionType.PaymentOnAccount    => "payments.viewPayments.table.description.text"
+    case MainTransactionType.Return                     => "payments.viewPayments.table.description.text"
+    case MainTransactionType.LatePaymentInterest        => "payments.viewPayments.table.description.interest"
+    case MainTransactionType.PaymentOnAccount           => "payments.viewPayments.table.description.text"
+    case MainTransactionType.CentralAssessment          => "payments.viewPayments.table.description.central"
+    case MainTransactionType.CentralAssessmentInterest  => "payments.viewPayments.table.description.centralInterest"
   }
 
   private def statusMessageKey(status: PaymentStatus): String = status match {

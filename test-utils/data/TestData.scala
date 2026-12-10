@@ -28,7 +28,6 @@ import models.returns.view.*
 import models.{ChargeReference, InsolvencyStatus, SubscriptionInsolvencyStatus}
 import pages.returns.EnterDutyAmountPage
 import play.api.libs.json.{JsObject, Json}
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
 
 import java.time.*
 
@@ -368,6 +367,34 @@ trait TestData extends ObligationsBuilders {
     dueDate = LocalDate.parse("2026-10-25"),
     status = PaymentStatus.Due,
     mainTransaction = MainTransactionType.Return
+  )
+
+  val testCentralAssessmentPeriodKey: String = "26KK"
+  val testCentralAssessmentPeriodFromDate: LocalDate = LocalDate.parse("2026-11-01")
+
+  val testCentralAssessmentPayment: OutstandingPayment = OutstandingPayment(
+    chargeReference = ChargeReference("XCVPD0000000001"),
+    amountDue = BigDecimal("10000.98"),
+    dueDate = LocalDate.parse("2026-12-15"),
+    status = PaymentStatus.Overdue,
+    mainTransaction = MainTransactionType.CentralAssessment,
+    periodKey = Some(testCentralAssessmentPeriodKey),
+    periodFromDate = Some(testCentralAssessmentPeriodFromDate)
+  )
+
+  val testCentralAssessmentReturnsUserAnswers: ReturnsUserAnswers = ReturnsUserAnswers(
+    vpdId = vpdId.value,
+    periodKey = testCentralAssessmentPeriodKey,
+    data = JsObject.empty,
+    startedTime = Instant.now(clock),
+    lastUpdated = Instant.now(clock)
+  )
+
+  val testCentralAssessmentPaymentsResponse: PaymentsResponse = PaymentsResponse(
+    outstanding = Seq(testOutstandingPayment, testCentralAssessmentPayment),
+    paymentOnAccount = Seq.empty,
+    cleared = Seq.empty,
+    totalAccountBalance = testTotalAccountBalance
   )
 
   val testClearedPayment: ClearedPayment = ClearedPayment(

@@ -18,8 +18,7 @@ package viewmodels.payments
 
 import base.SpecBase
 import models.ChargeReference
-import models.payments.{ClearedPayment, OutstandingPayment, PaymentOnAccount, PaymentsResponse}
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
+import models.payments.{ClearedPayment, OutstandingPayment, PaymentOnAccount, PaymentsResponse, MainTransactionType, PaymentStatus}
 import utils.ReturnsDateUtils
 
 import java.time.LocalDate
@@ -59,6 +58,30 @@ class ViewPaymentsViewModelSpec extends SpecBase {
     dueDate = LocalDate.of(2025, 2, 25),
     status = PaymentStatus.Overdue,
     mainTransaction = MainTransactionType.LatePaymentInterest
+  )
+
+  private val centralAssessmentInterestChargeReference = "XH123456789012"
+
+  private val testPaymentOverdueCentralAssessmentInterest = OutstandingPayment(
+    chargeReference = ChargeReference(centralAssessmentInterestChargeReference),
+    amountDue = BigDecimal("150.00"),
+    dueDate = LocalDate.of(2025, 2, 25),
+    status = PaymentStatus.Overdue,
+    mainTransaction = MainTransactionType.CentralAssessmentInterest
+  )
+
+  private val centralAssessmentChargeReference = "XG123456789012"
+  private val centralAssessmentAmountInTable = "£3,000.00"
+  private val centralAssessmentPeriodKey = "25KA"
+
+  private val testPaymentOverdueCentralAssessment = OutstandingPayment(
+    chargeReference = ChargeReference(centralAssessmentChargeReference),
+    amountDue = BigDecimal("3000.00"),
+    dueDate = LocalDate.of(2025, 2, 25),
+    status = PaymentStatus.Overdue,
+    mainTransaction = MainTransactionType.CentralAssessment,
+    periodKey = Some(centralAssessmentPeriodKey),
+    periodFromDate = Some(LocalDate.of(2025, 1, 1))
   )
 
   private val testPaymentRefund = OutstandingPayment(
@@ -160,6 +183,63 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         val descriptionCell = vm.outstandingRows.head(1)
         descriptionCell.content.asHtml.body must include("<strong>Payment</strong>")
         descriptionCell.content.asHtml.body must not include "Late payment interest"
+      }
+
+      "must build a row with the normal bold payment heading for an outstanding payment with MainTransactionType.CentralAssessment" in {
+        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdueCentralAssessment), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+
+        vm.outstandingRows must have size 1
+
+        val descriptionCell = vm.outstandingRows.head(1)
+        descriptionCell.content.asHtml.body must include("<strong>Central assessment charge</strong>")
+        descriptionCell.content.asHtml.body must include(centralAssessmentChargeReference)
+        descriptionCell.content.asHtml.body must not include "Late payment interest"
+        vm.outstandingRows.head(2).content.asHtml.body mustBe centralAssessmentAmountInTable
+      }
+
+      "must show a bold 'Central assessment interest charge' heading for an outstanding payment with MainTransactionType.CentralAssessmentInterest" in {
+        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdueCentralAssessmentInterest), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+
+        vm.outstandingRows must have size 1
+
+        val descriptionCell = vm.outstandingRows.head(1).content.asHtml.body
+        descriptionCell must include("<strong>Central assessment interest charge</strong>")
+        descriptionCell must include(centralAssessmentInterestChargeReference)
+        descriptionCell must not include "Late payment interest"
+        vm.outstandingRows.head(4).content.asHtml.body must include("Pay now")
+      }
+
+      "must show a manage link instead of a pay now link for an outstanding payment with MainTransactionType.CentralAssessment" in {
+        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdueCentralAssessment), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+        val actionCell = vm.outstandingRows.head(4).content.asHtml.body
+        val manageUrl =
+          s"${controllers.payments.routes.ManageCentralAssessmentController.onPageLoad(ChargeReference(centralAssessmentChargeReference)).url}?period=$centralAssessmentPeriodKey"
+
+        actionCell must include(s"""href="$manageUrl"""")
+        actionCell must include("Manage")
+        actionCell must include("central assessment charge of £3,000")
+        actionCell must not include "Pay now"
+        actionCell must not include "Claim repayment"
+      }
+
+      "must show a pay now link for an outstanding payment with MainTransactionType.CentralAssessment that has no period" in {
+        val noPeriod = testPaymentOverdueCentralAssessment.copy(periodKey = None)
+        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(noPeriod), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+        val actionCell = vm.outstandingRows.head(4).content.asHtml.body
+
+        actionCell must include("Pay now")
+        actionCell must include(s"""href="${controllers.payments.routes.StartPaymentController.startPayment(ChargeReference(centralAssessmentChargeReference)).url}"""")
+        actionCell must not include "Manage"
+      }
+
+      "must show a pay now link for an outstanding payment with MainTransactionType.CentralAssessment that has no period from date" in {
+        val noPeriodFromDate = testPaymentOverdueCentralAssessment.copy(periodFromDate = None)
+        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(noPeriodFromDate), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+        val actionCell = vm.outstandingRows.head(4).content.asHtml.body
+
+        actionCell must include("Pay now")
+        actionCell must include(s"""href="${controllers.payments.routes.StartPaymentController.startPayment(ChargeReference(centralAssessmentChargeReference)).url}"""")
+        actionCell must not include "Manage"
       }
 
       "must build a refund row for an outstanding payment with a negative amount" in {

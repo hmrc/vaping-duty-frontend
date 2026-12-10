@@ -19,16 +19,122 @@ package services.payments
 import base.SpecBase
 import connectors.payments.FinancialDataConnector
 import models.ChargeReference
-import models.payments.{OutstandingPayment, PaymentsResponse}
+import models.identifiers.PeriodKey
+import models.payments.{MainTransactionType, OutstandingPayment, PaymentStatus, PaymentsResponse}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar.mock
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
+import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND}
 
 import java.time.LocalDate
 import scala.concurrent.Future
 
 class FinancialDataServiceSpec extends SpecBase {
+
+  "getCentralAssessment" - {
+    "must return the central assessment matching the charge reference" in {
+      val mockConnector = mock[FinancialDataConnector]
+      val service = new FinancialDataService(mockConnector)
+
+      when(mockConnector.getPayments(eqTo(vpdId))(using any()))
+        .thenReturn(Future.successful(testCentralAssessmentPaymentsResponse))
+
+      whenReady(service.getCentralAssessment(vpdId, testCentralAssessmentPayment.chargeReference)) { result =>
+        result mustBe Some(testCentralAssessmentPayment)
+      }
+    }
+
+    "must return None when no outstanding payment matches the charge reference" in {
+      val mockConnector = mock[FinancialDataConnector]
+      val service = new FinancialDataService(mockConnector)
+
+      when(mockConnector.getPayments(eqTo(vpdId))(using any()))
+        .thenReturn(Future.successful(testCentralAssessmentPaymentsResponse))
+
+      whenReady(service.getCentralAssessment(vpdId, ChargeReference("XUNKNOWN000001"))) { result =>
+        result mustBe None
+      }
+    }
+
+    "must return None when the matching outstanding payment is not a central assessment" in {
+      val mockConnector = mock[FinancialDataConnector]
+      val service = new FinancialDataService(mockConnector)
+
+      when(mockConnector.getPayments(eqTo(vpdId))(using any()))
+        .thenReturn(Future.successful(testCentralAssessmentPaymentsResponse))
+
+      whenReady(service.getCentralAssessment(vpdId, testOutstandingPayment.chargeReference)) { result =>
+        result mustBe None
+      }
+    }
+
+    "must propagate errors from the connector" in {
+      val mockConnector = mock[FinancialDataConnector]
+      val service = new FinancialDataService(mockConnector)
+
+      when(mockConnector.getPayments(eqTo(vpdId))(using any()))
+        .thenReturn(Future.failed(new RuntimeException("Connector error")))
+
+      whenReady(service.getCentralAssessment(vpdId, testCentralAssessmentPayment.chargeReference).failed) { exception =>
+        exception.getMessage mustBe "Connector error"
+      }
+    }
+  }
+
+  "getCentralAssessmentForPeriod" - {
+
+    val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
+    val otherPeriodKey = PeriodKey("26KJ")
+
+    def serviceReturning(response: Future[PaymentsResponse]): FinancialDataService = {
+      val mockConnector = mock[FinancialDataConnector]
+      when(mockConnector.getPayments(eqTo(vpdId))(using any())).thenReturn(response)
+      new FinancialDataService(mockConnector)
+    }
+
+    "must return the central assessment when it was raised for the given period" in {
+      val service = serviceReturning(Future.successful(testCentralAssessmentPaymentsResponse))
+
+      whenReady(service.getCentralAssessmentForPeriod(vpdId, testCentralAssessmentPayment.chargeReference, centralAssessmentPeriodKey)) { result =>
+        result mustBe Right(testCentralAssessmentPayment)
+      }
+    }
+
+    "must return a not found error when no central assessment exists for the charge reference" in {
+      val service = serviceReturning(Future.successful(testCentralAssessmentPaymentsResponse))
+
+      whenReady(service.getCentralAssessmentForPeriod(vpdId, testOutstandingPayment.chargeReference, centralAssessmentPeriodKey)) { result =>
+        result.left.map(_.status) mustBe Left(NOT_FOUND)
+      }
+    }
+
+    "must return a not found error when the central assessment was raised for a different period" in {
+      val service = serviceReturning(Future.successful(testCentralAssessmentPaymentsResponse))
+
+      whenReady(service.getCentralAssessmentForPeriod(vpdId, testCentralAssessmentPayment.chargeReference, otherPeriodKey)) { result =>
+        result.left.map(_.status) mustBe Left(NOT_FOUND)
+      }
+    }
+
+    "must return a not found error when the central assessment has no period" in {
+      val withoutPeriod = testCentralAssessmentPaymentsResponse.copy(
+        outstanding = Seq(testCentralAssessmentPayment.copy(periodKey = None))
+      )
+      val service = serviceReturning(Future.successful(withoutPeriod))
+
+      whenReady(service.getCentralAssessmentForPeriod(vpdId, testCentralAssessmentPayment.chargeReference, centralAssessmentPeriodKey)) { result =>
+        result.left.map(_.status) mustBe Left(NOT_FOUND)
+      }
+    }
+
+    "must return an internal server error when the financial data cannot be retrieved" in {
+      val service = serviceReturning(Future.failed(new RuntimeException("Connector error")))
+
+      whenReady(service.getCentralAssessmentForPeriod(vpdId, testCentralAssessmentPayment.chargeReference, centralAssessmentPeriodKey)) { result =>
+        result.left.map(_.status) mustBe Left(INTERNAL_SERVER_ERROR)
+      }
+    }
+  }
 
   "getPayments" - {
     "must return payments from the connector" in {
