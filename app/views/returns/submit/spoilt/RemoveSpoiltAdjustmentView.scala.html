@@ -18,6 +18,7 @@
 @import play.api.mvc.Call
 @import components.{Caption, Heading, Heading2}
 @import viewmodels.returns.submit.spoilt.RemoveSpoiltAdjustmentViewModel
+@import viewmodels.LegendSize
 
 @this(
     layout: templates.ReturnsLayout,
@@ -33,7 +34,7 @@
 
 @(periodKey: PeriodKey, spoiltPeriod: PeriodKey, form: Form[_], vm: RemoveSpoiltAdjustmentViewModel, mode: Mode)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = title(form, messages("returns.removeSpoiltAdjustment.title"))) {
+@layout(pageTitle = title(form, messages("returns.removeSpoiltAdjustment.title", vm.periodDisplay.month, vm.periodDisplay.year))) {
 
     @formHelper(action = Call("POST", s"${controllers.returns.submit.spoilt.routes.RemoveSpoiltAdjustmentController.onSubmit(mode).url}?period=${periodKey.value}&spoiltPeriod=${spoiltPeriod.value}"), Symbol("autoComplete") -> "off") {
 
@@ -43,17 +44,11 @@
 
         @caption(messages("returns.removeSpoiltAdjustment.caption"))
 
-        @h1(Text(messages("returns.removeSpoiltAdjustment.heading")))
-
-        @h2(Text(messages("returns.removeSpoiltAdjustment.detailsHeading")))
-
-        @govukSummaryList(SummaryList(rows = vm.rows))
-
         @govukRadios(
             RadiosViewModel.yesNo(
                 field = form("value"),
-                legend = LegendViewModel(messages("returns.removeSpoiltAdjustment.question"))
-                    .withCssClass("govuk-fieldset__legend--m")
+                legend = LegendViewModel(messages("returns.removeSpoiltAdjustment.question", vm.periodDisplay.month, vm.periodDisplay.year))
+                .asPageHeading(LegendSize.Large)
             )
         )
 

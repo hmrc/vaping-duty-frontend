@@ -225,6 +225,8 @@ class AdjustmentCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar w
     "must return Some with the details rows when the entry and its obligation are found" in {
       stubObligations(Seq(openObligation(february2024)))
       stubDutyRate(TEN_POUNDS_PER_10ML)
+      when(mockReturnsDateUtils.getPeriodDisplay(eqTo(february2024), any[Seq[Obligation]])(using any()))
+        .thenReturn(models.returns.PeriodDisplay("February", "2024"))
 
       val result = service.buildRemoveViewModel(
         adjustmentList = Some(AdjustmentList(Seq(
