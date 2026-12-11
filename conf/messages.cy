@@ -239,7 +239,7 @@ returns.declareDutyCheckAnswers.volume.change.hidden = cyfanswm mililitrau o hyl
 
 returns.declareSpoiltProducts.title = Datgan cynhyrchion sydd wedi’u difetha o ddatganiad cynharach
 returns.declareSpoiltProducts.heading = Datgan cynhyrchion sydd wedi’u difetha o ddatganiad cynharach
-returns.declareSpoiltProducts.caption.text = Cynhyrchion sydd wedi’u difetha
+returns.declareSpoiltProducts.caption.text = Cynhyrchion fepio sydd wedi’u difetha
 returns.declareSpoiltProducts.details.summary = Beth yw ystyr ‘cynhyrchion sydd wedi’u difetha’ ac ‘addas i’w defnyddio’?
 returns.declareSpoiltProducts.details.content.p1 = Cynhyrchion fepio sydd wedi’u difetha yw:
 returns.declareSpoiltProducts.details.content.bullet1 = cynhyrchion rydych eisoes wedi talu treth arnynt
@@ -260,13 +260,13 @@ returns.declareSpoiltProducts.change.hidden = a oes gennych unrhyw gynhyrchion f
 
 returns.selectSpoiltPeriod.title = Pryd wnaethoch ryddhau’r cynhyrchion?
 returns.selectSpoiltPeriod.heading = Pryd wnaethoch ryddhau’r cynhyrchion?
-returns.selectSpoiltPeriod.caption = Cynhyrchion sydd wedi’u difetha
+returns.selectSpoiltPeriod.caption = Cynhyrchion fepio sydd wedi’u difetha
 returns.selectSpoiltPeriod.p1 = Rhowch wybod i ni pa fis y gwnaethoch ryddhau’r cynhyrchion fepio sydd bellach wedi’u difetha, fel y gallwn gyfrifo’r dollau a dalwyd.
 returns.selectSpoiltPeriod.p2 = Ni fyddwch yn gallu hawlio mwy o dollau yn ôl nag a dalwyd gennych ar y cynhyrchion hyn.
 
 returns.spoiltVolumeByPeriod.title = Rhoi gwybod i ni am eich cynhyrchion fepio sydd wedi’u difetha
 returns.spoiltVolumeByPeriod.heading = Faint o fililitrau o hylif fepio sydd wedi’i ddifetha ydych yn ei ddatgan?
-returns.spoiltVolumeByPeriod.caption = Cynhyrchion sydd wedi’u difetha
+returns.spoiltVolumeByPeriod.caption = Cynhyrchion fepio sydd wedi’u difetha
 returns.spoiltVolumeByPeriod.label = Faint o fililitrau sydd angen i chi eu datgan fel rhai sydd wedi’u difetha?
 returns.spoiltVolumeByPeriod.error.required = Mae’n rhaid i chi nodi rhif sy’n fwy na sero
 returns.spoiltVolumeByPeriod.error.nonNumeric = Mae’n rhaid i chi nodi rhif sy’n fwy na sero
@@ -277,7 +277,7 @@ returns.spoiltVolumeByPeriod.error.mustBeGreaterThanZero = Mae’n rhaid i chi n
 
 returns.spoiltCheckYourAnswers.title = Swm eich cynhyrchion sydd wedi’u difetha yw {0}
 returns.spoiltCheckYourAnswers.heading = Gwiriwch eich atebion
-returns.spoiltCheckYourAnswers.caption = Cynhyrchion sydd wedi’u difetha
+returns.spoiltCheckYourAnswers.caption = Cynhyrchion fepio sydd wedi’u difetha
 returns.spoiltCheckYourAnswers.noSpoiltProducts.heading = Gwiriwch eich atebion
 returns.spoiltCheckYourAnswers.addAnother = A oes angen i chi ychwanegu mis arall?
 returns.spoiltCheckYourAnswers.volume = Cyfanswm mililitrau o gynhyrchion fepio datganedig
@@ -286,7 +286,7 @@ returns.spoiltCheckYourAnswers.volume.change.hidden = cyfanswm mililitrau o gynh
 
 
 returns.removeSpoiltAdjustment.title = A ydych am ddileu’ch cynhyrchion sydd wedi’u difetha ar gyfer mis {0} {1}?
-returns.removeSpoiltAdjustment.caption = Cynhyrchion sydd wedi’u difetha
+returns.removeSpoiltAdjustment.caption = Cynhyrchion fepio sydd wedi’u difetha
 returns.removeSpoiltAdjustment.question = A ydych am ddileu’ch cynhyrchion sydd wedi’u difetha ar gyfer mis {0} {1}?
 returns.removeSpoiltAdjustment.month = Mis
 returns.spoiltVolumeByPeriod.hint = Cyfanswm mililitrau o gynhyrchion fepio sydd wedi’u difetha
