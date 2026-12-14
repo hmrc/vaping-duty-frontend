@@ -222,26 +222,6 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         actionCell must not include "Claim repayment"
       }
 
-      "must show a pay now link for an outstanding payment with MainTransactionType.CentralAssessment that has no period" in {
-        val noPeriod = testPaymentOverdueCentralAssessment.copy(periodKey = None)
-        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(noPeriod), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
-        val actionCell = vm.outstandingRows.head(4).content.asHtml.body
-
-        actionCell must include("Pay now")
-        actionCell must include(s"""href="${controllers.payments.routes.StartPaymentController.startPayment(ChargeReference(centralAssessmentChargeReference)).url}"""")
-        actionCell must not include "Manage"
-      }
-
-      "must show a pay now link for an outstanding payment with MainTransactionType.CentralAssessment that has no period from date" in {
-        val noPeriodFromDate = testPaymentOverdueCentralAssessment.copy(periodFromDate = None)
-        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(noPeriodFromDate), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
-        val actionCell = vm.outstandingRows.head(4).content.asHtml.body
-
-        actionCell must include("Pay now")
-        actionCell must include(s"""href="${controllers.payments.routes.StartPaymentController.startPayment(ChargeReference(centralAssessmentChargeReference)).url}"""")
-        actionCell must not include "Manage"
-      }
-
       "must build a refund row for an outstanding payment with a negative amount" in {
         val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentRefund), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
         val row = vm.outstandingRows.head

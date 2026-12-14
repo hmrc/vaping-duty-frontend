@@ -43,7 +43,7 @@ class ManageCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEac
   private val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
   private val lookupError = ErrorModel(NOT_FOUND, "No central assessment found")
   private val expectedViewModel =
-    ManageCentralAssessmentViewModel(testCentralAssessmentPayment, centralAssessmentPeriodKey, returnsDateUtils).value
+    ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, centralAssessmentPeriodKey, returnsDateUtils)
   private val saveError = ErrorModel(INTERNAL_SERVER_ERROR, "Unexpected error setting user answers, status: 500")
 
   override def beforeEach(): Unit = {
@@ -55,7 +55,7 @@ class ManageCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEac
 
     "must return the view model when the central assessment was raised for the given period" in {
       when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
-        .thenReturn(Future.successful(Right(testCentralAssessmentPayment)))
+        .thenReturn(Future.successful(Right(testCentralAssessmentForPeriod)))
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
         result mustBe Right(expectedViewModel)
@@ -68,15 +68,6 @@ class ManageCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEac
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
         result mustBe Left(lookupError)
-      }
-    }
-
-    "must return a not found error when the central assessment has no period from date" in {
-      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
-        .thenReturn(Future.successful(Right(testCentralAssessmentPayment.copy(periodFromDate = None))))
-
-      whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
-        result.left.map(_.status) mustBe Left(NOT_FOUND)
       }
     }
   }

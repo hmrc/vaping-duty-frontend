@@ -87,9 +87,8 @@ object ViewPaymentsViewModel {
     if (isRefund) claimRefundLink(payment, repaymentUrl)
     else centralAssessmentPeriodKey(payment).fold(payNowLink(payment, returnsDateUtils))(periodKey => manageLink(payment, periodKey))
 
-  // Only central assessments raised for a known period can be managed, as the manage page needs the missed return's period and its start date
   private def centralAssessmentPeriodKey(payment: OutstandingPayment): Option[String] =
-    payment.periodKey.filter(_ => payment.mainTransaction == MainTransactionType.CentralAssessment && payment.periodFromDate.isDefined)
+    payment.periodKey.filter(_ => payment.mainTransaction == MainTransactionType.CentralAssessment)
 
   private def manageLink(payment: OutstandingPayment, periodKey: String)(implicit messages: Messages): String =
     s"""<a href="${routes.ManageCentralAssessmentController.onPageLoad(payment.chargeReference).url}?${ReturnsConstants.QUERY_PARAM_PERIOD}=$periodKey" class="govuk-link">

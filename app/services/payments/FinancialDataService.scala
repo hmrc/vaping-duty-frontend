@@ -20,7 +20,7 @@ import connectors.payments.FinancialDataConnector
 import models.ChargeReference
 import models.emailverification.ErrorModel
 import models.identifiers.{PeriodKey, VpdId}
-import models.payments.{MainTransactionType, OutstandingPayment, PaymentsResponse}
+import models.payments.{CentralAssessmentForPeriod, MainTransactionType, OutstandingPayment, PaymentsResponse}
 import play.api.Logging
 import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND}
 import uk.gov.hmrc.http.HeaderCarrier
@@ -55,13 +55,13 @@ class FinancialDataService @Inject()(
 
   // Returns the central assessment for the charge reference, only when it was raised for the given period
   def getCentralAssessmentForPeriod(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
-                                   (using HeaderCarrier): Future[Either[ErrorModel, OutstandingPayment]] =
+                                   (using HeaderCarrier): Future[Either[ErrorModel, CentralAssessmentForPeriod]] =
     getCentralAssessment(vpdId, chargeReference)
       .map {
-        case Some(payment) if payment.periodKey.contains(periodKey.value) =>
-          Right(payment)
-        case Some(_) =>
-          Left(ErrorModel(NOT_FOUND, s"Central assessment for charge reference ${chargeReference.value} is not for period ${periodKey.value}"))
+        case Some(payment) =>
+          CentralAssessmentForPeriod.from(payment, periodKey).toRight(
+            ErrorModel(NOT_FOUND, s"Central assessment for charge reference ${chargeReference.value} is not for period ${periodKey.value}")
+          )
         case None =>
           Left(ErrorModel(NOT_FOUND, s"No central assessment found for charge reference ${chargeReference.value}"))
       }

@@ -19,7 +19,6 @@ package services.payments
 import models.ChargeReference
 import models.emailverification.ErrorModel
 import models.identifiers.{PeriodKey, VpdId}
-import play.api.http.Status.NOT_FOUND
 import play.api.i18n.Messages
 import uk.gov.hmrc.http.HeaderCarrier
 import utils.ReturnsDateUtils
@@ -36,9 +35,6 @@ class PayCentralAssessmentService @Inject()(
   // Builds the page view model for the central assessment, only when it was raised for the given period
   def buildViewModel(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
                     (using HeaderCarrier, Messages): Future[Either[ErrorModel, PayCentralAssessmentViewModel]] =
-    financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).map(_.flatMap { payment =>
-      PayCentralAssessmentViewModel(payment, periodKey, returnsDateUtils).toRight(
-        ErrorModel(NOT_FOUND, s"Central assessment for charge reference ${chargeReference.value} has no period")
-      )
-    })
+    financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey)
+        .map(_.map(PayCentralAssessmentViewModel(_, periodKey, returnsDateUtils)))
 }

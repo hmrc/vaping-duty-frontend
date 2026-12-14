@@ -56,8 +56,8 @@ class PaymentService @Inject()(
                                      backUrl: String
                                    )(using HeaderCarrier): Future[Either[ErrorModel, StartPaymentResponse]] =
     financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).flatMap {
-      case Right(payment) =>
-        connector.startPayment(startPaymentRequest(vpdId, chargeReference, payment.amountDue, returnUrl, backUrl))
+      case Right(centralAssessment) =>
+        connector.startPayment(startPaymentRequest(vpdId, chargeReference, centralAssessment.payment.amountDue, returnUrl, backUrl))
           .map(Right(_))
           .recover { case e: Exception =>
             logger.warn(s"[PaymentService][startCentralAssessmentPayment] Error starting payment for charge reference ${chargeReference.value}. Message: ${e.getMessage}")

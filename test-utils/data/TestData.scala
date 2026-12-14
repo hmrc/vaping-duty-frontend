@@ -382,6 +382,11 @@ trait TestData extends ObligationsBuilders {
     periodFromDate = Some(testCentralAssessmentPeriodFromDate)
   )
 
+  val testCentralAssessmentForPeriod: CentralAssessmentForPeriod = CentralAssessmentForPeriod(
+    payment = testCentralAssessmentPayment,
+    periodFromDate = testCentralAssessmentPeriodFromDate
+  )
+
   val testCentralAssessmentReturnsUserAnswers: ReturnsUserAnswers = ReturnsUserAnswers(
     vpdId = vpdId.value,
     periodKey = testCentralAssessmentPeriodKey,

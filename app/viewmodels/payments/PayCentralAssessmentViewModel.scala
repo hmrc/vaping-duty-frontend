@@ -17,7 +17,7 @@
 package viewmodels.payments
 
 import models.identifiers.PeriodKey
-import models.payments.OutstandingPayment
+import models.payments.CentralAssessmentForPeriod
 import models.returns.ReturnsConstants
 import play.api.i18n.Messages
 import utils.ReturnsDateUtils
@@ -29,13 +29,12 @@ final case class PayCentralAssessmentViewModel(
 
 object PayCentralAssessmentViewModel {
 
-  // Returns None when the charge has no period, as the page cannot tell the user which return they must still submit
-  def apply(payment: OutstandingPayment, periodKey: PeriodKey, returnsDateUtils: ReturnsDateUtils)(using Messages): Option[PayCentralAssessmentViewModel] =
-    payment.periodFromDate.map { periodFromDate =>
-      PayCentralAssessmentViewModel(
-        periodDisplay = CentralAssessmentPeriod.display(periodFromDate, returnsDateUtils),
-        payNowUrl     =
-          s"${controllers.payments.routes.StartCentralAssessmentPaymentController.startPayment(payment.chargeReference).url}?${ReturnsConstants.QUERY_PARAM_PERIOD}=${periodKey.value}"
-      )
-    }
+  def apply(centralAssessment: CentralAssessmentForPeriod, periodKey: PeriodKey, returnsDateUtils: ReturnsDateUtils)
+           (using Messages): PayCentralAssessmentViewModel =
+    PayCentralAssessmentViewModel(
+      periodDisplay = CentralAssessmentPeriod.display(centralAssessment.periodFromDate, returnsDateUtils),
+      payNowUrl     =
+        s"${controllers.payments.routes.StartCentralAssessmentPaymentController.startPayment(centralAssessment.payment.chargeReference).url}?" +
+            s"${ReturnsConstants.QUERY_PARAM_PERIOD}=${periodKey.value}"
+    )
 }

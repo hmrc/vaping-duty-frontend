@@ -23,7 +23,7 @@ import models.payments.ManageCentralAssessment
 import models.returns.ReturnsUserAnswers
 import pages.payments.ManageCentralAssessmentPage
 import play.api.Logging
-import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND}
+import play.api.http.Status.INTERNAL_SERVER_ERROR
 import play.api.i18n.Messages
 import services.returns.ReturnsUserAnswersService
 import uk.gov.hmrc.http.HeaderCarrier
@@ -40,16 +40,11 @@ class ManageCentralAssessmentService @Inject()(
                                                 returnsDateUtils: ReturnsDateUtils
                                               )(using ExecutionContext) extends Logging {
 
-  // Builds the page view model for the central assessment, only when it was raised for the given period
   def buildViewModel(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
                     (using HeaderCarrier, Messages): Future[Either[ErrorModel, ManageCentralAssessmentViewModel]] =
-    financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).map(_.flatMap { payment =>
-      ManageCentralAssessmentViewModel(payment, periodKey, returnsDateUtils).toRight(
-        ErrorModel(NOT_FOUND, s"Central assessment for charge reference ${chargeReference.value} has no period")
-      )
-    })
+    financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey)
+        .map(_.map(ManageCentralAssessmentViewModel(_, periodKey, returnsDateUtils)))
 
-  // Saves the answer against the returns user answers for the assessed period, creating them if the return has not been started
   def saveAnswer(userAnswers: Option[ReturnsUserAnswers], vpdId: VpdId, periodKey: PeriodKey, answer: ManageCentralAssessment)
                 (using HeaderCarrier): Future[Either[ErrorModel, ReturnsUserAnswers]] = {
     val currentAnswers = userAnswers.getOrElse(ReturnsUserAnswers.getEmptyReturnsUA(vpdId, periodKey))

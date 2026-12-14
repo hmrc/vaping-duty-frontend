@@ -96,7 +96,7 @@ class FinancialDataServiceSpec extends SpecBase {
       val service = serviceReturning(Future.successful(testCentralAssessmentPaymentsResponse))
 
       whenReady(service.getCentralAssessmentForPeriod(vpdId, testCentralAssessmentPayment.chargeReference, centralAssessmentPeriodKey)) { result =>
-        result mustBe Right(testCentralAssessmentPayment)
+        result mustBe Right(testCentralAssessmentForPeriod)
       }
     }
 
@@ -116,14 +116,17 @@ class FinancialDataServiceSpec extends SpecBase {
       }
     }
 
-    "must return a not found error when the central assessment has no period" in {
-      val withoutPeriod = testCentralAssessmentPaymentsResponse.copy(
-        outstanding = Seq(testCentralAssessmentPayment.copy(periodKey = None))
-      )
-      val service = serviceReturning(Future.successful(withoutPeriod))
+    Seq(
+      "period key"       -> testCentralAssessmentPayment.copy(periodKey = None),
+      "period from date" -> testCentralAssessmentPayment.copy(periodFromDate = None)
+    ).foreach { case (missingField, paymentWithoutPeriod) =>
+      s"must return a not found error when the central assessment has no $missingField" in {
+        val withoutPeriod = testCentralAssessmentPaymentsResponse.copy(outstanding = Seq(paymentWithoutPeriod))
+        val service = serviceReturning(Future.successful(withoutPeriod))
 
-      whenReady(service.getCentralAssessmentForPeriod(vpdId, testCentralAssessmentPayment.chargeReference, centralAssessmentPeriodKey)) { result =>
-        result.left.map(_.status) mustBe Left(NOT_FOUND)
+        whenReady(service.getCentralAssessmentForPeriod(vpdId, testCentralAssessmentPayment.chargeReference, centralAssessmentPeriodKey)) { result =>
+          result.left.map(_.status) mustBe Left(NOT_FOUND)
+        }
       }
     }
 

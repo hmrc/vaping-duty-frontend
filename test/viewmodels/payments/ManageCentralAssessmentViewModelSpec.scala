@@ -31,9 +31,9 @@ class ManageCentralAssessmentViewModelSpec extends SpecBase {
   "ManageCentralAssessmentViewModel" - {
 
     "must build the view model from a central assessment with a period" in {
-      val result = ManageCentralAssessmentViewModel(testCentralAssessmentPayment, periodKey, returnsDateUtils)
+      val result = ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, periodKey, returnsDateUtils)
 
-      result mustBe Some(ManageCentralAssessmentViewModel(
+      result mustBe ManageCentralAssessmentViewModel(
         submitAction    = Call(
           POST_METHOD,
           s"${controllers.payments.routes.ManageCentralAssessmentController.onSubmit(testCentralAssessmentPayment.chargeReference).url}?period=$testCentralAssessmentPeriodKey"
@@ -41,11 +41,7 @@ class ManageCentralAssessmentViewModelSpec extends SpecBase {
         periodDisplay   = EXPECTED_PERIOD_DISPLAY,
         amount          = EXPECTED_AMOUNT,
         radioItems      = ManageCentralAssessment.options
-      ))
-    }
-
-    "must return None when the central assessment has no period" in {
-      ManageCentralAssessmentViewModel(testCentralAssessmentPayment.copy(periodFromDate = None), periodKey, returnsDateUtils) mustBe None
+      )
     }
   }
 }

@@ -17,7 +17,7 @@
 package viewmodels.payments
 
 import models.identifiers.PeriodKey
-import models.payments.{ManageCentralAssessment, OutstandingPayment}
+import models.payments.{CentralAssessmentForPeriod, ManageCentralAssessment}
 import models.returns.ReturnsConstants
 import play.api.http.HttpVerbs.POST
 import play.api.i18n.Messages
@@ -34,17 +34,14 @@ final case class ManageCentralAssessmentViewModel(
 
 object ManageCentralAssessmentViewModel {
 
-  // Returns None when the charge has no period, as the page cannot tell the user which return was missed
-  def apply(payment: OutstandingPayment, periodKey: PeriodKey, returnsDateUtils: ReturnsDateUtils)(using messages: Messages): Option[ManageCentralAssessmentViewModel] =
-    payment.periodFromDate.map { periodFromDate =>
-      ManageCentralAssessmentViewModel(
-        submitAction    = Call(
-          POST,
-          s"${controllers.payments.routes.ManageCentralAssessmentController.onSubmit(payment.chargeReference).url}?${ReturnsConstants.QUERY_PARAM_PERIOD}=${periodKey.value}"
-        ),
-        periodDisplay   = CentralAssessmentPeriod.display(periodFromDate, returnsDateUtils),
-        amount          = CurrencyFormatter.currencyFormat(payment.amountDue),
-        radioItems      = ManageCentralAssessment.options
-      )
-    }
+  def apply(centralAssessment: CentralAssessmentForPeriod, periodKey: PeriodKey, returnsDateUtils: ReturnsDateUtils)(using messages: Messages): ManageCentralAssessmentViewModel =
+    ManageCentralAssessmentViewModel(
+      submitAction    = Call(
+        POST,
+        s"${controllers.payments.routes.ManageCentralAssessmentController.onSubmit(centralAssessment.payment.chargeReference).url}?${ReturnsConstants.QUERY_PARAM_PERIOD}=${periodKey.value}"
+      ),
+      periodDisplay   = CentralAssessmentPeriod.display(centralAssessment.periodFromDate, returnsDateUtils),
+      amount          = CurrencyFormatter.currencyFormat(centralAssessment.payment.amountDue),
+      radioItems      = ManageCentralAssessment.options
+    )
 }

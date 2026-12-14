@@ -21,7 +21,7 @@ import connectors.payments.PaymentConnector
 import models.ChargeReference
 import models.emailverification.ErrorModel
 import models.identifiers.PeriodKey
-import models.payments.{MainTransactionType, OutstandingPayment, PaymentStatus, PaymentsResponse, StartPaymentRequest, StartPaymentResponse}
+import models.payments.{CentralAssessmentForPeriod, MainTransactionType, OutstandingPayment, PaymentStatus, PaymentsResponse, StartPaymentRequest, StartPaymentResponse}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatest.concurrent.ScalaFutures
@@ -238,13 +238,13 @@ class PaymentServiceSpec extends SpecBase with ScalaFutures {
       backUrl = backUrl
     )
 
-    def stubCentralAssessment(result: Either[ErrorModel, OutstandingPayment]): Unit =
+    def stubCentralAssessment(result: Either[ErrorModel, CentralAssessmentForPeriod]): Unit =
       when(mockFinancialDataService.getCentralAssessmentForPeriod(
         eqTo(vpdId), eqChargeReference(centralAssessmentChargeReference), eqTo(centralAssessmentPeriodKey)
       )(using any())).thenReturn(Future.successful(result))
 
     "start a payment for the central assessment amount when it was raised for the given period" in {
-      stubCentralAssessment(Right(testCentralAssessmentPayment))
+      stubCentralAssessment(Right(testCentralAssessmentForPeriod))
       when(mockConnector.startPayment(eqTo(centralAssessmentRequest))(using any()))
         .thenReturn(Future.successful(expectedResponse))
 
@@ -262,7 +262,7 @@ class PaymentServiceSpec extends SpecBase with ScalaFutures {
     }
 
     "return an internal server error when the payment cannot be started" in {
-      stubCentralAssessment(Right(testCentralAssessmentPayment))
+      stubCentralAssessment(Right(testCentralAssessmentForPeriod))
       when(mockConnector.startPayment(eqTo(centralAssessmentRequest))(using any()))
         .thenReturn(Future.failed(new RuntimeException("Payment service error")))
 

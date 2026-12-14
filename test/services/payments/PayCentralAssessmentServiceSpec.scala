@@ -37,7 +37,7 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
   private val chargeReference = testCentralAssessmentPayment.chargeReference
   private val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
   private val lookupError = ErrorModel(NOT_FOUND, "No central assessment found")
-  private val expectedViewModel = PayCentralAssessmentViewModel(testCentralAssessmentPayment, centralAssessmentPeriodKey, returnsDateUtils).value
+  private val expectedViewModel = PayCentralAssessmentViewModel(testCentralAssessmentForPeriod, centralAssessmentPeriodKey, returnsDateUtils)
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -48,7 +48,7 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
 
     "must return the view model when the central assessment was raised for the given period" in {
       when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
-        .thenReturn(Future.successful(Right(testCentralAssessmentPayment)))
+        .thenReturn(Future.successful(Right(testCentralAssessmentForPeriod)))
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
         result mustBe Right(expectedViewModel)
@@ -61,15 +61,6 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
         result mustBe Left(lookupError)
-      }
-    }
-
-    "must return a not found error when the central assessment has no period from date" in {
-      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
-        .thenReturn(Future.successful(Right(testCentralAssessmentPayment.copy(periodFromDate = None))))
-
-      whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
-        result.left.map(_.status) mustBe Left(NOT_FOUND)
       }
     }
   }
