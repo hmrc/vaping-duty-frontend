@@ -19,13 +19,14 @@ package services.payments
 import models.ChargeReference
 import models.emailverification.ErrorModel
 import models.identifiers.{PeriodKey, VpdId}
+import models.obligations.{Obligation, ObligationStatus}
 import models.payments.ManageCentralAssessment
 import models.returns.ReturnsUserAnswers
 import pages.payments.ManageCentralAssessmentPage
 import play.api.Logging
-import play.api.http.Status.INTERNAL_SERVER_ERROR
+import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND}
 import play.api.i18n.Messages
-import services.returns.ReturnsUserAnswersService
+import services.returns.{ObligationService, ReturnsUserAnswersService}
 import uk.gov.hmrc.http.HeaderCarrier
 import utils.ReturnsDateUtils
 import viewmodels.payments.ManageCentralAssessmentViewModel
@@ -37,13 +38,33 @@ import scala.util.{Failure, Success}
 class ManageCentralAssessmentService @Inject()(
                                                 financialDataService: FinancialDataService,
                                                 returnsUserAnswersService: ReturnsUserAnswersService,
+                                                obligationService: ObligationService,
                                                 returnsDateUtils: ReturnsDateUtils
                                               )(using ExecutionContext) extends Logging {
 
+  private val NO_OPEN_OBLIGATION_MESSAGE = "No open obligation found for period"
+  private val OBLIGATIONS_ERROR_MESSAGE  = "Unable to retrieve obligations for period"
+
   def buildViewModel(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
                     (using HeaderCarrier, Messages): Future[Either[ErrorModel, ManageCentralAssessmentViewModel]] =
-    financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey)
-        .map(_.map(ManageCentralAssessmentViewModel(_, periodKey, returnsDateUtils)))
+    financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).flatMap {
+      case Right(centralAssessment) =>
+        checkOpenObligation(vpdId, periodKey)
+          .map(_.map(_ => ManageCentralAssessmentViewModel(centralAssessment, periodKey, returnsDateUtils)))
+      case Left(error) =>
+        Future.successful(Left(error))
+    }
+
+  private def checkOpenObligation(vpdId: VpdId, periodKey: PeriodKey)
+                                 (using HeaderCarrier): Future[Either[ErrorModel, Obligation]] =
+    obligationService.getObligationByPeriodKey(vpdId, periodKey)
+      .map(_.filter(_.openOrFulfilledStatus == ObligationStatus.O.toString)
+          .toRight(ErrorModel(NOT_FOUND, s"$NO_OPEN_OBLIGATION_MESSAGE ${periodKey.value}"))
+      )
+      .recover { case e: Exception =>
+        logger.warn(s"[ManageCentralAssessmentService][checkOpenObligation] Error retrieving obligations. Message: ${e.getMessage}")
+        Left(ErrorModel(INTERNAL_SERVER_ERROR, s"$OBLIGATIONS_ERROR_MESSAGE ${periodKey.value}"))
+      }
 
   def saveAnswer(userAnswers: Option[ReturnsUserAnswers], vpdId: VpdId, periodKey: PeriodKey, answer: ManageCentralAssessment)
                 (using HeaderCarrier): Future[Either[ErrorModel, ReturnsUserAnswers]] = {

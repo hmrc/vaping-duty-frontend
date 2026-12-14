@@ -28,7 +28,7 @@ import org.scalatest.BeforeAndAfterEach
 import org.scalatestplus.mockito.MockitoSugar.mock
 import pages.payments.ManageCentralAssessmentPage
 import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND, OK}
-import uk.gov.hmrc.http.HttpResponse
+import uk.gov.hmrc.http.{HttpResponse, InternalServerException}
 import viewmodels.payments.ManageCentralAssessmentViewModel
 
 import scala.concurrent.Future
@@ -37,7 +37,7 @@ class ManageCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEac
 
   private val mockFinancialDataService: FinancialDataService = mock[FinancialDataService]
 
-  private val service = new ManageCentralAssessmentService(mockFinancialDataService, mockReturnsUserAnswersService, returnsDateUtils)
+  private val service = new ManageCentralAssessmentService(mockFinancialDataService, mockReturnsUserAnswersService, mockObligationService, returnsDateUtils)
 
   private val chargeReference = testCentralAssessmentPayment.chargeReference
   private val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
@@ -45,17 +45,25 @@ class ManageCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEac
   private val expectedViewModel =
     ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, centralAssessmentPeriodKey, returnsDateUtils)
   private val saveError = ErrorModel(INTERNAL_SERVER_ERROR, "Unexpected error setting user answers, status: 500")
+  private val noOpenObligationError = ErrorModel(NOT_FOUND, s"No open obligation found for period $testCentralAssessmentPeriodKey")
+  private val obligationsError = ErrorModel(INTERNAL_SERVER_ERROR, s"Unable to retrieve obligations for period $testCentralAssessmentPeriodKey")
+  private val obligationsFailureMessage = "Failed to retrieve obligations"
+
+  private def givenCentralAssessmentFound(): Unit =
+    when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
+      .thenReturn(Future.successful(Right(testCentralAssessmentForPeriod)))
 
   override def beforeEach(): Unit = {
     super.beforeEach()
-    reset(mockFinancialDataService, mockReturnsUserAnswersService)
+    reset(mockFinancialDataService, mockReturnsUserAnswersService, mockObligationService)
   }
 
   "buildViewModel" - {
 
-    "must return the view model when the central assessment was raised for the given period" in {
-      when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
-        .thenReturn(Future.successful(Right(testCentralAssessmentForPeriod)))
+    "must return the view model when the central assessment was raised for a period with an open obligation" in {
+      givenCentralAssessmentFound()
+      when(mockObligationService.getObligationByPeriodKey(eqTo(vpdId), eqTo(centralAssessmentPeriodKey))(using any()))
+        .thenReturn(Future.successful(Some(openObligation(november2026))))
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
         result mustBe Right(expectedViewModel)
@@ -68,6 +76,36 @@ class ManageCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEac
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
         result mustBe Left(lookupError)
+      }
+    }
+
+    "must return a not found error when there is no obligation for the period" in {
+      givenCentralAssessmentFound()
+      when(mockObligationService.getObligationByPeriodKey(eqTo(vpdId), eqTo(centralAssessmentPeriodKey))(using any()))
+        .thenReturn(Future.successful(None))
+
+      whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
+        result mustBe Left(noOpenObligationError)
+      }
+    }
+
+    "must return a not found error when the obligation for the period has been fulfilled" in {
+      givenCentralAssessmentFound()
+      when(mockObligationService.getObligationByPeriodKey(eqTo(vpdId), eqTo(centralAssessmentPeriodKey))(using any()))
+        .thenReturn(Future.successful(Some(fulfilledObligation(november2026))))
+
+      whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
+        result mustBe Left(noOpenObligationError)
+      }
+    }
+
+    "must return an internal server error when the obligations cannot be retrieved" in {
+      givenCentralAssessmentFound()
+      when(mockObligationService.getObligationByPeriodKey(eqTo(vpdId), eqTo(centralAssessmentPeriodKey))(using any()))
+        .thenReturn(Future.failed(InternalServerException(obligationsFailureMessage)))
+
+      whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
+        result mustBe Left(obligationsError)
       }
     }
   }
