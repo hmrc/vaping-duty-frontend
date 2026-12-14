@@ -20,6 +20,7 @@ import controllers.actions.{ApprovedVapingManufacturerAuthAction, CheckInsolvenc
 import controllers.actions.returns.ReturnsDataRetrievalAction
 import models.identifiers.PeriodKey
 import models.returns.ReturnsUserAnswers
+import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.{ObligationService, ReturnsUserAnswersService}
@@ -41,7 +42,8 @@ class BeforeYouStartController @Inject()(
                                           val controllerComponents: MessagesControllerComponents,
                                           view: BeforeYouStartView,
                                           getData: ReturnsDataRetrievalAction
-                                        )(using ExecutionContext) extends FrontendBaseController with I18nSupport {
+                                        )(using ExecutionContext) extends FrontendBaseController with I18nSupport with Logging {
+
 
   def onPageLoad(): Action[AnyContent] = (identify andThen checkInsolvency andThen getData).async {
     implicit request =>
@@ -59,9 +61,10 @@ class BeforeYouStartController @Inject()(
           case Some(vm) =>
             sessionRepository.set(ua).map(_ => Ok(view(periodKey, vm)))
           case None =>
+            logger.warn(s"[BeforeYouStartController][onPageLoad] No obligation found for period ${periodKey.value}" +
+                ", redirecting to journey recovery")
             Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
         }
       }
-
   }
 }
