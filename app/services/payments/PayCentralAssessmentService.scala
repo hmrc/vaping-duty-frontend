@@ -19,6 +19,9 @@ package services.payments
 import models.ChargeReference
 import models.emailverification.ErrorModel
 import models.identifiers.{PeriodKey, VpdId}
+import models.payments.StartPaymentResponse
+import play.api.Logging
+import play.api.http.Status.INTERNAL_SERVER_ERROR
 import play.api.i18n.Messages
 import uk.gov.hmrc.http.HeaderCarrier
 import utils.ReturnsDateUtils
@@ -29,12 +32,33 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class PayCentralAssessmentService @Inject()(
                                              financialDataService: FinancialDataService,
+                                             paymentService: PaymentService,
                                              returnsDateUtils: ReturnsDateUtils
-                                           )(using ExecutionContext) {
+                                           )(using ExecutionContext) extends Logging {
 
-  // Builds the page view model for the central assessment, only when it was raised for the given period
+  private val START_PAYMENT_ERROR_MESSAGE = "Unable to start payment for charge reference"
+
   def buildViewModel(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
                     (using HeaderCarrier, Messages): Future[Either[ErrorModel, PayCentralAssessmentViewModel]] =
     financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey)
         .map(_.map(PayCentralAssessmentViewModel(_, periodKey, returnsDateUtils)))
+
+  def startPayment(
+                    vpdId: VpdId,
+                    chargeReference: ChargeReference,
+                    periodKey: PeriodKey,
+                    returnUrl: String,
+                    backUrl: String
+                  )(using HeaderCarrier): Future[Either[ErrorModel, StartPaymentResponse]] =
+    financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).flatMap {
+      case Right(centralAssessment) =>
+        paymentService.startPaymentForAmount(vpdId, chargeReference, centralAssessment.payment.amountDue, returnUrl, backUrl)
+          .map(Right(_))
+          .recover { case e: Exception =>
+            logger.warn(s"[PayCentralAssessmentService][startPayment] Error starting payment for charge reference ${chargeReference.value}. Message: ${e.getMessage}")
+            Left(ErrorModel(INTERNAL_SERVER_ERROR, s"$START_PAYMENT_ERROR_MESSAGE ${chargeReference.value}"))
+          }
+      case Left(error) =>
+        Future.successful(Left(error))
+    }
 }

@@ -28,7 +28,7 @@ import play.api.http.Status.NOT_FOUND
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import services.payments.PaymentService
+import services.payments.PayCentralAssessmentService
 
 import scala.concurrent.Future
 
@@ -53,21 +53,21 @@ class StartCentralAssessmentPaymentControllerSpec extends SpecBase {
 
   private val lookupError = ErrorModel(NOT_FOUND, "No central assessment found")
 
-  private def mockPaymentServiceReturning(result: Future[Either[ErrorModel, StartPaymentResponse]]): PaymentService = {
-    val mockPaymentService: PaymentService = mock[PaymentService]
-    when(mockPaymentService.startCentralAssessmentPayment(
+  private def mockPayCentralAssessmentService(result: Future[Either[ErrorModel, StartPaymentResponse]]): PayCentralAssessmentService = {
+    val mockPayCentralAssessmentService: PayCentralAssessmentService = mock[PayCentralAssessmentService]
+    when(mockPayCentralAssessmentService.startPayment(
       eqTo(vpdId),
       eqChargeReference(chargeReference),
       eqTo(periodKey),
       eqTo(expectedReturnUrl),
       eqTo(expectedBackUrl)
     )(using any())).thenReturn(result)
-    mockPaymentService
+    mockPayCentralAssessmentService
   }
 
-  private def buildApplication(paymentService: PaymentService): Application =
+  private def buildApplication(payCentralAssessmentService: PayCentralAssessmentService): Application =
     applicationBuilder()
-      .overrides(bind[PaymentService].toInstance(paymentService))
+      .overrides(bind[PayCentralAssessmentService].toInstance(payCentralAssessmentService))
       .build()
 
   "StartCentralAssessmentPaymentController" - {
@@ -75,7 +75,7 @@ class StartCentralAssessmentPaymentControllerSpec extends SpecBase {
     "startPayment" - {
 
       "must redirect to the payment provider with a back url to the pay central assessment page" in {
-        val application = buildApplication(mockPaymentServiceReturning(Future.successful(Right(paymentResponse))))
+        val application = buildApplication(mockPayCentralAssessmentService(Future.successful(Right(paymentResponse))))
 
         running(application) {
           val request = FakeRequest(GET, startPaymentRoute)
@@ -87,7 +87,7 @@ class StartCentralAssessmentPaymentControllerSpec extends SpecBase {
       }
 
       "must redirect to Journey Recovery when the payment cannot be started" in {
-        val application = buildApplication(mockPaymentServiceReturning(Future.successful(Left(lookupError))))
+        val application = buildApplication(mockPayCentralAssessmentService(Future.successful(Left(lookupError))))
 
         running(application) {
           val request = FakeRequest(GET, startPaymentRoute)
@@ -99,8 +99,8 @@ class StartCentralAssessmentPaymentControllerSpec extends SpecBase {
       }
 
       "must redirect to Journey Recovery without starting a payment when there is no period" in {
-        val mockPaymentService: PaymentService = mock[PaymentService]
-        val application = buildApplication(mockPaymentService)
+        val mockPayCentralAssessmentService: PayCentralAssessmentService = mock[PayCentralAssessmentService]
+        val application = buildApplication(mockPayCentralAssessmentService)
 
         running(application) {
           val request = FakeRequest(GET, startPaymentRouteWithoutPeriod)

@@ -19,11 +19,12 @@ package services.payments
 import base.SpecBase
 import models.emailverification.ErrorModel
 import models.identifiers.PeriodKey
+import models.payments.{CentralAssessmentForPeriod, StartPaymentResponse}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
 import org.scalatestplus.mockito.MockitoSugar.mock
-import play.api.http.Status.NOT_FOUND
+import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND}
 import viewmodels.payments.PayCentralAssessmentViewModel
 
 import scala.concurrent.Future
@@ -31,17 +32,35 @@ import scala.concurrent.Future
 class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
 
   private val mockFinancialDataService: FinancialDataService = mock[FinancialDataService]
+  private val mockPaymentService: PaymentService = mock[PaymentService]
 
-  private val service = new PayCentralAssessmentService(mockFinancialDataService, returnsDateUtils)
+  private val service = new PayCentralAssessmentService(mockFinancialDataService, mockPaymentService, returnsDateUtils)
 
   private val chargeReference = testCentralAssessmentPayment.chargeReference
   private val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
   private val lookupError = ErrorModel(NOT_FOUND, "No central assessment found")
   private val expectedViewModel = PayCentralAssessmentViewModel(testCentralAssessmentForPeriod, centralAssessmentPeriodKey, returnsDateUtils)
+  private val centralAssessmentAmountDue = testCentralAssessmentForPeriod.payment.amountDue
+  private val returnUrl = "http://localhost:9000/vaping-duty/view-payments"
+  private val backUrl = "http://localhost:9000/vaping-duty/pay-central-assessment"
+
+  private val expectedResponse = StartPaymentResponse(
+    journeyId = "journey-123",
+    nextUrl = "https://payment-provider.example.com/pay"
+  )
+
+  private def stubCentralAssessment(result: Either[ErrorModel, CentralAssessmentForPeriod]): Unit =
+    when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
+      .thenReturn(Future.successful(result))
+
+  private def stubStartPayment(result: Future[StartPaymentResponse]): Unit =
+    when(mockPaymentService.startPaymentForAmount(
+      eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentAmountDue), eqTo(returnUrl), eqTo(backUrl)
+    )(using any())).thenReturn(result)
 
   override def beforeEach(): Unit = {
     super.beforeEach()
-    reset(mockFinancialDataService)
+    reset(mockFinancialDataService, mockPaymentService)
   }
 
   "buildViewModel" - {
@@ -61,6 +80,36 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
 
       whenReady(service.buildViewModel(vpdId, chargeReference, centralAssessmentPeriodKey)) { result =>
         result mustBe Left(lookupError)
+      }
+    }
+  }
+
+  "startPayment" - {
+
+    "must start a payment for the central assessment amount when it was raised for the given period" in {
+      stubCentralAssessment(Right(testCentralAssessmentForPeriod))
+      stubStartPayment(Future.successful(expectedResponse))
+
+      whenReady(service.startPayment(vpdId, chargeReference, centralAssessmentPeriodKey, returnUrl, backUrl)) { result =>
+        result mustBe Right(expectedResponse)
+      }
+    }
+
+    "must return the lookup error without starting a payment when the central assessment is not for the given period" in {
+      stubCentralAssessment(Left(lookupError))
+
+      whenReady(service.startPayment(vpdId, chargeReference, centralAssessmentPeriodKey, returnUrl, backUrl)) { result =>
+        result mustBe Left(lookupError)
+        verifyNoInteractions(mockPaymentService)
+      }
+    }
+
+    "must return an internal server error when the payment cannot be started" in {
+      stubCentralAssessment(Right(testCentralAssessmentForPeriod))
+      stubStartPayment(Future.failed(new RuntimeException("Payment service error")))
+
+      whenReady(service.startPayment(vpdId, chargeReference, centralAssessmentPeriodKey, returnUrl, backUrl)) { result =>
+        result.left.map(_.status) mustBe Left(INTERNAL_SERVER_ERROR)
       }
     }
   }

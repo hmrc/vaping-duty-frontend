@@ -24,7 +24,7 @@ import models.identifiers.PeriodKey
 import models.returns.ReturnsConstants
 import play.api.Logging
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import services.payments.PaymentService
+import services.payments.PayCentralAssessmentService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 
 import javax.inject.Inject
@@ -33,7 +33,7 @@ import scala.concurrent.ExecutionContext
 class StartCentralAssessmentPaymentController @Inject()(
                                                          identify: ApprovedVapingManufacturerAuthAction,
                                                          checkInsolvency: CheckInsolvencyAction,
-                                                         paymentService: PaymentService,
+                                                         payCentralAssessmentService: PayCentralAssessmentService,
                                                          config: FrontendAppConfig,
                                                          val controllerComponents: MessagesControllerComponents
                                                        )(using ExecutionContext) extends FrontendBaseController with PeriodKeyExtraction with Logging {
@@ -41,7 +41,7 @@ class StartCentralAssessmentPaymentController @Inject()(
   def startPayment(chargeReference: ChargeReference): Action[AnyContent] =
     (identify andThen checkInsolvency).async { implicit request =>
       withPeriodKey(ReturnsConstants.QUERY_PARAM_PERIOD) { periodKey =>
-        paymentService.startCentralAssessmentPayment(
+        payCentralAssessmentService.startPayment(
           request.enrolmentVpdId,
           chargeReference,
           periodKey,
