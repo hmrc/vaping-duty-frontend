@@ -17,9 +17,10 @@
 package services.payments
 
 import base.SpecBase
+import connectors.payments.PaymentConnector
 import models.emailverification.ErrorModel
 import models.identifiers.PeriodKey
-import models.payments.{CentralAssessmentForPeriod, StartPaymentResponse}
+import models.payments.{CentralAssessmentForPeriod, StartPaymentRequest, StartPaymentResponse}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
@@ -32,9 +33,9 @@ import scala.concurrent.Future
 class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
 
   private val mockFinancialDataService: FinancialDataService = mock[FinancialDataService]
-  private val mockPaymentService: PaymentService = mock[PaymentService]
+  private val mockPaymentConnector: PaymentConnector = mock[PaymentConnector]
 
-  private val service = new PayCentralAssessmentService(mockFinancialDataService, mockPaymentService, returnsDateUtils)
+  private val service = new PayCentralAssessmentService(mockFinancialDataService, mockPaymentConnector, returnsDateUtils)
 
   private val chargeReference = testCentralAssessmentPayment.chargeReference
   private val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
@@ -43,6 +44,14 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
   private val centralAssessmentAmountDue = testCentralAssessmentForPeriod.payment.amountDue
   private val returnUrl = "http://localhost:9000/vaping-duty/view-payments"
   private val backUrl = "http://localhost:9000/vaping-duty/pay-central-assessment"
+
+  private val expectedRequest = StartPaymentRequest(
+    vapingDutyReference = vpdId.value,
+    amountInPence = (centralAssessmentAmountDue * StartPaymentRequest.PENCE_IN_POUND).toLong,
+    chargeReferenceNumber = Some(chargeReference.value),
+    returnUrl = returnUrl,
+    backUrl = backUrl
+  )
 
   private val expectedResponse = StartPaymentResponse(
     journeyId = "journey-123",
@@ -54,13 +63,11 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
       .thenReturn(Future.successful(result))
 
   private def stubStartPayment(result: Future[StartPaymentResponse]): Unit =
-    when(mockPaymentService.startPaymentForAmount(
-      eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentAmountDue), eqTo(returnUrl), eqTo(backUrl)
-    )(using any())).thenReturn(result)
+    when(mockPaymentConnector.startPayment(eqTo(expectedRequest))(using any())).thenReturn(result)
 
   override def beforeEach(): Unit = {
     super.beforeEach()
-    reset(mockFinancialDataService, mockPaymentService)
+    reset(mockFinancialDataService, mockPaymentConnector)
   }
 
   "buildViewModel" - {
@@ -100,13 +107,13 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
 
       whenReady(service.startPayment(vpdId, chargeReference, centralAssessmentPeriodKey, returnUrl, backUrl)) { result =>
         result mustBe Left(lookupError)
-        verifyNoInteractions(mockPaymentService)
+        verifyNoInteractions(mockPaymentConnector)
       }
     }
 
     "must return an internal server error when the payment cannot be started" in {
       stubCentralAssessment(Right(testCentralAssessmentForPeriod))
-      stubStartPayment(Future.failed(new RuntimeException("Payment service error")))
+      stubStartPayment(Future.failed(new RuntimeException("Payment connector error")))
 
       whenReady(service.startPayment(vpdId, chargeReference, centralAssessmentPeriodKey, returnUrl, backUrl)) { result =>
         result.left.map(_.status) mustBe Left(INTERNAL_SERVER_ERROR)

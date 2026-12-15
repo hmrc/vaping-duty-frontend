@@ -16,10 +16,11 @@
 
 package services.payments
 
+import connectors.payments.PaymentConnector
 import models.ChargeReference
 import models.emailverification.ErrorModel
 import models.identifiers.{PeriodKey, VpdId}
-import models.payments.StartPaymentResponse
+import models.payments.{StartPaymentRequest, StartPaymentResponse}
 import play.api.Logging
 import play.api.http.Status.INTERNAL_SERVER_ERROR
 import play.api.i18n.Messages
@@ -32,7 +33,7 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class PayCentralAssessmentService @Inject()(
                                              financialDataService: FinancialDataService,
-                                             paymentService: PaymentService,
+                                             connector: PaymentConnector,
                                              returnsDateUtils: ReturnsDateUtils
                                            )(using ExecutionContext) extends Logging {
 
@@ -52,7 +53,7 @@ class PayCentralAssessmentService @Inject()(
                   )(using HeaderCarrier): Future[Either[ErrorModel, StartPaymentResponse]] =
     financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).flatMap {
       case Right(centralAssessment) =>
-        paymentService.startPaymentForAmount(vpdId, chargeReference, centralAssessment.payment.amountDue, returnUrl, backUrl)
+        connector.startPayment(StartPaymentRequest.forCharge(vpdId, chargeReference, centralAssessment.payment.amountDue, returnUrl, backUrl))
           .map(Right(_))
           .recover { case e: Exception =>
             logger.warn(s"[PayCentralAssessmentService][startPayment] Error starting payment for charge reference ${chargeReference.value}. Message: ${e.getMessage}")

@@ -219,27 +219,4 @@ class PaymentServiceSpec extends SpecBase with ScalaFutures {
       }
     }
   }
-
-  "startPaymentForAmount must" - {
-
-    "build a StartPaymentRequest for the given amount and call connector" in {
-      when(mockConnector.startPayment(eqTo(expectedRequest))(using any()))
-        .thenReturn(Future.successful(expectedResponse))
-
-      whenReady(service.startPaymentForAmount(vpdId, chargeReference, amountDue, returnUrl, backUrl)) { response =>
-        response mustBe expectedResponse
-      }
-    }
-
-    "propagate connector failures" in {
-      val expectedException = new RuntimeException("Connector error")
-
-      when(mockConnector.startPayment(eqTo(expectedRequest))(using any()))
-        .thenReturn(Future.failed(expectedException))
-
-      whenReady(service.startPaymentForAmount(vpdId, chargeReference, amountDue, returnUrl, backUrl).failed) { exception =>
-        exception mustBe expectedException
-      }
-    }
-  }
 }
