@@ -31,7 +31,7 @@ class StartPaymentRequestSpec extends SpecBase {
   "forCharge" - {
 
     "must build a request for the charge with the amount due converted to pence" in {
-      StartPaymentRequest.forCharge(vpdId, chargeReference, amountDue, returnUrl, backUrl) mustBe StartPaymentRequest(
+      StartPaymentRequest.forVpd(vpdId, chargeReference, amountDue, returnUrl, backUrl) mustBe StartPaymentRequest(
         vapingDutyReference = vpdId.value,
         amountInPence = expectedAmountInPence,
         chargeReferenceNumber = Some(chargeReference.value),

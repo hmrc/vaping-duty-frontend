@@ -33,7 +33,7 @@ object StartPaymentRequest {
 
   implicit val format: OFormat[StartPaymentRequest] = Json.format[StartPaymentRequest]
 
-  def forCharge(
+  def forVpd(
     vpdId: VpdId,
     chargeReference: ChargeReference,
     amountDue: BigDecimal,

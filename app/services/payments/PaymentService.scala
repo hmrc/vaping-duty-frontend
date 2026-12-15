@@ -37,7 +37,7 @@ class PaymentService @Inject()(
                     backUrl: String
                   )(using HeaderCarrier): Future[StartPaymentResponse] =
     financialDataService.getOutstandingPayment(vpdId, chargeReference).flatMap { payment =>
-      connector.startPayment(StartPaymentRequest.forCharge(vpdId, chargeReference, payment.amountDue, returnUrl, backUrl))
+      connector.startPayment(StartPaymentRequest.forVpd(vpdId, chargeReference, payment.amountDue, returnUrl, backUrl))
     }
 
   def startBtaPayment(

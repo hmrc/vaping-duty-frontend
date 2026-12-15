@@ -42,7 +42,7 @@ class PayCentralAssessmentService @Inject()(
   def buildViewModel(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
                     (using HeaderCarrier, Messages): Future[Either[ErrorModel, PayCentralAssessmentViewModel]] =
     financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey)
-        .map(_.map(PayCentralAssessmentViewModel(_, periodKey, returnsDateUtils)))
+      .map(_.map(PayCentralAssessmentViewModel(_, periodKey, returnsDateUtils)))
 
   def startPayment(
                     vpdId: VpdId,
@@ -53,10 +53,13 @@ class PayCentralAssessmentService @Inject()(
                   )(using HeaderCarrier): Future[Either[ErrorModel, StartPaymentResponse]] =
     financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).flatMap {
       case Right(centralAssessment) =>
-        connector.startPayment(StartPaymentRequest.forCharge(vpdId, chargeReference, centralAssessment.payment.amountDue, returnUrl, backUrl))
+        connector.startPayment(
+            StartPaymentRequest.forVpd(vpdId, chargeReference, centralAssessment.payment.amountDue, returnUrl, backUrl)
+          )
           .map(Right(_))
           .recover { case e: Exception =>
-            logger.warn(s"[PayCentralAssessmentService][startPayment] Error starting payment for charge reference ${chargeReference.value}. Message: ${e.getMessage}")
+            logger.warn("[PayCentralAssessmentService][startPayment] Error starting payment for charge reference " +
+              s"${chargeReference.value}. Message: ${e.getMessage}")
             Left(ErrorModel(INTERNAL_SERVER_ERROR, s"$START_PAYMENT_ERROR_MESSAGE ${chargeReference.value}"))
           }
       case Left(error) =>
