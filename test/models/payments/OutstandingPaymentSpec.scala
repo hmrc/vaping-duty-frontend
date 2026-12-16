@@ -18,8 +18,8 @@ package models.payments
 
 import base.SpecBase
 import models.ChargeReference
-import play.api.libs.json.{JsSuccess, Json}
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
+import models.identifiers.PeriodKey
+import play.api.libs.json.{JsString, JsSuccess, Json}
 
 class OutstandingPaymentSpec extends SpecBase {
 
@@ -39,7 +39,43 @@ class OutstandingPaymentSpec extends SpecBase {
     "mainTransaction" -> "Return"
   )
 
+  private val CENTRAL_ASSESSMENT_JSON = "CentralAssessment"
+
+  private val centralAssessmentPayment = testPayment.copy(mainTransaction = MainTransactionType.CentralAssessment)
+
+  private val centralAssessmentPaymentJson = testPaymentJson + ("mainTransaction" -> JsString(CENTRAL_ASSESSMENT_JSON))
+
+  private val PERIOD_KEY_FIELD = "periodKey"
+  private val PERIOD_FROM_DATE_FIELD = "periodFromDate"
+  private val periodKey = PeriodKey("26KK")
+  private val periodFromDate = "2026-11-01"
+
+  private val paymentWithPeriod = testPayment.copy(
+    periodKey = Some(periodKey.value),
+    periodFromDate = Some(java.time.LocalDate.parse(periodFromDate))
+  )
+
+  private val paymentWithPeriodJson = testPaymentJson ++ Json.obj(
+    PERIOD_KEY_FIELD -> periodKey.value,
+    PERIOD_FROM_DATE_FIELD -> periodFromDate
+  )
+
   "OutstandingPayment" - {
+    "must serialize the period key and period from date to JSON when present" in {
+      Json.toJson(paymentWithPeriod) mustBe paymentWithPeriodJson
+    }
+
+    "must deserialize the period key and period from date from JSON when present" in {
+      paymentWithPeriodJson.validate[OutstandingPayment] mustBe JsSuccess(paymentWithPeriod)
+    }
+
+    "must default the period key and period from date to None when absent from JSON" in {
+      val result = testPaymentJson.as[OutstandingPayment]
+
+      result.periodKey mustBe None
+      result.periodFromDate mustBe None
+    }
+
     "must serialize to JSON correctly" in {
       Json.toJson(testPayment) mustBe testPaymentJson
     }
@@ -51,6 +87,14 @@ class OutstandingPaymentSpec extends SpecBase {
     "must handle round-trip serialization" in {
       val json = Json.toJson(testPayment)
       json.as[OutstandingPayment] mustBe testPayment
+    }
+
+    "must serialize a central assessment payment to JSON correctly" in {
+      Json.toJson(centralAssessmentPayment) mustBe centralAssessmentPaymentJson
+    }
+
+    "must deserialize a central assessment payment from JSON correctly" in {
+      centralAssessmentPaymentJson.validate[OutstandingPayment] mustBe JsSuccess(centralAssessmentPayment)
     }
   }
 }

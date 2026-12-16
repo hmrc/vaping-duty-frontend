@@ -35,20 +35,10 @@ class PaymentService @Inject()(
                     chargeReference: ChargeReference,
                     returnUrl: String,
                     backUrl: String
-                  )(using HeaderCarrier): Future[StartPaymentResponse] = {
-    for {
-      payment <- financialDataService.getOutstandingPayment(vpdId, chargeReference)
-      amountInPence = (payment.amountDue * 100).toLong
-      request = StartPaymentRequest(
-        vapingDutyReference = vpdId.value,
-        amountInPence = amountInPence,
-        chargeReferenceNumber = Some(chargeReference.value),
-        returnUrl = returnUrl,
-        backUrl = backUrl
-      )
-      response <- connector.startPayment(request)
-    } yield response
-  }
+                  )(using HeaderCarrier): Future[StartPaymentResponse] =
+    financialDataService.getOutstandingPayment(vpdId, chargeReference).flatMap { payment =>
+      connector.startPayment(StartPaymentRequest.forVpd(vpdId, chargeReference, payment.amountDue, returnUrl, backUrl))
+    }
 
   def startBtaPayment(
                        vpdId: VpdId,
@@ -70,14 +60,14 @@ class PaymentService @Inject()(
         // scalafix:off DisableSyntax.throw
         throw new NoSuchElementException(s"No positive outstanding balance for VpdId: ${vpdId.value}")
       )
-      amountInPence = (amount * 100).toLong
+      amountInPence = (amount * StartPaymentRequest.PENCE_IN_POUND).toLong
     }
     yield amountInPence
 
   private def amountInPenceForChargeRef(vpdId: VpdId, chargeReference: ChargeReference)(using HeaderCarrier) =
     for {
       payment <- financialDataService.getOutstandingPayment(vpdId, chargeReference)
-      amountInPence = (payment.amountDue * 100).toLong
+      amountInPence = (payment.amountDue * StartPaymentRequest.PENCE_IN_POUND).toLong
     } yield amountInPence
 
   private def startBtaPayment(vpdId: VpdId,
@@ -87,13 +77,7 @@ class PaymentService @Inject()(
                               backUrl: String)(using HeaderCarrier) = {
     for {
       amountInPence <- amountInPenceFuture
-      request = StartPaymentRequest(
-        vapingDutyReference = vpdId.value,
-        amountInPence = amountInPence,
-        chargeReferenceNumber = chargeRef.map(_.value),
-        returnUrl = returnUrl,
-        backUrl = backUrl
-      )
+      request = StartPaymentRequest.forBta(vpdId, chargeRef, amountInPence, returnUrl, backUrl)
       response <- connector.startBtaPayment(request)
     } yield response
   }

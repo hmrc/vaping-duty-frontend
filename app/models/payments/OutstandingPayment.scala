@@ -18,7 +18,6 @@ package models.payments
 
 import models.ChargeReference
 import play.api.libs.json.{Json, OFormat}
-import uk.gov.hmrc.vapingdutyfinance.models.{MainTransactionType, PaymentStatus}
 
 import java.time.LocalDate
 
@@ -27,7 +26,9 @@ final case class OutstandingPayment(
   amountDue: BigDecimal,
   dueDate: LocalDate,
   status: PaymentStatus,
-  mainTransaction: MainTransactionType
+  mainTransaction: MainTransactionType,
+  periodKey: Option[String] = None,
+  periodFromDate: Option[LocalDate] = None
 )
 
 object OutstandingPayment {

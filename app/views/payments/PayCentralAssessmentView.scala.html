@@ -1,0 +1,52 @@
+@*
+ * Copyright 2025 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import components.*
+@import viewmodels.payments.PayCentralAssessmentViewModel
+
+@this(
+    layout: templates.Layout,
+    govukInsetText: GovukInsetText,
+    govukButton: GovukButton,
+    h1: Heading,
+    p: Paragraph,
+    list: List
+)
+
+@(vm: PayCentralAssessmentViewModel)(implicit request: Request[_], messages: Messages)
+
+@layout(pageTitle = titleNoForm(messages("payments.payCentralAssessment.title"))) {
+
+    @h1(messages("payments.payCentralAssessment.heading"))
+
+    @p(Seq(messages("payments.payCentralAssessment.p1", vm.periodDisplay)))
+
+    @p(Seq(messages("payments.payCentralAssessment.p2")))
+
+    @list(Seq(
+        messages("payments.payCentralAssessment.bullet1"),
+        messages("payments.payCentralAssessment.bullet2")
+    ), classes = "govuk-list govuk-list--bullet")
+
+    @govukInsetText(InsetText(
+        content = Text(messages("payments.payCentralAssessment.inset"))
+    ))
+
+    @govukButton(
+        ButtonViewModel(messages("payments.payCentralAssessment.payNow"))
+            .asLink(vm.payNowUrl)
+    )
+}

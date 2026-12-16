@@ -16,6 +16,8 @@
 
 package models.payments
 
+import models.ChargeReference
+import models.identifiers.VpdId
 import play.api.libs.json.*
 
 final case class StartPaymentRequest(
@@ -27,5 +29,37 @@ final case class StartPaymentRequest(
 )
 
 object StartPaymentRequest {
+  val PENCE_IN_POUND = 100
+
   implicit val format: OFormat[StartPaymentRequest] = Json.format[StartPaymentRequest]
+
+  def forVpd(
+    vpdId: VpdId,
+    chargeReference: ChargeReference,
+    amountDue: BigDecimal,
+    returnUrl: String,
+    backUrl: String
+  ): StartPaymentRequest =
+    StartPaymentRequest(
+      vapingDutyReference = vpdId.value,
+      amountInPence = (amountDue * PENCE_IN_POUND).toLong,
+      chargeReferenceNumber = Some(chargeReference.value),
+      returnUrl = returnUrl,
+      backUrl = backUrl
+    )
+
+  def forBta(
+    vpdId: VpdId,
+    chargeReference: Option[ChargeReference],
+    amountInPence: Long,
+    returnUrl: String,
+    backUrl: String
+  ): StartPaymentRequest =
+    StartPaymentRequest(
+      vapingDutyReference = vpdId.value,
+      amountInPence = amountInPence,
+      chargeReferenceNumber = chargeReference.map(_.value),
+      returnUrl = returnUrl,
+      backUrl = backUrl
+    )
 }
