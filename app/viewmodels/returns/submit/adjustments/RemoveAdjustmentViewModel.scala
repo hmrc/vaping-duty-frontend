@@ -17,47 +17,23 @@
 package viewmodels.returns.submit.adjustments
 
 import models.obligations.Obligation
-import models.returns.{DutyRate, PeriodDisplay}
-import models.returns.adjustments.{AdjustmentEntry, AdjustmentType}
+import models.returns.PeriodDisplay
+import models.returns.adjustments.AdjustmentEntry
 import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
-import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
-import utils.{CurrencyFormatter, ReturnsDateUtils}
+import utils.ReturnsDateUtils
 
-case class RemoveAdjustmentViewModel(rows: Seq[SummaryListRow], periodDisplay: PeriodDisplay)
+case class RemoveAdjustmentViewModel(periodDisplay: PeriodDisplay)
 
 object RemoveAdjustmentViewModel {
 
   def apply(
              entry: AdjustmentEntry,
              obligations: Seq[Obligation],
-             dutyRate: DutyRate,
              returnsDateUtils: ReturnsDateUtils
            )(implicit messages: Messages): RemoveAdjustmentViewModel = {
 
     val periodDisplay = returnsDateUtils.getPeriodDisplay(entry.period, obligations)
-    val dutyAmount = dutyRate.calculateDuty(entry.volumeInMl)
 
-    val (typeMessageKey, volumeLabelKey, signedDuty) = entry.adjustmentType match {
-      case AdjustmentType.UnderDeclared =>
-        ("returns.adjustmentCheckYourAnswers.type.underDeclared", "returns.adjustmentVolumeWithType.underDeclared.label", dutyAmount)
-      case AdjustmentType.OverDeclared =>
-        ("returns.adjustmentCheckYourAnswers.type.overDeclared", "returns.adjustmentVolumeWithType.overDeclared.label", -dutyAmount)
-    }
-
-    val rows = Seq(
-      row("returns.removeAdjustment.month", periodDisplay.formatted),
-      row("returns.adjustmentCheckYourAnswers.type", messages(typeMessageKey)),
-      row(volumeLabelKey, entry.volumeInMl.toString),
-      row("returns.adjustmentCheckYourAnswers.duty", CurrencyFormatter.currencyFormatWithLeadingSign(signedDuty))
-    )
-
-    RemoveAdjustmentViewModel(rows, periodDisplay)
+    RemoveAdjustmentViewModel(periodDisplay)
   }
-
-  private def row(keyMessage: String, value: String)(implicit messages: Messages): SummaryListRow =
-    SummaryListRow(
-      key = Key(content = Text(messages(keyMessage))),
-      value = Value(content = Text(value))
-    )
 }

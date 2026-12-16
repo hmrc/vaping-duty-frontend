@@ -68,13 +68,8 @@ class AdjustmentCheckYourAnswersService @Inject()(
     obligationService.getObligations(vpdId).map { obligations =>
       for {
         entry      <- adjustmentList.map(_.adjustments).getOrElse(Seq.empty).find(_.period == adjustmentPeriod)
-        obligation <- obligations.find(_.periodKey == adjustmentPeriod.toString)
-      } yield RemoveAdjustmentViewModel(
-        entry,
-        obligations,
-        dutyRateService.getDutyRateForDate(obligation.iCFromDate),
-        returnsDateUtils
-      )
+        if obligations.exists(_.periodKey == adjustmentPeriod.toString)
+      } yield RemoveAdjustmentViewModel(entry, obligations, returnsDateUtils)
     }
 
   def handleRemoval(
