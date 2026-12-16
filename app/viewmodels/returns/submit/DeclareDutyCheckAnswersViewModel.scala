@@ -25,6 +25,7 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{SummaryList, SummaryListRow}
 import viewmodels.checkAnswers.ReturnsSummary
 import viewmodels.govuk.summarylist.*
+import viewmodels.returns.VolumeFormatter.formatVolume
 import viewmodels.implicits.*
 
 case class DeclareDutyCheckAnswersViewModel(
@@ -36,8 +37,6 @@ case class DeclareDutyCheckAnswersViewModel(
 )
 
 object DeclareDutyCheckAnswersViewModel {
-
-  private val ML_SUFFIX = " ml"
 
   def apply(userAnswers: ReturnsUserAnswers,
             dutyRate: DutyRate,
@@ -71,9 +70,6 @@ object DeclareDutyCheckAnswersViewModel {
       }
     }
   }
-
-  private def formatVolume(volumeInMl: BigDecimal): String =
-    s"${volumeInMl.toString}$ML_SUFFIX"
 
   private def buildDeclareDutyRow(declareDuty: Boolean, periodKey: PeriodKey, mode: Mode)
                                  (implicit messages: Messages): SummaryListRow = {
