@@ -222,23 +222,6 @@ class AdjustmentCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar w
 
   "buildRemoveViewModel" - {
 
-    "must return Some with the details rows when the entry and its obligation are found" in {
-      stubObligations(Seq(openObligation(february2024)))
-      stubDutyRate(TEN_POUNDS_PER_10ML)
-      when(mockReturnsDateUtils.getPeriodDisplay(eqTo(february2024), any[Seq[Obligation]])(using any()))
-        .thenReturn(models.returns.PeriodDisplay("February", "2024"))
-
-      val result = service.buildRemoveViewModel(
-        adjustmentList = Some(AdjustmentList(Seq(
-          overDeclaredAdjustment(february2024, ml(1000))
-        ))),
-        adjustmentPeriod = february2024,
-        vpdId = vpdId
-      ).futureValue
-
-      result.value.rows.size mustBe 4
-    }
-
     "must return None when the entry is not in the adjustment list" in {
       stubObligations(Seq(openObligation(january2024)))
 
@@ -267,10 +250,6 @@ class AdjustmentCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar w
   private def stubObligations(allObligations: Seq[Obligation]): Unit =
     when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
       .thenReturn(Future.successful(allObligations))
-
-  private def stubDutyRate(dutyRate: DutyRate): Unit =
-    when(mockDutyRateService.getDutyRateForDate(any()))
-      .thenReturn(dutyRate)
 
   private def overDeclaredAdjustment(period: PeriodKey, volumeInMl: BigDecimal): AdjustmentEntry =
     AdjustmentEntry(

@@ -121,6 +121,27 @@ class AdjustmentCheckYourAnswersViewModelSpec extends SpecBase {
       vm.formattedTotalAdjustment mustBe "-£3,000"
     }
 
+    "must format the volume with commas" in {
+      val adjustment = AdjustmentEntry(
+        period = october2027,
+        adjustmentType = AdjustmentType.UnderDeclared,
+        volumeInMl = BigDecimal("1000000")
+      )
+      val obligations = Seq(fulfilledObligation(october2027))
+
+      val vm = AdjustmentCheckYourAnswersViewModel(
+        Some(true),
+        Some(AdjustmentList(Seq(adjustment))),
+        obligations,
+        periodKey,
+        dutyRatesMap,
+        returnsDateUtils
+      )
+
+      val volumeRow = vm.summaryCards.head.rows.find(_.key.content == Text("Total millilitres of under-declared products")).value
+      volumeRow.value.content mustBe Text("1,000,000 ml")
+    }
+
     "must handle empty adjustment list" in {
       val obligations = Seq(fulfilledObligation(october2027))
 

@@ -22,7 +22,7 @@ import controllers.routes.*
 import models.NormalMode
 import models.identifiers.PeriodKey
 import models.returns.adjustments.{AdjustmentEntry, AdjustmentList, AdjustmentType}
-import models.returns.{DutyRate, ReturnsUserAnswers}
+import models.returns.{ReturnsUserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
@@ -31,7 +31,7 @@ import pages.returns.adjustments.{AdjustmentListPage, DeclareAdjustmentPage}
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import services.returns.{DutyRateService, ObligationService, ReturnsUserAnswersService}
+import services.returns.{ObligationService, ReturnsUserAnswersService}
 
 import scala.concurrent.Future
 
@@ -52,12 +52,6 @@ class RemoveAdjustmentControllerSpec extends SpecBase with MockitoSugar {
     mockObligationService
   }
 
-  private def stubbedDutyRateService: DutyRateService = {
-    val mockDutyRateService = mock[DutyRateService]
-    when(mockDutyRateService.getDutyRateForDate(any())).thenReturn(DutyRate(3000))
-    mockDutyRateService
-  }
-
   private def obligationServiceWithNoMatchingObligation: ObligationService = {
     val mockObligationService = mock[ObligationService]
     when(mockObligationService.getObligations(any())(using any()))
@@ -74,8 +68,7 @@ class RemoveAdjustmentControllerSpec extends SpecBase with MockitoSugar {
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
         .overrides(
-          bind[ObligationService].toInstance(stubbedObligationService),
-          bind[DutyRateService].toInstance(stubbedDutyRateService)
+          bind[ObligationService].toInstance(stubbedObligationService)
         )
         .build()
 
@@ -104,8 +97,7 @@ class RemoveAdjustmentControllerSpec extends SpecBase with MockitoSugar {
     "must redirect to Journey Recovery for a GET when the adjustmentPeriod does not match any entry" in {
       val application = applicationBuilder(returnsUserAnswers = Some(returnsUserAnswers))
         .overrides(
-          bind[ObligationService].toInstance(stubbedObligationService),
-          bind[DutyRateService].toInstance(stubbedDutyRateService)
+          bind[ObligationService].toInstance(stubbedObligationService)
         )
         .build()
 
@@ -134,8 +126,7 @@ class RemoveAdjustmentControllerSpec extends SpecBase with MockitoSugar {
         applicationBuilder(returnsUserAnswers = Some(userAnswers))
           .overrides(
             bind[ReturnsUserAnswersService].toInstance(mockSessionRepository),
-            bind[ObligationService].toInstance(stubbedObligationService),
-            bind[DutyRateService].toInstance(stubbedDutyRateService)
+            bind[ObligationService].toInstance(stubbedObligationService)
           )
           .build()
 
@@ -196,8 +187,7 @@ class RemoveAdjustmentControllerSpec extends SpecBase with MockitoSugar {
         applicationBuilder(returnsUserAnswers = Some(userAnswers))
           .overrides(
             bind[ReturnsUserAnswersService].toInstance(mockSessionRepository),
-            bind[ObligationService].toInstance(stubbedObligationService),
-            bind[DutyRateService].toInstance(stubbedDutyRateService)
+            bind[ObligationService].toInstance(stubbedObligationService)
           )
           .build()
 
@@ -229,8 +219,7 @@ class RemoveAdjustmentControllerSpec extends SpecBase with MockitoSugar {
         applicationBuilder(returnsUserAnswers = Some(userAnswers))
           .overrides(
             bind[ReturnsUserAnswersService].toInstance(mockSessionRepository),
-            bind[ObligationService].toInstance(stubbedObligationService),
-            bind[DutyRateService].toInstance(stubbedDutyRateService)
+            bind[ObligationService].toInstance(stubbedObligationService)
           )
           .build()
 
@@ -254,8 +243,7 @@ class RemoveAdjustmentControllerSpec extends SpecBase with MockitoSugar {
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
         .overrides(
-          bind[ObligationService].toInstance(stubbedObligationService),
-          bind[DutyRateService].toInstance(stubbedDutyRateService)
+          bind[ObligationService].toInstance(stubbedObligationService)
         )
         .build()
 

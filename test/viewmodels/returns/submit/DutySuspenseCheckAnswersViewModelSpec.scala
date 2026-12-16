@@ -105,7 +105,7 @@ class DutySuspenseCheckAnswersViewModelSpec extends SpecBase {
 
         val receivedRow = vm.get.summaryList.rows(1)
         receivedRow.key.content.asHtml.toString must include(messages("returns.dutySuspenseCheckAnswers.productReceived"))
-        receivedRow.value.content.asHtml.toString must include("1000 ml")
+        receivedRow.value.content.asHtml.toString must include("1,000 ml")
         receivedRow.actions mustBe Some(Actions("", List()))
       }
 
@@ -133,7 +133,7 @@ class DutySuspenseCheckAnswersViewModelSpec extends SpecBase {
         val movedRow = vm.get.summaryList.rows(2)
         
         receivedRow.value.content.asHtml.toString must include("0 ml")
-        movedRow.value.content.asHtml.toString must include("12345 ml")
+        movedRow.value.content.asHtml.toString must include("12,345 ml")
       }
     }
 
