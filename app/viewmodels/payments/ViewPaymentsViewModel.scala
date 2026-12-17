@@ -177,7 +177,7 @@ object ViewPaymentsViewModel {
     }
 
   private def descriptionMessageKey(payment: OutstandingCharge): String = payment match {
-    case _: ReturnCharge                    => "payments.viewPayments.table.description.text"
+    case _: ReturnCharge                    => "payments.viewPayments.table.description.return"
     case _: LatePaymentInterestCharge       => "payments.viewPayments.table.description.interest"
     case _: PaymentOnAccountCharge          => "payments.viewPayments.table.description.text"
     case _: CentralAssessmentCharge         => "payments.viewPayments.table.description.central"

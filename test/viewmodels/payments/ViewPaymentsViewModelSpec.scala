@@ -56,6 +56,13 @@ class ViewPaymentsViewModelSpec extends SpecBase {
     status = PaymentStatus.Overdue
   )
 
+  private val testPaymentOnAccountCharge = PaymentOnAccountCharge(
+    chargeReference = ChargeReference("XJ123456789012"),
+    amountDue = BigDecimal("250.00"),
+    dueDate = LocalDate.of(2025, 2, 25),
+    status = PaymentStatus.Overdue
+  )
+
   private val centralAssessmentInterestChargeReference = "XH123456789012"
 
   private val testPaymentOverdueCentralAssessmentInterest = CentralAssessmentInterestCharge(
@@ -170,34 +177,40 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         descriptionCell.content.asHtml.body must include("<strong>Late payment interest</strong>")
       }
 
-      "must show the normal bold payment heading for an outstanding payment that is a return charge" in {
+      "must show a bold 'Return' heading for an outstanding payment that is a return charge" in {
         val vm = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdue), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
         val descriptionCell = vm.outstandingRows.head(1)
-        descriptionCell.content.asHtml.body must include("<strong>Payment</strong>")
+        descriptionCell.content.asHtml.body must include("<strong>Return</strong>")
         descriptionCell.content.asHtml.body must not include "Late payment interest"
       }
 
-      "must build a row with the normal bold payment heading for an outstanding payment that is a central assessment charge" in {
+      "must show a bold 'Payment' heading for an outstanding payment that is a payment on account charge" in {
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOnAccountCharge), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+        val descriptionCell = vm.outstandingRows.head(1)
+        descriptionCell.content.asHtml.body must include("<strong>Payment</strong>")
+      }
+
+      "must build a row with a bold 'Central assessment' heading for an outstanding payment that is a central assessment charge" in {
         val vm  = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdueCentralAssessment), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
 
         vm.outstandingRows must have size 1
 
         val descriptionCell = vm.outstandingRows.head(1)
-        descriptionCell.content.asHtml.body must include("<strong>Central assessment charge</strong>")
+        descriptionCell.content.asHtml.body must include("<strong>Central assessment</strong>")
         descriptionCell.content.asHtml.body must include(centralAssessmentChargeReference)
         descriptionCell.content.asHtml.body must not include "Late payment interest"
         vm.outstandingRows.head(2).content.asHtml.body mustBe centralAssessmentAmountInTable
       }
 
-      "must show a bold 'Central assessment interest charge' heading for an outstanding payment that is a central assessment interest charge" in {
+      "must show a bold 'Central assessment late payment interest' heading for an outstanding payment that is a central assessment interest charge" in {
         val vm  = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdueCentralAssessmentInterest), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
 
         vm.outstandingRows must have size 1
 
         val descriptionCell = vm.outstandingRows.head(1).content.asHtml.body
-        descriptionCell must include("<strong>Central assessment interest charge</strong>")
+        descriptionCell must include("<strong>Central assessment late payment interest</strong>")
         descriptionCell must include(centralAssessmentInterestChargeReference)
-        descriptionCell must not include "Late payment interest"
+        descriptionCell must not include "<strong>Late payment interest</strong>"
         vm.outstandingRows.head(4).content.asHtml.body must include("Pay now")
       }
 
@@ -232,12 +245,12 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         row(4).content.asHtml.body must not include "Pay now"
       }
 
-      "must keep payment description and pay now link for an outstanding payment with a positive amount" in {
+      "must keep the return description and pay now link for an outstanding payment with a positive amount" in {
         val vm  = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdue), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
         val row = vm.outstandingRows.head
 
         row.head.content.asHtml.body mustBe "25 February 2025"
-        row(1).content.asHtml.body must include("<strong>Payment</strong>")
+        row(1).content.asHtml.body must include("<strong>Return</strong>")
         row(2).content.asHtml.body mustBe "£167,000.80"
         row(3).content.asHtml.body must include("Overdue")
         row(4).content.asHtml.body must include("Pay now")
