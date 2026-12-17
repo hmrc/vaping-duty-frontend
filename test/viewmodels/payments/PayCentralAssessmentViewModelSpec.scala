@@ -21,15 +21,14 @@ import models.identifiers.PeriodKey
 
 class PayCentralAssessmentViewModelSpec extends SpecBase {
 
-  private val EXPECTED_PERIOD_DISPLAY = "November 2026"
   private val periodKey = PeriodKey(testCentralAssessmentPeriodKey)
 
   "PayCentralAssessmentViewModel" - {
 
     "must build the view model from a central assessment with a period" in {
-      PayCentralAssessmentViewModel(testCentralAssessmentForPeriod, periodKey, returnsDateUtils) mustBe PayCentralAssessmentViewModel(
-        periodDisplay = EXPECTED_PERIOD_DISPLAY,
-        payNowUrl     =
+      PayCentralAssessmentViewModel(testCentralAssessmentForPeriod, periodKey) mustBe PayCentralAssessmentViewModel(
+        periodFromDate = testCentralAssessmentForPeriod.periodFromDate,
+        payNowUrl      =
           s"${controllers.payments.routes.StartCentralAssessmentPaymentController.startPayment(testCentralAssessmentPayment.chargeReference).url}?period=$testCentralAssessmentPeriodKey"
       )
     }

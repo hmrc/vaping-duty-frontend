@@ -18,6 +18,8 @@
 @import forms.payments.ManageCentralAssessmentFormProvider
 @import viewmodels.LegendSize
 @import viewmodels.payments.ManageCentralAssessmentViewModel
+@import utils.CurrencyFormatter
+@import views.formatters.DateDisplay.*
 
 @this(
     layout: templates.Layout,
@@ -42,7 +44,7 @@
 
     @h1(messages("payments.manageCentralAssessment.heading"))
 
-    @p(Seq(messages("payments.manageCentralAssessment.p1", vm.periodDisplay, vm.amount)))
+    @p(Seq(messages("payments.manageCentralAssessment.p1", vm.periodFromDate.monthYear, CurrencyFormatter.currencyFormat(vm.amount))))
 
     @govukInsetText(InsetText(
         content = Text(messages("payments.manageCentralAssessment.inset"))

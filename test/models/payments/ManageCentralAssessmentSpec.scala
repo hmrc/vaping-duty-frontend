@@ -17,15 +17,11 @@
 package models.payments
 
 import base.SpecBase
-import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 
 class ManageCentralAssessmentSpec extends SpecBase {
 
   private val SUBMIT_RETURN_VALUE = "submitReturn"
   private val PAY_CHARGE_VALUE = "payCharge"
-  private val SUBMIT_RETURN_TEXT = "Submit my return"
-  private val PAY_CHARGE_TEXT = "Pay central assessment charge"
-
   "ManageCentralAssessment" - {
 
     "must contain SubmitReturn then PayCharge" in {
@@ -35,14 +31,6 @@ class ManageCentralAssessmentSpec extends SpecBase {
     "must use the expected form values" in {
       ManageCentralAssessment.SubmitReturn.toString mustBe SUBMIT_RETURN_VALUE
       ManageCentralAssessment.PayCharge.toString mustBe PAY_CHARGE_VALUE
-    }
-
-    "must build a radio item for each option with its text, value and id" in {
-      val options = ManageCentralAssessment.options
-
-      options.map(_.content) mustBe Seq(Text(SUBMIT_RETURN_TEXT), Text(PAY_CHARGE_TEXT))
-      options.map(_.value) mustBe Seq(Some(SUBMIT_RETURN_VALUE), Some(PAY_CHARGE_VALUE))
-      options.map(_.id) mustBe Seq(Some("value_0"), Some("value_1"))
     }
 
     "must look up each option by its form value" in {

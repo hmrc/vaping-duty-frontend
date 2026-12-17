@@ -25,10 +25,8 @@ import models.returns.ReturnsUserAnswers
 import pages.payments.ManageCentralAssessmentPage
 import play.api.Logging
 import play.api.http.Status.{INTERNAL_SERVER_ERROR, NOT_FOUND}
-import play.api.i18n.Messages
 import services.returns.{ObligationService, ReturnsUserAnswersService}
 import uk.gov.hmrc.http.HeaderCarrier
-import utils.ReturnsDateUtils
 import viewmodels.payments.ManageCentralAssessmentViewModel
 
 import javax.inject.Inject
@@ -38,19 +36,18 @@ import scala.util.{Failure, Success}
 class ManageCentralAssessmentService @Inject()(
                                                 financialDataService: FinancialDataService,
                                                 returnsUserAnswersService: ReturnsUserAnswersService,
-                                                obligationService: ObligationService,
-                                                returnsDateUtils: ReturnsDateUtils
+                                                obligationService: ObligationService
                                               )(using ExecutionContext) extends Logging {
 
   private val NO_OPEN_OBLIGATION_MESSAGE = "No open obligation found for period"
   private val OBLIGATIONS_ERROR_MESSAGE  = "Unable to retrieve obligations for period"
 
   def buildViewModel(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
-                    (using HeaderCarrier, Messages): Future[Either[ErrorModel, ManageCentralAssessmentViewModel]] =
+                    (using HeaderCarrier): Future[Either[ErrorModel, ManageCentralAssessmentViewModel]] =
     financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).flatMap {
       case Right(centralAssessment) =>
         checkOpenObligation(vpdId, periodKey)
-          .map(_.map(_ => ManageCentralAssessmentViewModel(centralAssessment, periodKey, returnsDateUtils)))
+          .map(_.map(_ => ManageCentralAssessmentViewModel(centralAssessment, periodKey)))
       case Left(error) =>
         Future.successful(Left(error))
     }

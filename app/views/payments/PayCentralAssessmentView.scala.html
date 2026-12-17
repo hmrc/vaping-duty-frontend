@@ -16,6 +16,7 @@
 
 @import components.*
 @import viewmodels.payments.PayCentralAssessmentViewModel
+@import views.formatters.DateDisplay.*
 
 @this(
     layout: templates.Layout,
@@ -32,7 +33,7 @@
 
     @h1(messages("payments.payCentralAssessment.heading"))
 
-    @p(Seq(messages("payments.payCentralAssessment.p1", vm.periodDisplay)))
+    @p(Seq(messages("payments.payCentralAssessment.p1", vm.periodFromDate.monthYear)))
 
     @p(Seq(messages("payments.payCentralAssessment.p2")))
 

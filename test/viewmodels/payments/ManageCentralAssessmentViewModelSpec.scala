@@ -18,30 +18,37 @@ package viewmodels.payments
 
 import base.SpecBase
 import models.identifiers.PeriodKey
-import models.payments.ManageCentralAssessment
 import play.api.mvc.Call
+import uk.gov.hmrc.govukfrontend.views.Aliases.Text
+import uk.gov.hmrc.govukfrontend.views.viewmodels.radios.RadioItem
 
 class ManageCentralAssessmentViewModelSpec extends SpecBase {
 
-  private val EXPECTED_PERIOD_DISPLAY = "November 2026"
-  private val EXPECTED_AMOUNT = "£10,000.98"
   private val POST_METHOD = "POST"
   private val periodKey = PeriodKey(testCentralAssessmentPeriodKey)
+
+  private val expectedRadioItems = Seq(
+    RadioItem(content = Text("Submit my return"), value = Some("submitReturn"), id = Some("value_0")),
+    RadioItem(content = Text("Pay central assessment charge"), value = Some("payCharge"), id = Some("value_1"))
+  )
 
   "ManageCentralAssessmentViewModel" - {
 
     "must build the view model from a central assessment with a period" in {
-      val result = ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, periodKey, returnsDateUtils)
+      val result = ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, periodKey)
 
       result mustBe ManageCentralAssessmentViewModel(
         submitAction    = Call(
           POST_METHOD,
           s"${controllers.payments.routes.ManageCentralAssessmentController.onSubmit(testCentralAssessmentPayment.chargeReference).url}?period=$testCentralAssessmentPeriodKey"
         ),
-        periodDisplay   = EXPECTED_PERIOD_DISPLAY,
-        amount          = EXPECTED_AMOUNT,
-        radioItems      = ManageCentralAssessment.options
+        periodFromDate  = testCentralAssessmentForPeriod.periodFromDate,
+        amount          = testCentralAssessmentPayment.amountDue
       )
+    }
+
+    "must render a radio item for each option with its text, value and id" in {
+      ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, periodKey).radioItems mustBe expectedRadioItems
     }
   }
 }

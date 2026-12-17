@@ -22,26 +22,39 @@ import models.returns.ReturnsConstants
 import play.api.http.HttpVerbs.POST
 import play.api.i18n.Messages
 import play.api.mvc.Call
+import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.radios.RadioItem
-import utils.{CurrencyFormatter, ReturnsDateUtils}
+
+import java.time.LocalDate
 
 final case class ManageCentralAssessmentViewModel(
   submitAction: Call,
-  periodDisplay: String,
-  amount: String,
-  radioItems: Seq[RadioItem]
-)
+  periodFromDate: LocalDate,
+  amount: BigDecimal
+) {
+
+  def radioItems(using messages: Messages): Seq[RadioItem] =
+    ManageCentralAssessment.values.zipWithIndex.map { case (value, index) =>
+      RadioItem(
+        content = Text(messages(s"${ManageCentralAssessmentViewModel.MESSAGE_KEY_PREFIX}.${value.toString}")),
+        value   = Some(value.toString),
+        id      = Some(s"${ManageCentralAssessmentViewModel.RADIO_ID_PREFIX}$index")
+      )
+    }
+}
 
 object ManageCentralAssessmentViewModel {
 
-  def apply(centralAssessment: CentralAssessmentForPeriod, periodKey: PeriodKey, returnsDateUtils: ReturnsDateUtils)(using messages: Messages): ManageCentralAssessmentViewModel =
+  private val MESSAGE_KEY_PREFIX = "payments.manageCentralAssessment"
+  private val RADIO_ID_PREFIX    = "value_"
+
+  def apply(centralAssessment: CentralAssessmentForPeriod, periodKey: PeriodKey): ManageCentralAssessmentViewModel =
     ManageCentralAssessmentViewModel(
-      submitAction    = Call(
+      submitAction   = Call(
         POST,
         s"${controllers.payments.routes.ManageCentralAssessmentController.onSubmit(centralAssessment.payment.chargeReference).url}?${ReturnsConstants.QUERY_PARAM_PERIOD}=${periodKey.value}"
       ),
-      periodDisplay   = CentralAssessmentPeriod.display(centralAssessment.periodFromDate, returnsDateUtils),
-      amount          = CurrencyFormatter.currencyFormat(centralAssessment.payment.amountDue),
-      radioItems      = ManageCentralAssessment.options
+      periodFromDate = centralAssessment.periodFromDate,
+      amount         = centralAssessment.payment.amountDue
     )
 }
