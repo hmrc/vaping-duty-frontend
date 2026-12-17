@@ -22,11 +22,12 @@ import models.identifiers.PeriodKey
 import models.obligations.Obligation
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
+import org.scalatest.EitherValues
 import org.scalatestplus.mockito.MockitoSugar
 
 import scala.concurrent.Future
 
-class ObligationServiceSpec extends SpecBase with MockitoSugar {
+class ObligationServiceSpec extends SpecBase with MockitoSugar with EitherValues {
 
   private val mockObligationsConnector: ObligationsConnector = mock[ObligationsConnector]
 
@@ -72,6 +73,52 @@ class ObligationServiceSpec extends SpecBase with MockitoSugar {
           .thenReturn(Future.successful(Seq.empty))
 
         service.getObligationByPeriodKey(vpdId, periodKey).futureValue mustBe None
+      }
+    }
+    "getObligation" - {
+
+      "must return the obligation for the period key" in {
+        when(mockObligationsConnector.getObligations(any())(using any()))
+          .thenReturn(Future.successful(obligations))
+
+        service.getObligation(vpdId, march2026).futureValue mustBe fulfilledObligation(march2026)
+      }
+
+      "must fail when the period key has no obligation" in {
+        when(mockObligationsConnector.getObligations(any())(using any()))
+          .thenReturn(Future.successful(obligations))
+
+        service.getObligation(vpdId, PeriodKey("26XX")).failed.futureValue mustBe an[IllegalStateException]
+      }
+    }
+
+    "findObligation" - {
+
+      "must return the obligation matching the period key" in {
+        ObligationService.findObligation(january2026, obligations) mustBe Some(openObligation(january2026))
+      }
+
+      "must return None when the period key is not present" in {
+        ObligationService.findObligation(PeriodKey("26XX"), obligations) mustBe None
+      }
+    }
+
+    "requireObligation" - {
+
+      "must return the obligation matching the period key" in {
+        ObligationService.requireObligation(january2026, obligations) mustBe Right(openObligation(january2026))
+      }
+
+      "must list the available period keys when the period key is not present" in {
+        val error = ObligationService.requireObligation(PeriodKey("26XX"), obligations).left.value
+
+        error.getMessage mustBe "Period key '26XX' not found in obligations. Available period keys: 26KA, 26KB, 26KC"
+      }
+
+      "must say none are available when there are no obligations" in {
+        val error = ObligationService.requireObligation(PeriodKey("26XX"), Seq.empty).left.value
+
+        error.getMessage mustBe "Period key '26XX' not found in obligations. Available period keys: none"
       }
     }
   }

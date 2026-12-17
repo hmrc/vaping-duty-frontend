@@ -34,5 +34,24 @@ class ObligationService @Inject()(
 
   def getObligationByPeriodKey(vpdId: VpdId, periodKey: PeriodKey)
                               (using HeaderCarrier): Future[Option[Obligation]] =
-    getObligations(vpdId).map(_.find(_.periodKey == periodKey.toString))
+    getObligations(vpdId).map(ObligationService.findObligation(periodKey, _))
+
+  def getObligation(vpdId: VpdId, periodKey: PeriodKey)(using HeaderCarrier): Future[Obligation] =
+    getObligations(vpdId).flatMap { obligations =>
+      Future.fromTry(ObligationService.requireObligation(periodKey, obligations).toTry)
+    }
+}
+
+object ObligationService {
+
+  def findObligation(periodKey: PeriodKey, obligations: Seq[Obligation]): Option[Obligation] =
+    obligations.find(_.periodKey == periodKey.toString)
+
+  def requireObligation(periodKey: PeriodKey, obligations: Seq[Obligation]): Either[IllegalStateException, Obligation] =
+    findObligation(periodKey, obligations).toRight {
+      val availableKeys = if (obligations.isEmpty) "none" else obligations.map(_.periodKey).mkString(", ")
+      IllegalStateException(
+        s"Period key '${periodKey.value}' not found in obligations. Available period keys: $availableKeys"
+      )
+    }
 }
