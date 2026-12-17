@@ -25,7 +25,6 @@ import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Request}
 import services.returns.ObligationService
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import viewmodels.returns.view.ViewMultipleReturnsViewModel
 import views.html.returns.view.ViewMultipleReturnsView
 
@@ -41,8 +40,7 @@ class ViewMultipleReturnsController @Inject()(
                                                obligationService: ObligationService,
                                                val controllerComponents: MessagesControllerComponents,
                                                getData: DataRetrievalAction,
-                                               view: ViewMultipleReturnsView,
-                                               returnsDateUtils: ReturnsDateUtils
+                                               view: ViewMultipleReturnsView
                                              )(using ExecutionContext) extends FrontendBaseController with I18nSupport {
 
   def onPageLoad(year: Option[Int] = None): Action[AnyContent] = (identify andThen checkInsolvency andThen getData).async {
@@ -70,7 +68,7 @@ class ViewMultipleReturnsController @Inject()(
         completedYears.headOption.getOrElse(now.getYear)
       )
 
-      Ok(view(ViewMultipleReturnsViewModel(obligations, currentYear, now, returnsDateUtils)))
+      Ok(view(ViewMultipleReturnsViewModel(obligations, currentYear, now)))
     }
   }
 }
