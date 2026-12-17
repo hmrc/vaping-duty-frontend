@@ -158,7 +158,7 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
   def nrsGenerationEnabled: Boolean = configuration.get[Boolean]("features.nrs-generation-enabled")
 
   private val financeBaseUrl                                     = s"$financeHost/vaping-duty-finance"
-  def getPaymentsUrl(vpdId: VpdId): String                       = s"$financeBaseUrl/financial-data/payments"
+  def getPaymentsUrl(vpdId: VpdId): String                       = s"$financeBaseUrl/financial-data/transactions"
   def startPaymentUrl: String                                    = s"$financeBaseUrl/payments/start-payment"
   def startBtaPaymentUrl: String                                 = s"$financeBaseUrl/payments/start-bta-payment"
   def startDirectDebitUrl: String                                = s"$financeBaseUrl/direct-debit/vpd-confirmation/start"

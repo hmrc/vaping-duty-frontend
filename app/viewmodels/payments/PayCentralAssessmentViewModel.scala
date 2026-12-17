@@ -17,7 +17,7 @@
 package viewmodels.payments
 
 import models.identifiers.PeriodKey
-import models.payments.CentralAssessmentForPeriod
+import models.payments.CentralAssessmentCharge
 import models.returns.ReturnsConstants
 import play.api.i18n.Messages
 import utils.ReturnsDateUtils
@@ -29,12 +29,12 @@ final case class PayCentralAssessmentViewModel(
 
 object PayCentralAssessmentViewModel {
 
-  def apply(centralAssessment: CentralAssessmentForPeriod, periodKey: PeriodKey, returnsDateUtils: ReturnsDateUtils)
+  def apply(centralAssessment: CentralAssessmentCharge, periodKey: PeriodKey, returnsDateUtils: ReturnsDateUtils)
            (using Messages): PayCentralAssessmentViewModel =
     PayCentralAssessmentViewModel(
       periodDisplay = CentralAssessmentPeriod.display(centralAssessment.periodFromDate, returnsDateUtils),
       payNowUrl     =
-        s"${controllers.payments.routes.StartCentralAssessmentPaymentController.startPayment(centralAssessment.payment.chargeReference).url}?" +
+        s"${controllers.payments.routes.StartCentralAssessmentPaymentController.startPayment(centralAssessment.chargeReference).url}?" +
             s"${ReturnsConstants.QUERY_PARAM_PERIOD}=${periodKey.value}"
     )
 }

@@ -18,7 +18,7 @@ package viewmodels.payments
 
 import base.SpecBase
 import models.ChargeReference
-import models.payments.{ClearedPayment, OutstandingPayment, PaymentOnAccount, PaymentsResponse, MainTransactionType, PaymentStatus}
+import models.payments.*
 import utils.ReturnsDateUtils
 
 import java.time.LocalDate
@@ -28,68 +28,67 @@ class ViewPaymentsViewModelSpec extends SpecBase {
   private val returnsDateUtils = new ReturnsDateUtils(clock)
   private val repaymentUrl = "repaymentUrl"
 
-  private val testPaymentDue = OutstandingPayment(
+  private val testPaymentDue = ReturnCharge(
     chargeReference = ChargeReference("XA123456789012"),
     amountDue = BigDecimal("330000.00"),
     dueDate = LocalDate.of(2025, 3, 25),
-    status = PaymentStatus.Due,
-    mainTransaction = MainTransactionType.Return
+    status = PaymentStatus.Due
   )
 
-  private val testPaymentOverdue = OutstandingPayment(
+  private val testPaymentOverdue = ReturnCharge(
     chargeReference = ChargeReference("XB123456789012"),
     amountDue = BigDecimal("167000.80"),
     dueDate = LocalDate.of(2025, 2, 25),
-    status = PaymentStatus.Overdue,
-    mainTransaction = MainTransactionType.Return
+    status = PaymentStatus.Overdue
   )
 
-  private val testPaymentNothingToPay = OutstandingPayment(
+  private val testPaymentNothingToPay = ReturnCharge(
     chargeReference = ChargeReference("XC123456789012"),
     amountDue = BigDecimal("0.00"),
     dueDate = LocalDate.of(2025, 4, 25),
-    status = PaymentStatus.NothingToPay,
-    mainTransaction = MainTransactionType.Return
+    status = PaymentStatus.NothingToPay
   )
 
-  private val testPaymentOverdueInterest = OutstandingPayment(
+  private val testPaymentOverdueInterest = LatePaymentInterestCharge(
     chargeReference = ChargeReference("XE123456789012"),
     amountDue = BigDecimal("123.45"),
     dueDate = LocalDate.of(2025, 2, 25),
-    status = PaymentStatus.Overdue,
-    mainTransaction = MainTransactionType.LatePaymentInterest
+    status = PaymentStatus.Overdue
   )
 
   private val centralAssessmentInterestChargeReference = "XH123456789012"
 
-  private val testPaymentOverdueCentralAssessmentInterest = OutstandingPayment(
+  private val testPaymentOverdueCentralAssessmentInterest = CentralAssessmentInterestCharge(
     chargeReference = ChargeReference(centralAssessmentInterestChargeReference),
     amountDue = BigDecimal("150.00"),
     dueDate = LocalDate.of(2025, 2, 25),
-    status = PaymentStatus.Overdue,
-    mainTransaction = MainTransactionType.CentralAssessmentInterest
+    status = PaymentStatus.Overdue
   )
 
   private val centralAssessmentChargeReference = "XG123456789012"
   private val centralAssessmentAmountInTable = "£3,000.00"
   private val centralAssessmentPeriodKey = "25KA"
 
-  private val testPaymentOverdueCentralAssessment = OutstandingPayment(
+  private val testPaymentOverdueCentralAssessment = CentralAssessmentCharge(
     chargeReference = ChargeReference(centralAssessmentChargeReference),
     amountDue = BigDecimal("3000.00"),
     dueDate = LocalDate.of(2025, 2, 25),
     status = PaymentStatus.Overdue,
-    mainTransaction = MainTransactionType.CentralAssessment,
-    periodKey = Some(centralAssessmentPeriodKey),
-    periodFromDate = Some(LocalDate.of(2025, 1, 1))
+    periodKey = centralAssessmentPeriodKey,
+    periodFromDate = LocalDate.of(2025, 1, 1)
   )
 
-  private val testPaymentRefund = OutstandingPayment(
+  private val testPaymentRefund = RepaymentCharge(
     chargeReference = ChargeReference("XF123456789012"),
     amountDue = BigDecimal("-2577.44"),
+    dueDate = LocalDate.of(2025, 2, 25)
+  )
+
+  private val testPaymentOverdueCentralAssessmentWithoutPeriod = CentralAssessmentWithoutPeriodCharge(
+    chargeReference = ChargeReference(centralAssessmentChargeReference),
+    amountDue = BigDecimal("3000.00"),
     dueDate = LocalDate.of(2025, 2, 25),
-    status = PaymentStatus.Overdue,
-    mainTransaction = MainTransactionType.Return
+    status = PaymentStatus.Overdue
   )
 
   private val testUnallocatedPayment = PaymentOnAccount(
@@ -103,7 +102,7 @@ class ViewPaymentsViewModelSpec extends SpecBase {
     clearedDate = Some(LocalDate.of(2025, 1, 10))
   )
 
-  private val testPaymentsResponse = PaymentsResponse(
+  private val testPaymentsResponse = ViewPaymentsResponse(
     Seq(testPaymentDue),
     Seq(testUnallocatedPayment),
     Seq(testClearedPayment),
@@ -112,7 +111,7 @@ class ViewPaymentsViewModelSpec extends SpecBase {
   "ViewPaymentsViewModel" - {
     "when payments exist" - {
       "must format total owed correctly from outstanding payments only" in {
-        val vm = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentDue), Seq.empty, Seq.empty, Some(BigDecimal("330000.00"))), returnsDateUtils, repaymentUrl)
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentDue), Seq.empty, Seq.empty, Some(BigDecimal("330000.00"))), returnsDateUtils, repaymentUrl)
         vm.totalOwed mustBe "£330,000"
       }
 
@@ -123,18 +122,18 @@ class ViewPaymentsViewModelSpec extends SpecBase {
       }
 
       "must sum multiple outstanding payments correctly" in {
-        val vm = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentDue, testPaymentOverdue), Seq.empty, Seq.empty, Some(BigDecimal("497000.80"))), returnsDateUtils, repaymentUrl)
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentDue, testPaymentOverdue), Seq.empty, Seq.empty, Some(BigDecimal("497000.80"))), returnsDateUtils, repaymentUrl)
         vm.totalOwed mustBe "£497,000.80"
         vm.outstandingRows must have size 2
       }
 
       "must build a table row for each payment on account" in {
-        val vm = ViewPaymentsViewModel(PaymentsResponse(Seq.empty, Seq(testUnallocatedPayment), Seq.empty, None), returnsDateUtils, repaymentUrl)
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse(Seq.empty, Seq(testUnallocatedPayment), Seq.empty, None), returnsDateUtils, repaymentUrl)
         vm.paymentOnAccountRows must have size 1
       }
 
       "must build a table row for each cleared payment" in {
-        val vm = ViewPaymentsViewModel(PaymentsResponse(Seq.empty, Seq.empty, Seq(testClearedPayment), None), returnsDateUtils, repaymentUrl)
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse(Seq.empty, Seq.empty, Seq(testClearedPayment), None), returnsDateUtils, repaymentUrl)
         vm.clearedRows must have size 1
       }
 
@@ -168,25 +167,25 @@ class ViewPaymentsViewModelSpec extends SpecBase {
       }
 
       "must indicate an outstanding balance when totalAccountBalance is positive" in {
-        val vm = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentDue), Seq.empty, Seq.empty, Some(BigDecimal("330000.00"))), returnsDateUtils, repaymentUrl)
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentDue), Seq.empty, Seq.empty, Some(BigDecimal("330000.00"))), returnsDateUtils, repaymentUrl)
         vm.hasOutstandingBalance mustBe true
       }
 
-      "must show a bold 'Late payment interest' heading for an outstanding payment with MainTransactionType.LatePaymentInterest" in {
-        val vm = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdueInterest), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+      "must show a bold 'Late payment interest' heading for an outstanding payment that is a late payment interest charge" in {
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdueInterest), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
         val descriptionCell = vm.outstandingRows.head(1)
         descriptionCell.content.asHtml.body must include("<strong>Late payment interest</strong>")
       }
 
-      "must show the normal bold payment heading for an outstanding payment with MainTransactionType.Return" in {
-        val vm = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdue), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+      "must show the normal bold payment heading for an outstanding payment that is a return charge" in {
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdue), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
         val descriptionCell = vm.outstandingRows.head(1)
         descriptionCell.content.asHtml.body must include("<strong>Payment</strong>")
         descriptionCell.content.asHtml.body must not include "Late payment interest"
       }
 
-      "must build a row with the normal bold payment heading for an outstanding payment with MainTransactionType.CentralAssessment" in {
-        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdueCentralAssessment), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+      "must build a row with the normal bold payment heading for an outstanding payment that is a central assessment charge" in {
+        val vm  = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdueCentralAssessment), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
 
         vm.outstandingRows must have size 1
 
@@ -197,8 +196,8 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         vm.outstandingRows.head(2).content.asHtml.body mustBe centralAssessmentAmountInTable
       }
 
-      "must show a bold 'Central assessment interest charge' heading for an outstanding payment with MainTransactionType.CentralAssessmentInterest" in {
-        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdueCentralAssessmentInterest), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+      "must show a bold 'Central assessment interest charge' heading for an outstanding payment that is a central assessment interest charge" in {
+        val vm  = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdueCentralAssessmentInterest), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
 
         vm.outstandingRows must have size 1
 
@@ -209,8 +208,8 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         vm.outstandingRows.head(4).content.asHtml.body must include("Pay now")
       }
 
-      "must show a manage link instead of a pay now link for an outstanding payment with MainTransactionType.CentralAssessment" in {
-        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdueCentralAssessment), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+      "must show a manage link instead of a pay now link for an outstanding payment that is a central assessment charge" in {
+        val vm  = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdueCentralAssessment), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
         val actionCell = vm.outstandingRows.head(4).content.asHtml.body
         val manageUrl =
           s"${controllers.payments.routes.ManageCentralAssessmentController.onPageLoad(ChargeReference(centralAssessmentChargeReference)).url}?period=$centralAssessmentPeriodKey"
@@ -222,8 +221,10 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         actionCell must not include "Claim repayment"
       }
 
-      "must build a refund row for an outstanding payment with a negative amount" in {
-        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentRefund), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+
+
+      "must build a refund row for a repayment charge" in {
+        val vm  = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentRefund), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
         val row = vm.outstandingRows.head
 
         row.head.content.asHtml.body mustBe "Not applicable"
@@ -238,8 +239,22 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         row(4).content.asHtml.body must not include "Pay now"
       }
 
+      "must show a central assessment without a period with the central assessment heading and a pay now link" in {
+        val vm  = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdueCentralAssessmentWithoutPeriod), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+        val row = vm.outstandingRows.head
+
+        row.head.content.asHtml.body mustBe "25 February 2025"
+        row(1).content.asHtml.body must include("<strong>Central assessment charge</strong>")
+        row(1).content.asHtml.body must include(centralAssessmentChargeReference)
+        row(2).content.asHtml.body mustBe centralAssessmentAmountInTable
+        row(3).content.asHtml.body must include("Overdue")
+        row(4).content.asHtml.body must include("Pay now")
+        row(4).content.asHtml.body must include(s"""href="${controllers.payments.routes.StartPaymentController.startPayment(ChargeReference(centralAssessmentChargeReference)).url}"""")
+        row(4).content.asHtml.body must not include "Manage"
+      }
+
       "must keep payment description and pay now link for an outstanding payment with a positive amount" in {
-        val vm  = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentOverdue), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
+        val vm  = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdue), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
         val row = vm.outstandingRows.head
 
         row.head.content.asHtml.body mustBe "25 February 2025"
@@ -253,17 +268,17 @@ class ViewPaymentsViewModelSpec extends SpecBase {
 
     "when no payments exist" - {
       "must show £0 as total owed" in {
-        val vm = ViewPaymentsViewModel(PaymentsResponse.empty, returnsDateUtils, repaymentUrl)
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse.empty, returnsDateUtils, repaymentUrl)
         vm.totalOwed mustBe "£0"
       }
 
       "must indicate no outstanding balance" in {
-        val vm = ViewPaymentsViewModel(PaymentsResponse.empty, returnsDateUtils, repaymentUrl)
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse.empty, returnsDateUtils, repaymentUrl)
         vm.hasOutstandingBalance mustBe false
       }
 
       "must have no rows in any section" in {
-        val vm = ViewPaymentsViewModel(PaymentsResponse.empty, returnsDateUtils, repaymentUrl)
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse.empty, returnsDateUtils, repaymentUrl)
         vm.outstandingRows mustBe Seq.empty
         vm.paymentOnAccountRows mustBe Seq.empty
         vm.clearedRows mustBe Seq.empty
@@ -272,7 +287,7 @@ class ViewPaymentsViewModelSpec extends SpecBase {
 
     "when only some sections have data" - {
       "must independently reflect emptiness per section" in {
-        val vm = ViewPaymentsViewModel(PaymentsResponse(Seq(testPaymentDue), Seq.empty, Seq(testClearedPayment), None), returnsDateUtils, repaymentUrl)
+        val vm = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentDue), Seq.empty, Seq(testClearedPayment), None), returnsDateUtils, repaymentUrl)
         vm.outstandingRows must have size 1
         vm.paymentOnAccountRows mustBe Seq.empty
         vm.clearedRows must have size 1
@@ -280,7 +295,7 @@ class ViewPaymentsViewModelSpec extends SpecBase {
     }
   }
 
-  private def outstandingRows(payment: OutstandingPayment) =
-    ViewPaymentsViewModel(PaymentsResponse(Seq(payment), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl).outstandingRows
+  private def outstandingRows(payment: OutstandingCharge) =
+    ViewPaymentsViewModel(ViewPaymentsResponse(Seq(payment), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl).outstandingRows
 
 }

@@ -17,7 +17,7 @@
 package viewmodels.payments
 
 import controllers.payments.routes
-import models.payments.{ClearedPayment, MainTransactionType, OutstandingPayment, PaymentOnAccount, PaymentStatus, PaymentsResponse}
+import models.payments.*
 import models.returns.ReturnsConstants
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.{HtmlContent, TableRow, Tag, Text}
@@ -37,7 +37,7 @@ final case class ViewPaymentsViewModel(
 object ViewPaymentsViewModel {
   private val govukTag = GovukTag()
 
-  def apply(payments: PaymentsResponse, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): ViewPaymentsViewModel = {
+  def apply(payments: ViewPaymentsResponse, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): ViewPaymentsViewModel = {
     val totalOwed = payments.totalAccountBalance.getOrElse(BigDecimal(0))
 
     ViewPaymentsViewModel(
@@ -49,18 +49,16 @@ object ViewPaymentsViewModel {
     )
   }
 
-  private def buildOutstandingRow(payment: OutstandingPayment, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): Seq[TableRow] = {
-    val isRefund = payment.amountDue < 0
-    val descriptionKey = if (isRefund) "payments.viewPayments.table.description.repayment" else descriptionMessageKey(payment)
-    val status = if (isRefund) PaymentStatus.NothingToPay else payment.status
+  private def buildOutstandingRow(payment: OutstandingCharge, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): Seq[TableRow] = {
+    val status = statusOf(payment)
 
     Seq(
       TableRow(
-        content = Text(formatDateWithTranslatedMonth(if (isRefund) None else Some(payment.dueDate), returnsDateUtils))
+        content = Text(formatDateWithTranslatedMonth(displayedDueDate(payment), returnsDateUtils))
       ),
       TableRow(
         content = HtmlContent(
-          s"""<strong>${messages(descriptionKey)}</strong><br>${messages("payments.viewPayments.table.chargeReference")}: ${payment.chargeReference}"""
+          s"""<strong>${messages(descriptionMessageKey(payment))}</strong><br>${messages("payments.viewPayments.table.chargeReference")}: ${payment.chargeReference}"""
         )
       ),
       TableRow(
@@ -77,21 +75,37 @@ object ViewPaymentsViewModel {
       ),
       TableRow(
         content = HtmlContent(
-          actionLink(payment, isRefund, returnsDateUtils, repaymentUrl)
+          actionLink(payment, returnsDateUtils, repaymentUrl)
         )
       )
     )
   }
 
-  private def actionLink(payment: OutstandingPayment, isRefund: Boolean, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): String =
-    if (isRefund) claimRefundLink(payment, repaymentUrl)
-    else centralAssessmentPeriodKey(payment).fold(payNowLink(payment, returnsDateUtils))(periodKey => manageLink(payment, periodKey))
+  private def actionLink(payment: OutstandingCharge, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): String =
+    payment match {
+      case repayment: RepaymentCharge                 => claimRefundLink(repayment, repaymentUrl)
+      case centralAssessment: CentralAssessmentCharge => manageLink(centralAssessment)
+      case other                                      => payNowLink(other, returnsDateUtils)
+    }
 
-  private def centralAssessmentPeriodKey(payment: OutstandingPayment): Option[String] =
-    payment.periodKey.filter(_ => payment.mainTransaction == MainTransactionType.CentralAssessment)
+  // A repayment has nothing to pay, so it shows no due date and a nothing to pay status
+  private def displayedDueDate(payment: OutstandingCharge): Option[LocalDate] = payment match {
+    case _: RepaymentCharge => None
+    case other              => Some(other.dueDate)
+  }
 
-  private def manageLink(payment: OutstandingPayment, periodKey: String)(implicit messages: Messages): String =
-    s"""<a href="${routes.ManageCentralAssessmentController.onPageLoad(payment.chargeReference).url}?${ReturnsConstants.QUERY_PARAM_PERIOD}=$periodKey" class="govuk-link">
+  private def statusOf(payment: OutstandingCharge): PaymentStatus = payment match {
+    case c: ReturnCharge                         => c.status
+    case c: LatePaymentInterestCharge            => c.status
+    case c: CentralAssessmentCharge              => c.status
+    case c: CentralAssessmentWithoutPeriodCharge => c.status
+    case c: CentralAssessmentInterestCharge      => c.status
+    case c: PaymentOnAccountCharge               => c.status
+    case _: RepaymentCharge                      => PaymentStatus.NothingToPay
+  }
+
+  private def manageLink(payment: CentralAssessmentCharge)(implicit messages: Messages): String =
+    s"""<a href="${routes.ManageCentralAssessmentController.onPageLoad(payment.chargeReference).url}?${ReturnsConstants.QUERY_PARAM_PERIOD}=${payment.periodKey}" class="govuk-link">
        |${messages("payments.viewPayments.table.manage")}
        |<span class="govuk-visually-hidden">
        | ${messages(
@@ -101,7 +115,7 @@ object ViewPaymentsViewModel {
        |</span>
        |</a>""".stripMargin
 
-  private def payNowLink(payment: OutstandingPayment, returnsDateUtils: ReturnsDateUtils)(implicit messages: Messages): String =
+  private def payNowLink(payment: OutstandingCharge, returnsDateUtils: ReturnsDateUtils)(implicit messages: Messages): String =
     s"""<a href="${routes.StartPaymentController.startPayment(payment.chargeReference).url}" class="govuk-link">
        |${messages("payments.viewPayments.table.payNow")}
        |<span class="govuk-visually-hidden">
@@ -113,7 +127,7 @@ object ViewPaymentsViewModel {
        |</span>
        |</a>""".stripMargin
 
-  private def claimRefundLink(payment: OutstandingPayment, repaymentUrl: String)(implicit messages: Messages): String =
+  private def claimRefundLink(payment: RepaymentCharge, repaymentUrl: String)(implicit messages: Messages): String =
     s"""<a href="$repaymentUrl" class="${CssConstants.linkNoWrap}">
        |${messages("payments.viewPayments.table.claimRepayment")}
        |<span class="govuk-visually-hidden">
@@ -172,12 +186,14 @@ object ViewPaymentsViewModel {
       s"${date.getDayOfMonth} $monthName ${date.getYear}"
     }
 
-  private def descriptionMessageKey(payment: OutstandingPayment): String = payment.mainTransaction match {
-    case MainTransactionType.Return                     => "payments.viewPayments.table.description.text"
-    case MainTransactionType.LatePaymentInterest        => "payments.viewPayments.table.description.interest"
-    case MainTransactionType.PaymentOnAccount           => "payments.viewPayments.table.description.text"
-    case MainTransactionType.CentralAssessment          => "payments.viewPayments.table.description.central"
-    case MainTransactionType.CentralAssessmentInterest  => "payments.viewPayments.table.description.centralInterest"
+  private def descriptionMessageKey(payment: OutstandingCharge): String = payment match {
+    case _: ReturnCharge                         => "payments.viewPayments.table.description.text"
+    case _: LatePaymentInterestCharge            => "payments.viewPayments.table.description.interest"
+    case _: PaymentOnAccountCharge               => "payments.viewPayments.table.description.text"
+    case _: CentralAssessmentCharge              => "payments.viewPayments.table.description.central"
+    case _: CentralAssessmentWithoutPeriodCharge => "payments.viewPayments.table.description.central"
+    case _: CentralAssessmentInterestCharge      => "payments.viewPayments.table.description.centralInterest"
+    case _: RepaymentCharge                      => "payments.viewPayments.table.description.repayment"
   }
 
   private def statusMessageKey(status: PaymentStatus): String = status match {

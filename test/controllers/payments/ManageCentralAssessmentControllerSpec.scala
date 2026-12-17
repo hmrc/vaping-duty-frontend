@@ -65,7 +65,7 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
     testCentralAssessmentReturnsUserAnswers.set(ManageCentralAssessmentPage, ManageCentralAssessment.SubmitReturn).success.value
 
   private val viewModel: ManageCentralAssessmentViewModel =
-    ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, requestPeriodKey, returnsDateUtils)
+    ManageCentralAssessmentViewModel(testCentralAssessmentPayment, requestPeriodKey, returnsDateUtils)
 
   private def mockServiceReturning(
                                     viewModelResult: Future[Either[ErrorModel, ManageCentralAssessmentViewModel]]

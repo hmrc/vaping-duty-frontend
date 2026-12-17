@@ -19,7 +19,7 @@ package connectors.payments
 import base.ISpecBase
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import data.TestData
-import models.payments.PaymentsResponse
+import models.payments.FinancialTransactionsResponse
 import play.api.Application
 import play.api.http.Status.*
 import play.api.libs.json.Json
@@ -33,29 +33,29 @@ class FinancialDataConnectorISpec extends ISpecBase with WireMockHelper with Tes
       "microservice.services.vaping-duty-finance.port" -> server.port
     ).build()
 
-  private val url            = "/vaping-duty-finance/financial-data/payments"
+  private val url            = "/vaping-duty-finance/financial-data/transactions"
   private lazy val connector = application.injector.instanceOf[FinancialDataConnector]
 
   "getPayments must" - {
 
     "successfully fetch payments" in {
       server.stubFor(
-        get(url).willReturn(aResponse().withStatus(OK).withBody(Json.toJson(testPaymentsResponse).toString))
+        get(url).willReturn(aResponse().withStatus(OK).withBody(Json.toJson(testTransactionsResponse).toString))
       )
 
       val result = connector.getPayments(vpdId).futureValue
 
-      result mustBe testPaymentsResponse
+      result mustBe testTransactionsResponse
     }
 
     "successfully fetch an entirely empty payments response" in {
       server.stubFor(
-        get(url).willReturn(aResponse().withStatus(OK).withBody(Json.toJson(PaymentsResponse.empty).toString))
+        get(url).willReturn(aResponse().withStatus(OK).withBody(Json.toJson(FinancialTransactionsResponse.empty).toString))
       )
 
       val result = connector.getPayments(vpdId).futureValue
 
-      result mustBe PaymentsResponse.empty
+      result mustBe FinancialTransactionsResponse.empty
     }
 
     "fail when invalid JSON is returned" in {

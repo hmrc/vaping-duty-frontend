@@ -18,7 +18,7 @@ package connectors.payments
 
 import config.FrontendAppConfig
 import models.identifiers.VpdId
-import models.payments.PaymentsResponse
+import models.payments.FinancialTransactionsResponse
 import play.api.Logging
 import uk.gov.hmrc.http.*
 import uk.gov.hmrc.http.client.HttpClientV2
@@ -37,7 +37,7 @@ class FinancialDataConnector @Inject()(
   private val parsingError = "Parsing failed for payments response"
 
   def getPayments(vpdId: VpdId)
-    (using HeaderCarrier): Future[PaymentsResponse] =
+    (using HeaderCarrier): Future[FinancialTransactionsResponse] =
     httpClient
       .get(url"${config.getPaymentsUrl(vpdId)}")
       .execute[Either[UpstreamErrorResponse, HttpResponse]]
@@ -59,7 +59,7 @@ class FinancialDataConnector @Inject()(
 
   private def parseJson(response: HttpResponse) = {
     Try {
-      response.json.as[PaymentsResponse]
+      response.json.as[FinancialTransactionsResponse]
     } match {
       case Success(payments) => Future.successful(payments)
       case Failure(e) =>

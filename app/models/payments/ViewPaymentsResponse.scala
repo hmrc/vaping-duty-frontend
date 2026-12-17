@@ -16,20 +16,14 @@
 
 package models.payments
 
-import models.identifiers.PeriodKey
+// The payments shown on the view-payments page, classified from the finance transactions by PaymentsClassifier
+final case class ViewPaymentsResponse(
+                                       outstanding: Seq[OutstandingCharge],
+                                       paymentOnAccount: Seq[PaymentOnAccount],
+                                       cleared: Seq[ClearedPayment],
+                                       totalAccountBalance: Option[BigDecimal]
+                                     )
 
-import java.time.LocalDate
-
-final case class CentralAssessmentForPeriod(
-  payment: OutstandingPayment,
-  periodFromDate: LocalDate
-)
-
-object CentralAssessmentForPeriod {
-
-  def from(payment: OutstandingPayment, periodKey: PeriodKey): Option[CentralAssessmentForPeriod] =
-    for {
-      _              <- payment.periodKey.filter(_ == periodKey.value)
-      periodFromDate <- payment.periodFromDate
-    } yield CentralAssessmentForPeriod(payment, periodFromDate)
+object ViewPaymentsResponse {
+  val empty: ViewPaymentsResponse = ViewPaymentsResponse(Seq.empty, Seq.empty, Seq.empty, None)
 }

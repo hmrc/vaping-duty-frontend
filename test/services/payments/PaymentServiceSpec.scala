@@ -19,7 +19,7 @@ package services.payments
 import base.SpecBase
 import connectors.payments.PaymentConnector
 import models.ChargeReference
-import models.payments.{MainTransactionType, OutstandingPayment, PaymentStatus, PaymentsResponse, StartPaymentRequest, StartPaymentResponse}
+import models.payments.{PaymentStatus, ReturnCharge, StartPaymentRequest, StartPaymentResponse, ViewPaymentsResponse}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatest.concurrent.ScalaFutures
@@ -40,12 +40,11 @@ class PaymentServiceSpec extends SpecBase with ScalaFutures {
   private val returnUrl = "http://localhost:9000/vaping-duty/view-payments"
   private val backUrl = "http://localhost:9000/vaping-duty/view-payments"
 
-  private val outstandingPayment = OutstandingPayment(
+  private val outstandingPayment = ReturnCharge(
     chargeReference = chargeReference,
     amountDue = amountDue,
     dueDate = LocalDate.of(2026, 8, 25),
-    status = PaymentStatus.Due,
-    mainTransaction = MainTransactionType.Return
+    status = PaymentStatus.Due
   )
 
   private val expectedRequest = StartPaymentRequest(
@@ -155,7 +154,7 @@ class PaymentServiceSpec extends SpecBase with ScalaFutures {
     )
 
     "build correct StartPaymentRequest for the total balance and call connector" in {
-      val payments = PaymentsResponse(Seq.empty, Seq.empty, Seq.empty, Some(totalBalance))
+      val payments = ViewPaymentsResponse(Seq.empty, Seq.empty, Seq.empty, Some(totalBalance))
 
       when(mockFinancialDataService.getPayments(eqTo(vpdId))(using any()))
         .thenReturn(Future.successful(payments))
@@ -191,7 +190,7 @@ class PaymentServiceSpec extends SpecBase with ScalaFutures {
     }
 
     "fail when there is no positive outstanding balance" in {
-      val payments = PaymentsResponse(Seq.empty, Seq.empty, Seq.empty, None)
+      val payments = ViewPaymentsResponse(Seq.empty, Seq.empty, Seq.empty, None)
 
       when(mockFinancialDataService.getPayments(eqTo(vpdId))(using any()))
         .thenReturn(Future.successful(payments))
@@ -204,7 +203,7 @@ class PaymentServiceSpec extends SpecBase with ScalaFutures {
     }
 
     "propagate connector failures" in {
-      val payments = PaymentsResponse(Seq.empty, Seq.empty, Seq.empty, Some(totalBalance))
+      val payments = ViewPaymentsResponse(Seq.empty, Seq.empty, Seq.empty, Some(totalBalance))
       val expectedException = new RuntimeException("Connector error")
 
       when(mockFinancialDataService.getPayments(eqTo(vpdId))(using any()))

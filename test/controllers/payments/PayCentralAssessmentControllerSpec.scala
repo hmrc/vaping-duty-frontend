@@ -46,7 +46,7 @@ class PayCentralAssessmentControllerSpec extends SpecBase {
   private val notFoundError = ErrorModel(NOT_FOUND, "No central assessment found")
 
   private val viewModel: PayCentralAssessmentViewModel =
-    PayCentralAssessmentViewModel(testCentralAssessmentForPeriod, requestPeriodKey, returnsDateUtils)
+    PayCentralAssessmentViewModel(testCentralAssessmentPayment, requestPeriodKey, returnsDateUtils)
 
   private def mockServiceReturning(result: Future[Either[ErrorModel, PayCentralAssessmentViewModel]]): PayCentralAssessmentService = {
     val mockService: PayCentralAssessmentService = mock[PayCentralAssessmentService]

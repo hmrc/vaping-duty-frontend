@@ -361,29 +361,22 @@ trait TestData extends ObligationsBuilders {
     )
   }
 
-  val testOutstandingPayment: OutstandingPayment = OutstandingPayment(
+  val testOutstandingPayment: ReturnCharge = ReturnCharge(
     chargeReference = ChargeReference("VPD38270541980"),
     amountDue = BigDecimal("500.00"),
     dueDate = LocalDate.parse("2026-10-25"),
-    status = PaymentStatus.Due,
-    mainTransaction = MainTransactionType.Return
+    status = PaymentStatus.Due
   )
 
   val testCentralAssessmentPeriodKey: String = "26KK"
   val testCentralAssessmentPeriodFromDate: LocalDate = LocalDate.parse("2026-11-01")
 
-  val testCentralAssessmentPayment: OutstandingPayment = OutstandingPayment(
+  val testCentralAssessmentPayment: CentralAssessmentCharge = CentralAssessmentCharge(
     chargeReference = ChargeReference("XCVPD0000000001"),
     amountDue = BigDecimal("10000.98"),
     dueDate = LocalDate.parse("2026-12-15"),
-    status = PaymentStatus.Overdue,
-    mainTransaction = MainTransactionType.CentralAssessment,
-    periodKey = Some(testCentralAssessmentPeriodKey),
-    periodFromDate = Some(testCentralAssessmentPeriodFromDate)
-  )
-
-  val testCentralAssessmentForPeriod: CentralAssessmentForPeriod = CentralAssessmentForPeriod(
-    payment = testCentralAssessmentPayment,
+    status = PaymentStatus.Due,
+    periodKey = testCentralAssessmentPeriodKey,
     periodFromDate = testCentralAssessmentPeriodFromDate
   )
 
@@ -395,7 +388,7 @@ trait TestData extends ObligationsBuilders {
     lastUpdated = Instant.now(clock)
   )
 
-  val testCentralAssessmentPaymentsResponse: PaymentsResponse = PaymentsResponse(
+  val testCentralAssessmentPaymentsResponse: ViewPaymentsResponse = ViewPaymentsResponse(
     outstanding = Seq(testOutstandingPayment, testCentralAssessmentPayment),
     paymentOnAccount = Seq.empty,
     cleared = Seq.empty,
@@ -413,10 +406,60 @@ trait TestData extends ObligationsBuilders {
     paymentDate = Some(LocalDate.parse("2026-10-18"))
   )
 
-  val testPaymentsResponse: PaymentsResponse = PaymentsResponse(
+  val testPaymentsResponse: ViewPaymentsResponse = ViewPaymentsResponse(
     outstanding = Seq(testOutstandingPayment),
     paymentOnAccount = Seq(testPaymentOnAccount),
     cleared = Seq(testClearedPayment),
+    totalAccountBalance = testTotalAccountBalance
+  )
+
+  // Finance transactions that PaymentsClassifier turns into testPaymentsResponse
+  val testOutstandingReturnTransaction: ReturnTransaction = ReturnTransaction(
+    chargeReference = Some(testOutstandingPayment.chargeReference),
+    outstandingAmount = testOutstandingPayment.amountDue,
+    clearedAmount = BigDecimal("0"),
+    clearedDate = None,
+    dueDate = Some(testOutstandingPayment.dueDate),
+    periodKey = None,
+    periodFromDate = None
+  )
+
+  val testClearedReturnTransaction: ReturnTransaction = testOutstandingReturnTransaction.copy(
+    chargeReference = Some(testClearedPayment.chargeReference),
+    outstandingAmount = BigDecimal("0"),
+    clearedAmount = testClearedPayment.amountPaid,
+    clearedDate = testClearedPayment.clearedDate
+  )
+
+  val testPaymentOnAccountTransaction: PaymentOnAccountTransaction = PaymentOnAccountTransaction(
+    chargeReference = None,
+    outstandingAmount = BigDecimal("0"),
+    clearedAmount = BigDecimal("0"),
+    clearedDate = None,
+    dueDate = testPaymentOnAccount.paymentDate,
+    totalAmount = -testPaymentOnAccount.amount,
+    postingDate = testPaymentOnAccount.paymentDate,
+    contractObjectType = Some("ZVPD")
+  )
+
+  val testCentralAssessmentTransaction: CentralAssessmentTransaction = CentralAssessmentTransaction(
+    chargeReference = Some(testCentralAssessmentPayment.chargeReference),
+    outstandingAmount = testCentralAssessmentPayment.amountDue,
+    clearedAmount = BigDecimal("0"),
+    clearedDate = None,
+    dueDate = Some(testCentralAssessmentPayment.dueDate),
+    periodKey = Some(testCentralAssessmentPayment.periodKey),
+    periodFromDate = Some(testCentralAssessmentPayment.periodFromDate)
+  )
+
+  val testTransactionsResponse: FinancialTransactionsResponse = FinancialTransactionsResponse(
+    transactions = Seq(testOutstandingReturnTransaction, testPaymentOnAccountTransaction, testClearedReturnTransaction),
+    totalAccountBalance = testTotalAccountBalance
+  )
+
+  // Classifies into testCentralAssessmentPaymentsResponse
+  val testCentralAssessmentTransactionsResponse: FinancialTransactionsResponse = FinancialTransactionsResponse(
+    transactions = Seq(testOutstandingReturnTransaction, testCentralAssessmentTransaction),
     totalAccountBalance = testTotalAccountBalance
   )
 

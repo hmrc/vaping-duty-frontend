@@ -54,7 +54,7 @@ class PayCentralAssessmentService @Inject()(
     financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey).flatMap {
       case Right(centralAssessment) =>
         connector.startPayment(
-            StartPaymentRequest.forVpd(vpdId, chargeReference, centralAssessment.payment.amountDue, returnUrl, backUrl)
+            StartPaymentRequest.forVpd(vpdId, chargeReference, centralAssessment.amountDue, returnUrl, backUrl)
           )
           .map(Right(_))
           .recover { case e: Exception =>

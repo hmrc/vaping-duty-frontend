@@ -31,7 +31,7 @@ class ManageCentralAssessmentViewModelSpec extends SpecBase {
   "ManageCentralAssessmentViewModel" - {
 
     "must build the view model from a central assessment with a period" in {
-      val result = ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, periodKey, returnsDateUtils)
+      val result = ManageCentralAssessmentViewModel(testCentralAssessmentPayment, periodKey, returnsDateUtils)
 
       result mustBe ManageCentralAssessmentViewModel(
         submitAction    = Call(

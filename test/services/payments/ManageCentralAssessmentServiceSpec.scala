@@ -43,7 +43,7 @@ class ManageCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEac
   private val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
   private val lookupError = ErrorModel(NOT_FOUND, "No central assessment found")
   private val expectedViewModel =
-    ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, centralAssessmentPeriodKey, returnsDateUtils)
+    ManageCentralAssessmentViewModel(testCentralAssessmentPayment, centralAssessmentPeriodKey, returnsDateUtils)
   private val saveError = ErrorModel(INTERNAL_SERVER_ERROR, "Unexpected error setting user answers, status: 500")
   private val noOpenObligationError = ErrorModel(NOT_FOUND, s"No open obligation found for period $testCentralAssessmentPeriodKey")
   private val obligationsError = ErrorModel(INTERNAL_SERVER_ERROR, s"Unable to retrieve obligations for period $testCentralAssessmentPeriodKey")
@@ -51,7 +51,7 @@ class ManageCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEac
 
   private def givenCentralAssessmentFound(): Unit =
     when(mockFinancialDataService.getCentralAssessmentForPeriod(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(centralAssessmentPeriodKey))(using any()))
-      .thenReturn(Future.successful(Right(testCentralAssessmentForPeriod)))
+      .thenReturn(Future.successful(Right(testCentralAssessmentPayment)))
 
   override def beforeEach(): Unit = {
     super.beforeEach()

@@ -27,7 +27,7 @@ class PayCentralAssessmentViewModelSpec extends SpecBase {
   "PayCentralAssessmentViewModel" - {
 
     "must build the view model from a central assessment with a period" in {
-      PayCentralAssessmentViewModel(testCentralAssessmentForPeriod, periodKey, returnsDateUtils) mustBe PayCentralAssessmentViewModel(
+      PayCentralAssessmentViewModel(testCentralAssessmentPayment, periodKey, returnsDateUtils) mustBe PayCentralAssessmentViewModel(
         periodDisplay = EXPECTED_PERIOD_DISPLAY,
         payNowUrl     =
           s"${controllers.payments.routes.StartCentralAssessmentPaymentController.startPayment(testCentralAssessmentPayment.chargeReference).url}?period=$testCentralAssessmentPeriodKey"
