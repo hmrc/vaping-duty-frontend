@@ -29,6 +29,7 @@ import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
 import services.returns.{AdjustmentCheckYourAnswersService, ReturnsUserAnswersService, TaskStatusService}
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import viewmodels.returns.submit.adjustments.AdjustmentCheckYourAnswersViewModel
 import views.html.returns.submit.adjustments.AdjustmentCheckYourAnswersView
 
 import javax.inject.Inject
@@ -103,17 +104,13 @@ class AdjustmentCheckYourAnswersController @Inject()(
   }
 
   private def buildViewModel(request: ReturnsDataRequest[AnyContent], mode: Mode)
-                            (using HeaderCarrier, Messages): Future[viewmodels.returns.submit.adjustments.AdjustmentCheckYourAnswersViewModel] = {
+                            (using HeaderCarrier, Messages): Future[AdjustmentCheckYourAnswersViewModel] = {
     val declareAdjustment = request.userAnswers.get(DeclareAdjustmentPage)
     val adjustmentList = request.userAnswers.get(AdjustmentListPage)
 
-    adjustmentCheckYourAnswersService.buildViewModel(
-      declareAdjustment,
-      adjustmentList,
-      request.periodKey,
-      request.enrolmentVpdId,
-      mode
-    )
+    adjustmentCheckYourAnswersService.checkYourAnswersData(adjustmentList, request.enrolmentVpdId).map { data =>
+      AdjustmentCheckYourAnswersViewModel(declareAdjustment, adjustmentList, data.obligations, request.periodKey, data.dutyRates, mode)
+    }
   }
 
   private def redirectToNextPageWithoutAddingAnother(

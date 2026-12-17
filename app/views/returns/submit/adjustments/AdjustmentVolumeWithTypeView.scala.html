@@ -17,6 +17,7 @@
 @import viewmodels.InputWidth.*
 @import viewmodels.LegendSize
 @import viewmodels.returns.submit.adjustments.AdjustmentVolumeWithTypeViewModel
+@import views.formatters.DateDisplay.*
 @import components.{Caption, Heading, Paragraph}
 
 @this(
@@ -65,7 +66,7 @@
             @govukErrorSummary(ErrorSummaryViewModel(form, errorLinkOverrides = Map("" -> "adjustmentType")))
         }
 
-        @caption(messages("returns.adjustmentVolumeWithType.caption", vm.periodDisplay))
+        @caption(messages("returns.adjustmentVolumeWithType.caption", vm.adjustmentObligation.periodMonthYear))
         @h1(messages("returns.adjustmentVolumeWithType.heading"))
 
         @p(Seq(messages("returns.adjustmentVolumeWithType.p")))

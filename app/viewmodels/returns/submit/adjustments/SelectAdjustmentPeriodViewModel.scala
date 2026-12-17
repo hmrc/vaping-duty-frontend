@@ -24,7 +24,7 @@ import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.pagination.PaginationItem
 import uk.gov.hmrc.govukfrontend.views.viewmodels.tasklist.{TaskListItem, TaskListItemTitle}
-import utils.ReturnsDateUtils
+import views.formatters.DateDisplay.*
 import viewmodels.returns.submit.PeriodSelectionHelper
 
 case class SelectAdjustmentPeriodViewModel(
@@ -40,7 +40,6 @@ object SelectAdjustmentPeriodViewModel {
              selectedYear: Option[Int],
              currentReturnPeriod: PeriodKey,
              adjustmentList: Option[AdjustmentList],
-             returnsDateUtils: ReturnsDateUtils,
              mode: Mode = NormalMode
            )(implicit messages: Messages): SelectAdjustmentPeriodViewModel = {
 
@@ -61,13 +60,11 @@ object SelectAdjustmentPeriodViewModel {
     val obligationsForYear = PeriodSelectionHelper.filterObligationsByYearFromDetails(availableObligations, currentYear)
 
     val taskListItems = obligationsForYear.map { obligation =>
-      val month = obligation.iCFromDate.getMonthValue
-      val monthKey = returnsDateUtils.getMonthMessageKey(month)
       val periodKey = obligation.periodKey
       val href = s"${controllers.returns.submit.adjustments.routes.AdjustmentVolumeWithTypeController.onPageLoad(mode).url}?period=${currentReturnPeriod.value}&adjustmentPeriod=$periodKey"
 
       TaskListItem(
-        title = TaskListItemTitle(content = Text(messages(monthKey))),
+        title = TaskListItemTitle(content = Text(obligation.periodMonth)),
         href = Some(href)
       )
     }
