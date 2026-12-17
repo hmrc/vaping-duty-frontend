@@ -19,7 +19,7 @@ package controllers.returns.submit.spoilt
 import base.SpecBase
 import forms.returns.AddSpoiltAdjustmentFormProvider
 import models.NormalMode
-import models.returns.{CheckYourAnswersData, DutyRate, SpoiltVolumeByPeriod}
+import models.returns.{DutyRate, SpoiltVolumeByPeriod}
 import navigation.{ReturnsFakeNavigator, ReturnsNavigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
@@ -31,6 +31,7 @@ import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import services.returns.{ReturnsUserAnswersService, SpoiltCheckYourAnswersService}
+import viewmodels.returns.submit.spoilt.SpoiltCheckYourAnswersViewModel
 
 import scala.concurrent.Future
 
@@ -44,9 +45,6 @@ class SpoiltCheckYourAnswersControllerSpec extends SpecBase with MockitoSugar {
   lazy val spoiltCheckYourAnswersRoute: String =
     controllers.returns.submit.spoilt.routes.SpoiltCheckYourAnswersController.onPageLoad(NormalMode).url
 
-  private val dataWithPeriodsToAdd   = CheckYourAnswersData(Seq(openObligation(periodKey)), Map(periodKey -> DutyRate(3000)))
-  private val dataWithNoPeriodsToAdd = dataWithPeriodsToAdd
-
   "SpoiltCheckYourAnswers Controller" - {
 
     "must return OK and the correct view for a GET" in {
@@ -54,10 +52,19 @@ class SpoiltCheckYourAnswersControllerSpec extends SpecBase with MockitoSugar {
       val testSpoiltList = List(SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = periodKey))
       val userAnswers = returnsUserAnswers.set(SpoiltVolumeByPeriodPage, testSpoiltList).success.value
 
-      val mockData = dataWithPeriodsToAdd
+      val mockViewModel = SpoiltCheckYourAnswersViewModel(
+        declareSpoiltProducts = None,
+        spoiltEntries = List(SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = periodKey)),
+        obligations = Seq(openObligation(periodKey)),
+        periodKey = periodKey,
+        dutyRates = Map(periodKey -> DutyRate(3000)),
+        totalSpoiltDuty = BigDecimal(1000),
+        hasAvailablePeriodsToAdd = true,
+        mode = NormalMode
+      )
 
-      when(mockService.checkYourAnswersData(any(), any())(using any()))
-        .thenReturn(Future.successful(mockData))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
+        .thenReturn(Future.successful(mockViewModel))
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
         .overrides(
@@ -81,10 +88,19 @@ class SpoiltCheckYourAnswersControllerSpec extends SpecBase with MockitoSugar {
         .set(SpoiltVolumeByPeriodPage, testSpoiltList).success.value
         .set(SpoiltCheckYourAnswersPage, true).success.value
 
-      val mockData = dataWithPeriodsToAdd
+      val mockViewModel = SpoiltCheckYourAnswersViewModel(
+        declareSpoiltProducts = None,
+        spoiltEntries = List(SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = periodKey)),
+        obligations = Seq(openObligation(periodKey)),
+        periodKey = periodKey,
+        dutyRates = Map(periodKey -> DutyRate(3000)),
+        totalSpoiltDuty = BigDecimal(1000),
+        hasAvailablePeriodsToAdd = true,
+        mode = NormalMode
+      )
 
-      when(mockService.checkYourAnswersData(any(), any())(using any()))
-        .thenReturn(Future.successful(mockData))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
+        .thenReturn(Future.successful(mockViewModel))
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
         .overrides(
@@ -126,7 +142,7 @@ class SpoiltCheckYourAnswersControllerSpec extends SpecBase with MockitoSugar {
       val testSpoiltList = List(SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = periodKey))
       val userAnswers = returnsUserAnswers.set(SpoiltVolumeByPeriodPage, testSpoiltList).success.value
 
-      when(mockService.checkYourAnswersData(any(), any())(using any()))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
         .thenReturn(Future.failed(new RuntimeException("Service unavailable")))
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
@@ -153,10 +169,19 @@ class SpoiltCheckYourAnswersControllerSpec extends SpecBase with MockitoSugar {
       val testSpoiltList = List(SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = periodKey))
       val userAnswers = returnsUserAnswers.set(SpoiltVolumeByPeriodPage, testSpoiltList).success.value
 
-      val mockData = dataWithPeriodsToAdd
+      val mockViewModel = SpoiltCheckYourAnswersViewModel(
+        declareSpoiltProducts = None,
+        spoiltEntries = List(SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = periodKey)),
+        obligations = Seq(openObligation(periodKey)),
+        periodKey = periodKey,
+        dutyRates = Map(periodKey -> DutyRate(3000)),
+        totalSpoiltDuty = BigDecimal(1000),
+        hasAvailablePeriodsToAdd = true,
+        mode = NormalMode
+      )
 
-      when(mockService.checkYourAnswersData(any(), any())(using any()))
-        .thenReturn(Future.successful(mockData))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
+        .thenReturn(Future.successful(mockViewModel))
       when(mockService.hasAvailablePeriodsToAdd(any(), any(), any())(using any()))
         .thenReturn(Future.successful(true))
       when(mockSessionRepository.set(any())(any())) thenReturn Future.successful(Right(true))
@@ -189,10 +214,19 @@ class SpoiltCheckYourAnswersControllerSpec extends SpecBase with MockitoSugar {
       val userAnswersWithNoSpoiltProducts = returnsUserAnswers
         .set(DeclareSpoiltProductsPage, false).success.value
 
-      val mockData = dataWithPeriodsToAdd
+      val mockViewModel = SpoiltCheckYourAnswersViewModel(
+        declareSpoiltProducts = None,
+        spoiltEntries = List.empty,
+        obligations = Seq.empty,
+        periodKey = periodKey,
+        dutyRates = Map.empty,
+        totalSpoiltDuty = BigDecimal(0),
+        hasAvailablePeriodsToAdd = true,
+        mode = NormalMode
+      )
 
-      when(mockService.checkYourAnswersData(any(), any())(using any()))
-        .thenReturn(Future.successful(mockData))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
+        .thenReturn(Future.successful(mockViewModel))
       when(mockSessionRepository.set(any())(any())) thenReturn Future.successful(Right(true))
 
       val application =
@@ -223,10 +257,19 @@ class SpoiltCheckYourAnswersControllerSpec extends SpecBase with MockitoSugar {
       val testSpoiltList = List(SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = periodKey))
       val userAnswers = returnsUserAnswers.set(SpoiltVolumeByPeriodPage, testSpoiltList).success.value
 
-      val mockData = dataWithNoPeriodsToAdd
+      val mockViewModel = SpoiltCheckYourAnswersViewModel(
+        declareSpoiltProducts = None,
+        spoiltEntries = List(SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = periodKey)),
+        obligations = Seq(openObligation(periodKey)),
+        periodKey = periodKey,
+        dutyRates = Map(periodKey -> DutyRate(3000)),
+        totalSpoiltDuty = BigDecimal(1000),
+        hasAvailablePeriodsToAdd = false,
+        mode = NormalMode
+      )
 
-      when(mockService.checkYourAnswersData(any(), any())(using any()))
-        .thenReturn(Future.successful(mockData))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
+        .thenReturn(Future.successful(mockViewModel))
       when(mockService.hasAvailablePeriodsToAdd(any(), any(), any())(using any()))
         .thenReturn(Future.successful(false))
       when(mockSessionRepository.set(any())(any())) thenReturn Future.successful(Right(true))
@@ -258,10 +301,19 @@ class SpoiltCheckYourAnswersControllerSpec extends SpecBase with MockitoSugar {
       val testSpoiltList = List(SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = periodKey))
       val userAnswers = returnsUserAnswers.set(SpoiltVolumeByPeriodPage, testSpoiltList).success.value
 
-      val mockData = dataWithPeriodsToAdd
+      val mockViewModel = SpoiltCheckYourAnswersViewModel(
+        declareSpoiltProducts = None,
+        spoiltEntries = List(SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = periodKey)),
+        obligations = Seq(openObligation(periodKey)),
+        periodKey = periodKey,
+        dutyRates = Map(periodKey -> DutyRate(3000)),
+        totalSpoiltDuty = BigDecimal(1000),
+        hasAvailablePeriodsToAdd = true,
+        mode = NormalMode
+      )
 
-      when(mockService.checkYourAnswersData(any(), any())(using any()))
-        .thenReturn(Future.successful(mockData))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
+        .thenReturn(Future.successful(mockViewModel))
       when(mockService.hasAvailablePeriodsToAdd(any(), any(), any())(using any()))
         .thenReturn(Future.successful(true))
 

@@ -19,10 +19,13 @@ package services.returns
 import base.SpecBase
 import builders.ObligationsBuilders
 import models.identifiers.{PeriodKey, VpdId}
-import models.returns.{CheckYourAnswersData, DutyRate, RemovalData, SpoiltVolumeByPeriod}
+import models.NormalMode
+import models.returns.{DutyRate, SpoiltVolumeByPeriod}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
+
+import viewmodels.returns.submit.spoilt.{RemoveSpoiltAdjustmentViewModel, SpoiltCheckYourAnswersViewModel}
 
 import scala.concurrent.Future
 
@@ -48,9 +51,9 @@ class SpoiltCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar with 
 
   private val TEN_POUNDS_PER_10ML = DutyRate(1000)
 
-  "checkYourAnswersData" - {
+  "buildViewModel" - {
 
-    "must return the obligations and the duty rate for each spoilt period" in {
+    "must build the view model from the obligations and the duty rate for each spoilt period" in {
       val spoiltPeriodKey2 = PeriodKey("24KC")
       val spoiltList = List(
         SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = spoiltPeriodKey),
@@ -65,7 +68,8 @@ class SpoiltCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar with 
       when(mockDutyRateService.getDutyRatesForPeriods(eqTo(List(spoiltPeriodKey, spoiltPeriodKey2)), eqTo(allObligations)))
         .thenReturn(dutyRates)
 
-      service.checkYourAnswersData(Some(spoiltList), vpdId).futureValue mustBe CheckYourAnswersData(allObligations, dutyRates)
+      service.buildViewModel(Some(true), Some(spoiltList), periodKey, vpdId, NormalMode).futureValue mustBe
+        SpoiltCheckYourAnswersViewModel(Some(true), Some(spoiltList), allObligations, periodKey, dutyRates, NormalMode)
     }
 
     "must ask for no duty rates when there is no spoilt list" in {
@@ -74,11 +78,12 @@ class SpoiltCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar with 
       when(mockDutyRateService.getDutyRatesForPeriods(eqTo(List.empty), eqTo(obligations)))
         .thenReturn(Map.empty[PeriodKey, DutyRate])
 
-      service.checkYourAnswersData(None, vpdId).futureValue mustBe CheckYourAnswersData(obligations, Map.empty)
+      service.buildViewModel(Some(false), None, periodKey, vpdId, NormalMode).futureValue mustBe
+        SpoiltCheckYourAnswersViewModel(Some(false), None, obligations, periodKey, Map.empty, NormalMode)
     }
   }
 
-  "removalData" - {
+  "buildRemoveViewModel" - {
 
     "must return the entry, its obligation and its duty rate when both are found" in {
       val spoiltEntry = SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = spoiltPeriodKey)
@@ -89,15 +94,15 @@ class SpoiltCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar with 
       when(mockDutyRateService.getDutyRateForDate(eqTo(obligationForSpoilt.iCFromDate)))
         .thenReturn(TEN_POUNDS_PER_10ML)
 
-      service.removalData(Some(List(spoiltEntry)), spoiltPeriodKey, vpdId).futureValue mustBe
-        Some(RemovalData(spoiltEntry, obligationForSpoilt, TEN_POUNDS_PER_10ML))
+      service.buildRemoveViewModel(Some(List(spoiltEntry)), spoiltPeriodKey, vpdId).futureValue mustBe
+        Some(RemoveSpoiltAdjustmentViewModel(spoiltEntry, obligationForSpoilt, TEN_POUNDS_PER_10ML))
     }
 
     "must return None when the entry is not in the spoilt list" in {
       when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
         .thenReturn(Future.successful(obligations))
 
-      service.removalData(Some(List.empty), spoiltPeriodKey, vpdId).futureValue mustBe None
+      service.buildRemoveViewModel(Some(List.empty), spoiltPeriodKey, vpdId).futureValue mustBe None
     }
 
     "must return None when no obligation exists for the entry's period" in {
@@ -106,7 +111,7 @@ class SpoiltCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar with 
       when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
         .thenReturn(Future.successful(Seq.empty))
 
-      service.removalData(Some(List(spoiltEntry)), spoiltPeriodKey, vpdId).futureValue mustBe None
+      service.buildRemoveViewModel(Some(List(spoiltEntry)), spoiltPeriodKey, vpdId).futureValue mustBe None
     }
   }
 

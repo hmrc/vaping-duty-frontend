@@ -17,22 +17,6 @@
 package viewmodels.returns.submit.spoilt
 
 import models.obligations.Obligation
-import models.returns.{PeriodDisplay, SpoiltVolumeByPeriod}
-import play.api.i18n.Messages
-import utils.ReturnsDateUtils
+import models.returns.{DutyRate, SpoiltVolumeByPeriod}
 
-case class RemoveSpoiltAdjustmentViewModel(periodDisplay: PeriodDisplay)
-
-object RemoveSpoiltAdjustmentViewModel {
-
-  def apply(
-             entry: SpoiltVolumeByPeriod,
-             obligations: Seq[Obligation],
-             returnsDateUtils: ReturnsDateUtils
-           )(implicit messages: Messages): RemoveSpoiltAdjustmentViewModel = {
-
-    val periodDisplay = returnsDateUtils.getPeriodDisplay(entry.periodKey, obligations)
-
-    RemoveSpoiltAdjustmentViewModel(periodDisplay)
-  }
-}
+case class RemoveSpoiltAdjustmentViewModel(entry: SpoiltVolumeByPeriod, obligation: Obligation, dutyRate: DutyRate)

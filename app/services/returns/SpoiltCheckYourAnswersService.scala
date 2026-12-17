@@ -17,12 +17,13 @@
 package services.returns
 
 import com.google.inject.{Inject, Singleton}
+import models.Mode
 import models.identifiers.{PeriodKey, VpdId}
 import models.obligations.Obligation
-import models.returns.{CheckYourAnswersData, DutyRate, RemovalData, ReturnsUserAnswers, SpoiltVolumeByPeriod}
+import models.returns.{DutyRate, ReturnsUserAnswers, SpoiltVolumeByPeriod}
 import pages.returns.{DeclareSpoiltProductsPage, SpoiltVolumeByPeriodPage}
 import uk.gov.hmrc.http.HeaderCarrier
-import viewmodels.returns.submit.spoilt.SpoiltCheckYourAnswersViewModel
+import viewmodels.returns.submit.spoilt.{RemoveSpoiltAdjustmentViewModel, SpoiltCheckYourAnswersViewModel}
 
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.Try
@@ -34,19 +35,40 @@ class SpoiltCheckYourAnswersService @Inject()(
                                                sessionRepository: ReturnsUserAnswersService
                                              )(using ExecutionContext) {
 
-  def checkYourAnswersData(spoiltList: Option[List[SpoiltVolumeByPeriod]], vpdId: VpdId)
-                          (using HeaderCarrier): Future[CheckYourAnswersData] =
+  def buildViewModel(
+                      declareSpoiltProducts: Option[Boolean],
+                      spoiltList: Option[List[SpoiltVolumeByPeriod]],
+                      periodKey: PeriodKey,
+                      vpdId: VpdId,
+                      mode: Mode
+                    )(using HeaderCarrier): Future[SpoiltCheckYourAnswersViewModel] = {
     obligationService.getObligations(vpdId).map { obligations =>
-      CheckYourAnswersData(obligations, getDutyRatesForSpoiltEntries(spoiltList, obligations))
+      val dutyRatesMap = getDutyRatesForSpoiltEntries(spoiltList, obligations)
+      SpoiltCheckYourAnswersViewModel(
+        declareSpoiltProducts,
+        spoiltList,
+        obligations,
+        periodKey,
+        dutyRatesMap,
+        mode
+      )
     }
+  }
 
-  def removalData(spoiltList: Option[List[SpoiltVolumeByPeriod]], spoiltPeriod: PeriodKey, vpdId: VpdId)
-                 (using HeaderCarrier): Future[Option[RemovalData[SpoiltVolumeByPeriod]]] =
+  def buildRemoveViewModel(
+                            spoiltList: Option[List[SpoiltVolumeByPeriod]],
+                            spoiltPeriod: PeriodKey,
+                            vpdId: VpdId
+                          )(using HeaderCarrier): Future[Option[RemoveSpoiltAdjustmentViewModel]] =
     obligationService.getObligations(vpdId).map { obligations =>
       for {
         entry      <- spoiltList.getOrElse(List.empty).find(_.periodKey == spoiltPeriod)
         obligation <- ObligationService.findObligation(spoiltPeriod, obligations)
-      } yield RemovalData(entry, obligation, dutyRateService.getDutyRateForDate(obligation.iCFromDate))
+      } yield RemoveSpoiltAdjustmentViewModel(
+        entry,
+        obligation,
+        dutyRateService.getDutyRateForDate(obligation.iCFromDate)
+      )
     }
 
   def handleRemoval(

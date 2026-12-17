@@ -30,13 +30,23 @@ import views.formatters.DateDisplay.*
 import viewmodels.returns.VolumeFormatter.formatMl
 
 case class SpoiltCheckYourAnswersViewModel(
-                                            summaryCards: Seq[SpoiltSummaryCard],
-                                            hasSpoiltProducts: Boolean,
+                                            declareSpoiltProducts: Option[Boolean],
+                                            spoiltEntries: List[SpoiltVolumeByPeriod],
+                                            obligations: Seq[Obligation],
+                                            periodKey: PeriodKey,
+                                            dutyRates: Map[PeriodKey, DutyRate],
                                             totalSpoiltDuty: BigDecimal,
-                                            formattedTotalSpoiltDuty: String,
                                             hasAvailablePeriodsToAdd: Boolean,
                                             mode: Mode
-                                          )
+                                          ) {
+
+  def hasSpoiltProducts: Boolean = spoiltEntries.nonEmpty
+
+  def formattedTotalSpoiltDuty: String = CurrencyFormatter.currencyFormatWithLeadingSign(-totalSpoiltDuty)
+
+  def summaryCards(using Messages): Seq[SpoiltSummaryCard] =
+    SpoiltCheckYourAnswersViewModel.summaryCards(this)
+}
 
 object SpoiltCheckYourAnswersViewModel {
 
@@ -47,32 +57,35 @@ object SpoiltCheckYourAnswersViewModel {
              periodKey: PeriodKey,
              dutyRates: Map[PeriodKey, DutyRate],
              mode: Mode
-           )(implicit messages: Messages): SpoiltCheckYourAnswersViewModel = {
+           ): SpoiltCheckYourAnswersViewModel = {
 
     val spoiltEntries = spoiltList.getOrElse(List.empty)
-
-    val summaryCards = declareSpoiltProducts match {
-      case Some(false) =>
-        Seq(buildNoSpoiltProductsCard(periodKey, mode))
-      case _ =>
-        spoiltEntries.reverse.map { entry =>
-          buildSummaryCard(entry, obligations, periodKey, dutyRates, mode)
-        }
-    }
 
     val totalSpoiltDuty = spoiltEntries.map { entry =>
       dutyRates.get(entry.periodKey).fold(BigDecimal(0))(_.calculateDuty(entry.volume))
     }.sum
 
     SpoiltCheckYourAnswersViewModel(
-      summaryCards = summaryCards,
-      hasSpoiltProducts = spoiltEntries.nonEmpty,
-      totalSpoiltDuty = totalSpoiltDuty,
-      formattedTotalSpoiltDuty = CurrencyFormatter.currencyFormatWithLeadingSign(-totalSpoiltDuty),
+      declareSpoiltProducts    = declareSpoiltProducts,
+      spoiltEntries            = spoiltEntries,
+      obligations              = obligations,
+      periodKey                = periodKey,
+      dutyRates                = dutyRates,
+      totalSpoiltDuty          = totalSpoiltDuty,
       hasAvailablePeriodsToAdd = hasAvailablePeriodsToAdd(obligations, periodKey, spoiltList),
-      mode = mode
+      mode                     = mode
     )
   }
+
+  private def summaryCards(vm: SpoiltCheckYourAnswersViewModel)(using messages: Messages): Seq[SpoiltSummaryCard] =
+    vm.declareSpoiltProducts match {
+      case Some(false) =>
+        Seq(buildNoSpoiltProductsCard(vm.periodKey, vm.mode))
+      case _ =>
+        vm.spoiltEntries.reverse.map { entry =>
+          buildSummaryCard(entry, vm.obligations, vm.periodKey, vm.dutyRates, vm.mode)
+        }
+    }
 
   def hasAvailablePeriodsToAdd(
                                 obligations: Seq[Obligation],
