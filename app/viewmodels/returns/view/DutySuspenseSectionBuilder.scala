@@ -22,6 +22,7 @@ import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.CurrencyFormatter
+import viewmodels.returns.VolumeFormatter
 
 final case class DutySuspenseSectionBuilder(otherOptions: Option[OtherOptions]) extends CurrencyFormatter {
 
@@ -40,12 +41,12 @@ final case class DutySuspenseSectionBuilder(otherOptions: Option[OtherOptions]) 
 
       val detailRows = if (options.vapingProductUnderDutySuspense == "1") {
         val receivedValue = options.volumeMovedFromDutySuspense match {
-          case Some(volume) if volume > 0 => messages("viewIndividualReturn.millilitres", milliliterFormat(ConvertToMl(volume).toMl))
+          case Some(volume) if volume > 0 => messages("viewIndividualReturn.millilitres", VolumeFormatter.formatNumber(ConvertToMl(volume).toMl))
           case _ => messages("viewIndividualReturn.dutySuspense.nothingToDeclare")
         }
 
         val movedValue = options.volumeMovedToDutySuspense match {
-          case Some(volume) if volume > 0 => messages("viewIndividualReturn.millilitres", milliliterFormat(ConvertToMl(volume).toMl))
+          case Some(volume) if volume > 0 => messages("viewIndividualReturn.millilitres", VolumeFormatter.formatNumber(ConvertToMl(volume).toMl))
           case _ => messages("viewIndividualReturn.dutySuspense.nothingToDeclare")
         }
 

@@ -16,6 +16,7 @@
 
 package viewmodels.returns
 
+import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -25,6 +26,7 @@ object VolumeFormatter {
     val formatter = NumberFormat.getInstance(Locale.UK)
     formatter.setMinimumFractionDigits(0)
     formatter.setMaximumFractionDigits(1)
+    formatter.setRoundingMode(RoundingMode.DOWN)
     formatter.format(volume.bigDecimal)
   }
 

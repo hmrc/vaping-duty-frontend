@@ -42,6 +42,11 @@ class VolumeFormatterSpec extends AnyFreeSpec with Matchers {
       VolumeFormatter.formatVolume(BigDecimal("100.0")) mustBe "100 ml"
       VolumeFormatter.formatVolume(BigDecimal("1000.00")) mustBe "1,000 ml"
     }
+
+    "must truncate extra decimal places rather than round" in {
+      VolumeFormatter.formatVolume(BigDecimal("1234.56")) mustBe "1,234.5 ml"
+      VolumeFormatter.formatVolume(BigDecimal("999.99")) mustBe "999.9 ml"
+    }
   }
 
   "VolumeFormatter.formatNumber" - {

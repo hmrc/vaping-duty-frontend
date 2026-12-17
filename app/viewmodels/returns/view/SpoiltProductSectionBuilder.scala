@@ -23,6 +23,7 @@ import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.{CssConstants, CurrencyFormatter, ReturnsDateUtils}
+import viewmodels.returns.VolumeFormatter
 
 final case class SpoiltProductSectionBuilder(
   spoiltProduct: Option[SpoiltProduct],
@@ -62,7 +63,7 @@ final case class SpoiltProductSectionBuilder(
               ),
               SummaryListRow(
                 key = Key(content = Text(messages("viewIndividualReturn.spoiltProducts.spoiltProducts"))),
-                value = Value(content = Text(messages("viewIndividualReturn.millilitres", milliliterFormat(ConvertToMl(firstItem.amountSpoilt).toMl))))
+                value = Value(content = Text(messages("viewIndividualReturn.millilitres", VolumeFormatter.formatNumber(ConvertToMl(firstItem.amountSpoilt).toMl))))
               ),
               SummaryListRow(
                 key = Key(content = Text(messages("viewIndividualReturn.dutyDue"))),
@@ -80,7 +81,7 @@ final case class SpoiltProductSectionBuilder(
                 ),
                 SummaryListRow(
                   key = Key(content = Text(messages("viewIndividualReturn.spoiltProducts.spoiltProducts"))),
-                  value = Value(content = Text(messages("viewIndividualReturn.millilitres", milliliterFormat(ConvertToMl(item.amountSpoilt).toMl))))
+                  value = Value(content = Text(messages("viewIndividualReturn.millilitres", VolumeFormatter.formatNumber(ConvertToMl(item.amountSpoilt).toMl))))
                 ),
                 SummaryListRow(
                   key = Key(content = Text(messages("viewIndividualReturn.dutyDue"))),

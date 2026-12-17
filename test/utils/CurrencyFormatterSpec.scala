@@ -88,13 +88,4 @@ class CurrencyFormatterSpec extends UnitSpec with CurrencyFormatter {
     }
   }
 
-  "milliliterFormat" - {
-    "must format amounts with two decimal places" in {
-      milliliterFormat(BigDecimal("1234.567")) mustBe "1,234.56"
-    }
-
-    "must truncate rather than round" in {
-      milliliterFormat(BigDecimal("1234.999")) mustBe "1,234.99"
-    }
-  }
 }

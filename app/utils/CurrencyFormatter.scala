@@ -16,9 +16,6 @@
 
 package utils
 
-
-import scala.math.BigDecimal.RoundingMode
-
 trait CurrencyFormatter {
   private def simpleCurrencyFormat(amt: BigDecimal): String = f"£$amt%,1.2f"
 
@@ -36,11 +33,6 @@ trait CurrencyFormatter {
     val formatted = f"£$absoluteAmount%,1.2f".replace(".00", "")
     
     if (isNegative) s"-$formatted" else formatted
-  }
-  
-  def milliliterFormat(amt: BigDecimal): String = {
-    val truncated = amt.setScale(2, RoundingMode.DOWN)
-    f"$truncated%,.2f"
   }
 }
 

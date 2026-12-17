@@ -64,9 +64,9 @@ class DutySuspenseSectionBuilderSpec extends SpecBase {
         result.get.rows(0).key.content.asHtml.toString must include(messages("viewIndividualReturn.dutySuspense.question"))
         result.get.rows(0).value.content.asHtml.toString must include(messages("viewIndividualReturn.dutySuspense.yes"))
         result.get.rows(1).key.content.asHtml.toString must include(messages("viewIndividualReturn.dutySuspense.productReceived"))
-        result.get.rows(1).value.content.asHtml.toString must include("300,000.00 ml")
+        result.get.rows(1).value.content.asHtml.toString must include("300,000 ml")
         result.get.rows(2).key.content.asHtml.toString must include(messages("viewIndividualReturn.dutySuspense.productMoved"))
-        result.get.rows(2).value.content.asHtml.toString must include("150,000.00 ml")
+        result.get.rows(2).value.content.asHtml.toString must include("150,000 ml")
       }
 
       "show 'Nothing to declare' when volumeMovedFromDutySuspense is 0" in {
@@ -119,8 +119,8 @@ class DutySuspenseSectionBuilderSpec extends SpecBase {
         val result = builder.build()
 
         result mustBe defined
-        result.get.rows(1).value.content.asHtml.toString must include("1,500.00 ml")
-        result.get.rows(2).value.content.asHtml.toString must include("2,750.00 ml")
+        result.get.rows(1).value.content.asHtml.toString must include("1,500 ml")
+        result.get.rows(2).value.content.asHtml.toString must include("2,750 ml")
       }
     }
   }
