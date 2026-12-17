@@ -23,11 +23,9 @@ import play.api.Logging
 import java.time.{Clock, LocalDate}
 import javax.inject.{Inject, Singleton}
 
-// Turns the generic finance transactions into the payments the view-payments page shows
 @Singleton
 class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
 
-  // Payments on account on the VPD contract object are waiting to be matched rather than outstanding
   private val VPD_CONTRACT_OBJECT_TYPE = "ZVPD"
 
   def classify(response: FinancialTransactionsResponse): ViewPaymentsResponse = {
@@ -78,11 +76,9 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
     }
   }
 
-  // A charge is overdue once its due date has passed; on the due date itself it is still due
   private def statusOf(dueDate: LocalDate): PaymentStatus =
     if (dueDate.isBefore(LocalDate.now(clock))) PaymentStatus.Overdue else PaymentStatus.Due
 
-  // Finance always sends a central assessment with the period of the missed return, so one without it is dropped
   private def toCentralAssessmentCharge(
                                          transaction: CentralAssessmentTransaction,
                                          chargeReference: ChargeReference,
