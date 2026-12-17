@@ -74,10 +74,12 @@ class ConfirmationControllerSpec extends SpecBase {
 
         val view = application.injector.instanceOf[ReturnConfirmationView]
 
-        val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)(messages(application))
+        val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))(messages(application))
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(vm)(request, messages(application)).toString
+        contentAsString(result) must include("for June 2026.")
+        contentAsString(result) must include("13 July 2026")
       }
     }
 
@@ -113,7 +115,7 @@ class ConfirmationControllerSpec extends SpecBase {
 
         val view = application.injector.instanceOf[ReturnConfirmationView]
 
-        val vm = ConfirmationViewModel(nilReturnResponse, obligation, btaLink, paymentLink, repaymentUrl, None, returnsDateUtils)(messages(application))
+        val vm = ConfirmationViewModel(nilReturnResponse, obligation, btaLink, paymentLink, repaymentUrl, None)(messages(application))
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(vm)(request, messages(application)).toString

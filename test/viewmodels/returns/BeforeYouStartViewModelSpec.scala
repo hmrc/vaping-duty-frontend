@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,68 +21,35 @@ import models.identifiers.PeriodKey
 import models.returns.AdjustmentsEligibility
 import viewmodels.returns.submit.BeforeYouStartViewModel
 
-
 class BeforeYouStartViewModelSpec extends SpecBase with UnitSpec {
 
   "BeforeYouStartViewModel" - {
 
     "when user has fulfilled returns" - {
       val obligationsWithFulfilled = Seq(
-          openObligation(december2027),
-          openObligation(november2027),
-          fulfilledObligation(october2027)
-        )
+        openObligation(december2027),
+        openObligation(november2027),
+        fulfilledObligation(october2027)
+      )
 
-      val vm = BeforeYouStartViewModel(obligationsWithFulfilled, november2027, returnsDateUtils).get
-
-      "return the correct year of the return" in {
-        vm.yearOfReturn mustBe 2027
-      }
-
-      "return the correct year the return is due" in {
-        vm.dueYear mustBe 2027
-      }
-
-      "return the correct month due" in {
-        vm.dueDate mustBe "7 December"
-      }
-
-      "return the correct return period month" in {
-        vm.returnPeriod mustBe "November"
-      }
-
-      "return Eligible for adjustmentsEligibility" in {
-        vm.adjustmentsEligibility mustBe AdjustmentsEligibility.Eligible
+      "return the obligation for the period key, eligible for adjustments" in {
+        BeforeYouStartViewModel(obligationsWithFulfilled, november2027) mustBe
+          Some(BeforeYouStartViewModel(openObligation(november2027), AdjustmentsEligibility.Eligible))
       }
     }
 
     "when user has no fulfilled returns" - {
       val obligationsWithoutFulfilled = Seq(openObligation(december2027))
 
-      val vm = BeforeYouStartViewModel(obligationsWithoutFulfilled, december2027, returnsDateUtils).get
-
-      "return the correct month due" in {
-        vm.dueDate mustBe "7 January"
-      }
-
-      "return the correct return period month" in {
-        vm.returnPeriod mustBe "December"
-      }
-
-      "return NotEligible for adjustmentsEligibility" in {
-        vm.adjustmentsEligibility mustBe AdjustmentsEligibility.NotEligible
+      "return the obligation for the period key, not eligible for adjustments" in {
+        BeforeYouStartViewModel(obligationsWithoutFulfilled, december2027) mustBe
+          Some(BeforeYouStartViewModel(openObligation(december2027), AdjustmentsEligibility.NotEligible))
       }
     }
 
     "when obligation for period key is not found" - {
-      val nonExistentPeriodKey = PeriodKey("99ZZ")
-
       "return None" in {
-        val anyOldObligations = Seq(openObligation(december2027))
-
-        val result = BeforeYouStartViewModel(anyOldObligations, nonExistentPeriodKey, returnsDateUtils)
-        
-        result mustBe None
+        BeforeYouStartViewModel(Seq(openObligation(december2027)), PeriodKey("99ZZ")) mustBe None
       }
     }
   }
