@@ -17,6 +17,7 @@
 @import views.html.components.*
 @import viewmodels.returns.submit.CheckYourAnswersViewModel
 @import models.identifiers.PeriodKey
+@import views.formatters.DateDisplay.*
 
 @this(
         layout: templates.ReturnsLayout,
@@ -40,7 +41,7 @@
         messages("returns.CheckYourAnswers.title", vm.formattedTotalDuty)
 )) {
 
-    @caption(messages("returns.caption", vm.returnPeriod, vm.year))
+    @caption(messages("returns.caption", vm.obligation.periodMonth, vm.obligation.periodYear))
 
     @if(vm.nilReturn) {
         @h1(messages("returns.CheckYourAnswers.nilReturn.heading"))

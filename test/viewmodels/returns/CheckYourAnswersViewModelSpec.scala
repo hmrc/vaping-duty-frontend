@@ -17,7 +17,7 @@
 package viewmodels.returns
 
 import base.SpecBase
-import models.returns.{AdjustmentsEligibility, DutyRate, PeriodDisplay, SpoiltVolumeByPeriod}
+import models.returns.{AdjustmentsEligibility, DutyRate, SpoiltVolumeByPeriod}
 import models.returns.adjustments.{AdjustmentEntry, AdjustmentList, AdjustmentType}
 import pages.returns.adjustments.{AdjustmentListPage, AdjustmentReasonPage, DeclareAdjustmentPage}
 import pages.returns.{DeclareDutyPage, DeclareDutySuspensePage, DeclareSpoiltProductsPage, EnterDutyAmountPage, SpoiltVolumeByPeriodPage}
@@ -42,7 +42,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareSpoiltProductsPage, true).success.value
         .set(SpoiltVolumeByPeriodPage, spoiltVolumes).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.totalDuty mustBe BigDecimal(0)
       vm.nilReturn mustBe true
@@ -62,7 +62,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareAdjustmentPage, true).success.value
         .set(AdjustmentListPage, adjustmentList).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.totalDuty mustBe BigDecimal(0)
       vm.nilReturn mustBe true
@@ -75,7 +75,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareDutyPage, true).success.value
         .set(EnterDutyAmountPage, volumeInMl).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.totalDuty must be > BigDecimal(0)
       vm.nilReturn mustBe false
@@ -87,7 +87,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareSpoiltProductsPage, false).success.value
         .set(DeclareAdjustmentPage, false).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.totalDuty mustBe BigDecimal(0)
       vm.nilReturn mustBe true
@@ -101,7 +101,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareDutyPage, true).success.value
         .set(EnterDutyAmountPage, volumeInMl).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.totalDuty mustBe expectedDuty
       vm.formattedTotalDuty mustBe currencyFormat(expectedDuty)
@@ -123,7 +123,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareSpoiltProductsPage, true).success.value
         .set(SpoiltVolumeByPeriodPage, spoiltVolumes).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.totalDuty mustBe expectedTotal
       vm.formattedTotalDuty mustBe currencyFormat(expectedTotal)
@@ -150,7 +150,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareAdjustmentPage, true).success.value
         .set(AdjustmentListPage, adjustmentList).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.totalDuty mustBe expectedTotal
       vm.formattedTotalDuty mustBe currencyFormat(expectedTotal)
@@ -162,7 +162,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareDutyPage, true).success.value
         .set(EnterDutyAmountPage, volumeInMl).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       val card = vm.declareDutyCard
 
@@ -180,7 +180,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareSpoiltProductsPage, true).success.value
         .set(SpoiltVolumeByPeriodPage, spoiltVolumes).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       val card = vm.spoiltProductsCard.get
 
@@ -199,7 +199,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(AdjustmentListPage, adjustmentList).success.value
         .set(AdjustmentReasonPage, "Test reason").success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       val card = vm.adjustmentsCard.get
 
@@ -216,7 +216,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
       val userAnswers = returnsUserAnswers
         .set(DeclareDutySuspensePage, true).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.hasDutySuspended mustBe true
 
@@ -231,7 +231,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
       val userAnswers = returnsUserAnswers
         .set(DeclareDutySuspensePage, false).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.hasDutySuspended mustBe false
       
@@ -246,7 +246,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
       val userAnswers = returnsUserAnswers
         .set(DeclareDutyPage, false).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       val card = vm.declareDutyCard
       
@@ -259,7 +259,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
       val userAnswers = returnsUserAnswers
         .set(DeclareSpoiltProductsPage, false).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       val card = vm.spoiltProductsCard.get
       
@@ -272,7 +272,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
       val userAnswers = returnsUserAnswers
         .set(DeclareAdjustmentPage, false).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       val card = vm.adjustmentsCard.get
       
@@ -297,7 +297,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareAdjustmentPage, true).success.value
         .set(AdjustmentListPage, adjustmentList).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.formattedTotalDuty mustBe "£157.50"
       vm.nilReturn mustBe false
@@ -317,7 +317,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareAdjustmentPage, true).success.value
         .set(AdjustmentListPage, adjustmentList).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.formattedTotalDuty mustBe "-£157.50"
     }
@@ -329,7 +329,7 @@ class CheckYourAnswersViewModelSpec extends SpecBase with CurrencyFormatter {
         .set(DeclareAdjustmentPage, false).success.value
         .set(DeclareDutySuspensePage, false).success.value
 
-      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, PeriodDisplay("June", "2026"))
+      val vm = CheckYourAnswersViewModel(userAnswers, dutyRates, periodKey, AdjustmentsEligibility.Eligible, openObligation(periodKey))
 
       vm.formattedTotalDuty mustBe "£0"
       vm.nilReturn mustBe true
