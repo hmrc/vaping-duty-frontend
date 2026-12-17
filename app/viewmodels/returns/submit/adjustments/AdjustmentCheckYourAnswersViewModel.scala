@@ -31,14 +31,25 @@ import viewmodels.returns.VolumeFormatter.formatMl
 import views.formatters.DateDisplay.*
 
 case class AdjustmentCheckYourAnswersViewModel(
-                                                summaryCards: Seq[AdjustmentSummaryCard],
-                                                hasAdjustments: Boolean,
+                                                declareAdjustment: Option[Boolean],
+                                                adjustments: Seq[AdjustmentEntry],
+                                                obligations: Seq[Obligation],
+                                                periodKey: PeriodKey,
+                                                dutyRates: Map[PeriodKey, DutyRate],
                                                 totalAdjustment: BigDecimal,
-                                                formattedTotalAdjustment: String,
                                                 hasAvailablePeriodsToAdd: Boolean,
                                                 adjustmentReasonMandatory: Boolean,
                                                 mode: Mode
-                                              )
+                                              ) {
+
+  def hasAdjustments: Boolean = adjustments.nonEmpty
+
+  def formattedTotalAdjustment: String = CurrencyFormatter.currencyFormatWithLeadingSign(totalAdjustment)
+
+  // Rendered by the view, in the user's language
+  def summaryCards(using Messages): Seq[AdjustmentSummaryCard] =
+    AdjustmentCheckYourAnswersViewModel.summaryCards(this)
+}
 
 object AdjustmentCheckYourAnswersViewModel {
 
@@ -49,35 +60,35 @@ object AdjustmentCheckYourAnswersViewModel {
              periodKey: PeriodKey,
              dutyRates: Map[PeriodKey, DutyRate],
              mode: Mode = NormalMode
-           )(implicit messages: Messages): AdjustmentCheckYourAnswersViewModel = {
+           ): AdjustmentCheckYourAnswersViewModel = {
 
     val adjustments = adjustmentList.map(_.adjustments).getOrElse(Seq.empty)
-
-    val summaryCards = declareAdjustment match {
-      case Some(false) =>
-        Seq(buildNoAdjustmentCard(periodKey, mode))
-      case Some(true) if adjustments.isEmpty =>
-        Seq.empty
-      case _ =>
-        adjustments.reverse.map { adjustment =>
-          buildSummaryCard(adjustment, obligations, periodKey, dutyRates, mode)
-        }
-    }
-
-    val hasAvailablePeriodsToAdd = calculateAvailablePeriods(obligations, periodKey, adjustmentList).nonEmpty
-
-    val totals = AdjustmentDutyCalculator.totals(adjustments, dutyRates)
+    val totals      = AdjustmentDutyCalculator.totals(adjustments, dutyRates)
 
     AdjustmentCheckYourAnswersViewModel(
-      summaryCards = summaryCards,
-      hasAdjustments = adjustments.nonEmpty,
-      totalAdjustment = totals.netAdjustment,
-      formattedTotalAdjustment = CurrencyFormatter.currencyFormatWithLeadingSign(totals.netAdjustment),
-      hasAvailablePeriodsToAdd = hasAvailablePeriodsToAdd,
+      declareAdjustment         = declareAdjustment,
+      adjustments               = adjustments,
+      obligations               = obligations,
+      periodKey                 = periodKey,
+      dutyRates                 = dutyRates,
+      totalAdjustment           = totals.netAdjustment,
+      hasAvailablePeriodsToAdd  = calculateAvailablePeriods(obligations, periodKey, adjustmentList).nonEmpty,
       adjustmentReasonMandatory = totals.reasonMandatory,
-      mode = mode
+      mode                      = mode
     )
   }
+
+  private def summaryCards(vm: AdjustmentCheckYourAnswersViewModel)(using messages: Messages): Seq[AdjustmentSummaryCard] =
+    vm.declareAdjustment match {
+      case Some(false) =>
+        Seq(buildNoAdjustmentCard(vm.periodKey, vm.mode))
+      case Some(true) if vm.adjustments.isEmpty =>
+        Seq.empty
+      case _ =>
+        vm.adjustments.reverse.map { adjustment =>
+          buildSummaryCard(adjustment, vm.obligations, vm.periodKey, vm.dutyRates, vm.mode)
+        }
+    }
 
   private def calculateAvailablePeriods(
                                          obligations: Seq[Obligation],

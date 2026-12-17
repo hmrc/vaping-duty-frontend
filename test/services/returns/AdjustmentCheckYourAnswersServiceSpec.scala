@@ -20,11 +20,13 @@ import base.SpecBase
 import builders.ObligationsBuilders
 import models.identifiers.{PeriodKey, VpdId}
 import models.obligations.Obligation
-import models.returns.{CheckYourAnswersData, DutyRate, RemovalData}
+import models.returns.DutyRate
 import models.returns.adjustments.{AdjustmentEntry, AdjustmentList, AdjustmentType}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
+
+import viewmodels.returns.submit.adjustments.{AdjustmentCheckYourAnswersViewModel, RemoveAdjustmentViewModel}
 
 import scala.concurrent.Future
 
@@ -101,9 +103,9 @@ class AdjustmentCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar w
     }
   }
 
-  "checkYourAnswersData" - {
+  "buildViewModel" - {
 
-    "must return the obligations and the duty rate for each adjustment period" in {
+    "must build the view model from the obligations and the duty rate for each adjustment period" in {
       val adjustmentPeriodKey2 = PeriodKey("24KC")
       val allObligations = Seq(openObligation(adjustmentPeriodKey), openObligation(adjustmentPeriodKey2))
       val dutyRates = Map(adjustmentPeriodKey -> TEN_POUNDS_PER_10ML, adjustmentPeriodKey2 -> TEN_POUNDS_PER_10ML)
@@ -117,7 +119,8 @@ class AdjustmentCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar w
       when(mockDutyRateService.getDutyRatesForPeriods(eqTo(Seq(adjustmentPeriodKey, adjustmentPeriodKey2)), eqTo(allObligations)))
         .thenReturn(dutyRates)
 
-      service.checkYourAnswersData(Some(adjustmentList), vpdId).futureValue mustBe CheckYourAnswersData(allObligations, dutyRates)
+      service.buildViewModel(Some(true), Some(adjustmentList), january2024, vpdId).futureValue mustBe
+        AdjustmentCheckYourAnswersViewModel(Some(true), Some(adjustmentList), allObligations, january2024, dutyRates)
     }
 
     "must ask for no duty rates when there is no adjustment list" in {
@@ -127,11 +130,12 @@ class AdjustmentCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar w
       when(mockDutyRateService.getDutyRatesForPeriods(eqTo(Seq.empty), eqTo(allObligations)))
         .thenReturn(Map.empty[PeriodKey, DutyRate])
 
-      service.checkYourAnswersData(None, vpdId).futureValue mustBe CheckYourAnswersData(allObligations, Map.empty)
+      service.buildViewModel(Some(false), None, january2024, vpdId).futureValue mustBe
+        AdjustmentCheckYourAnswersViewModel(Some(false), None, allObligations, january2024, Map.empty)
     }
   }
 
-  "removalData" - {
+  "buildRemoveViewModel" - {
 
     "must return the entry, its obligation and its duty rate when both are found" in {
       val entry = overDeclaredAdjustment(february2024, ml(1000))
@@ -141,20 +145,20 @@ class AdjustmentCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar w
       when(mockDutyRateService.getDutyRateForDate(eqTo(obligationForEntry.iCFromDate)))
         .thenReturn(TEN_POUNDS_PER_10ML)
 
-      service.removalData(Some(AdjustmentList(Seq(entry))), february2024, vpdId).futureValue mustBe
-        Some(RemovalData(entry, obligationForEntry, TEN_POUNDS_PER_10ML))
+      service.buildRemoveViewModel(Some(AdjustmentList(Seq(entry))), february2024, vpdId).futureValue mustBe
+        Some(RemoveAdjustmentViewModel(entry, obligationForEntry, TEN_POUNDS_PER_10ML))
     }
 
     "must return None when the entry is not in the adjustment list" in {
       stubObligations(Seq(openObligation(january2024)))
 
-      service.removalData(Some(AdjustmentList(Seq.empty)), february2024, vpdId).futureValue mustBe None
+      service.buildRemoveViewModel(Some(AdjustmentList(Seq.empty)), february2024, vpdId).futureValue mustBe None
     }
 
     "must return None when no obligation exists for the entry's period" in {
       stubObligations(Seq.empty)
 
-      service.removalData(Some(AdjustmentList(Seq(underDeclaredAdjustment(february2024, ml(1000))))), february2024, vpdId).futureValue mustBe None
+      service.buildRemoveViewModel(Some(AdjustmentList(Seq(underDeclaredAdjustment(february2024, ml(1000))))), february2024, vpdId).futureValue mustBe None
     }
   }
 
