@@ -39,7 +39,6 @@ class SpoiltCheckYourAnswersViewModelSpec extends SpecBase {
         obligations,
         periodKey,
         dutyRatesMap,
-        returnsDateUtils,
         mode = NormalMode
       )
 
@@ -58,7 +57,6 @@ class SpoiltCheckYourAnswersViewModelSpec extends SpecBase {
         obligations,
         periodKey,
         dutyRatesMap,
-        returnsDateUtils,
         mode = NormalMode
       )
 
@@ -76,7 +74,6 @@ class SpoiltCheckYourAnswersViewModelSpec extends SpecBase {
         obligations,
         periodKey,
         dutyRatesMap,
-        returnsDateUtils,
         mode = NormalMode
       )
 
@@ -111,7 +108,6 @@ class SpoiltCheckYourAnswersViewModelSpec extends SpecBase {
         obligations,
         periodKey,
         dutyRatesMap,
-        returnsDateUtils,
         mode = NormalMode
       )
 
@@ -130,7 +126,6 @@ class SpoiltCheckYourAnswersViewModelSpec extends SpecBase {
         obligations,
         periodKey,
         dutyRatesMap,
-        returnsDateUtils,
         mode = NormalMode
       )
 

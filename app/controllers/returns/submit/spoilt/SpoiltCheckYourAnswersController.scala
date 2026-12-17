@@ -21,14 +21,16 @@ import controllers.actions.returns.{ReturnsDataRequiredAction, ReturnsDataRetrie
 import forms.returns.AddSpoiltAdjustmentFormProvider
 import models.requests.returns.ReturnsDataRequest
 import models.{Mode, NormalMode, TaskStatus}
+import models.returns.SpoiltVolumeByPeriod
 import navigation.ReturnsNavigator
 import pages.returns.{DeclareSpoiltProductsPage, SpoiltCheckYourAnswersPage, SpoiltVolumeByPeriodPage}
 import play.api.data.Form
-import play.api.i18n.{I18nSupport, MessagesApi}
+import play.api.i18n.{I18nSupport, Messages, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
 import services.returns.{ReturnsUserAnswersService, SpoiltCheckYourAnswersService, TaskStatusService}
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import viewmodels.returns.submit.spoilt.SpoiltCheckYourAnswersViewModel
 import views.html.returns.submit.spoilt.SpoiltCheckYourAnswersView
 
 import javax.inject.Inject
@@ -59,8 +61,7 @@ class SpoiltCheckYourAnswersController @Inject()(
         val declareSpoiltProducts = request.userAnswers.get(DeclareSpoiltProductsPage)
         val spoiltList = request.userAnswers.get(SpoiltVolumeByPeriodPage)
 
-        spoiltCheckYourAnswersService
-          .buildViewModel(declareSpoiltProducts, spoiltList, request.periodKey, request.enrolmentVpdId, mode)
+        buildViewModel(declareSpoiltProducts, spoiltList, request, mode)
           .map { vm =>
             val preparedForm = request.userAnswers.get(SpoiltCheckYourAnswersPage) match {
               case None => form
@@ -90,8 +91,7 @@ class SpoiltCheckYourAnswersController @Inject()(
               case true =>
                 form.bindFromRequest().fold(
                   formWithErrors =>
-                    spoiltCheckYourAnswersService
-                      .buildViewModel(declareSpoiltProducts, spoiltList, request.periodKey, request.enrolmentVpdId, mode)
+                    buildViewModel(declareSpoiltProducts, spoiltList, request, mode)
                       .map(vm => BadRequest(view(request.periodKey, vm, formWithErrors, mode))),
 
                   value =>
@@ -103,6 +103,16 @@ class SpoiltCheckYourAnswersController @Inject()(
             }
       }
   }
+
+  private def buildViewModel(
+                              declareSpoiltProducts: Option[Boolean],
+                              spoiltList: Option[List[SpoiltVolumeByPeriod]],
+                              request: ReturnsDataRequest[AnyContent],
+                              mode: Mode
+                            )(using HeaderCarrier, Messages): Future[SpoiltCheckYourAnswersViewModel] =
+    spoiltCheckYourAnswersService.checkYourAnswersData(spoiltList, request.enrolmentVpdId).map { data =>
+      SpoiltCheckYourAnswersViewModel(declareSpoiltProducts, spoiltList, data.obligations, request.periodKey, data.dutyRates, mode)
+    }
 
   private def redirectToNextPageWithoutAddingAnother(request: ReturnsDataRequest[AnyContent], mode: Mode)
                                                     (using HeaderCarrier): Future[Result] = {

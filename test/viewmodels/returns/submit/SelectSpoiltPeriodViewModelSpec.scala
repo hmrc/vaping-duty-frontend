@@ -19,11 +19,8 @@ package viewmodels.returns.submit
 import base.SpecBase
 import models.NormalMode
 import models.returns.SpoiltVolumeByPeriod
-import utils.ReturnsDateUtils
 
 class SelectSpoiltPeriodViewModelSpec extends SpecBase {
-
-  private val returnsDateUtils = new ReturnsDateUtils(clock)
 
   "SelectSpoiltPeriodViewModel" - {
 
@@ -38,7 +35,6 @@ class SelectSpoiltPeriodViewModelSpec extends SpecBase {
         None,
         periodKey,
         None,
-        returnsDateUtils,
         mode = NormalMode
       )
 
@@ -57,7 +53,6 @@ class SelectSpoiltPeriodViewModelSpec extends SpecBase {
         None,
         periodKey,
         None,
-        returnsDateUtils,
         mode = NormalMode
       )
 
@@ -79,7 +74,6 @@ class SelectSpoiltPeriodViewModelSpec extends SpecBase {
         None,
         periodKey,
         Some(spoiltList),
-        returnsDateUtils,
         mode = NormalMode
       )
 
@@ -95,7 +89,6 @@ class SelectSpoiltPeriodViewModelSpec extends SpecBase {
         None,
         periodKey,
         None,
-        returnsDateUtils,
         mode = NormalMode
       )
 

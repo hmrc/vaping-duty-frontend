@@ -57,14 +57,11 @@ class SelectSpoiltPeriodControllerSpec extends SpecBase {
 
         val result = route(application, request).value
 
-        val returnsDateUtils = application.injector.instanceOf[utils.ReturnsDateUtils]
-
         val vm = SelectSpoiltPeriodViewModel(
           obligationsSpanning3Years,
           None,
           periodKey,
           None,
-          returnsDateUtils,
           NormalMode
         )(messages(application))
 
@@ -92,14 +89,11 @@ class SelectSpoiltPeriodControllerSpec extends SpecBase {
 
         val result = route(application, request).value
 
-        val returnsDateUtils = application.injector.instanceOf[utils.ReturnsDateUtils]
-
         val vm = SelectSpoiltPeriodViewModel(
           obligationsSpanning3Years,
           Some(specificYear),
           periodKey,
           None,
-          returnsDateUtils,
           NormalMode
         )(messages(application))
 

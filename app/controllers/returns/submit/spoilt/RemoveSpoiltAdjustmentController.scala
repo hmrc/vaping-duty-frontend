@@ -28,6 +28,7 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.SpoiltCheckYourAnswersService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import viewmodels.returns.submit.spoilt.RemoveSpoiltAdjustmentViewModel
 import views.html.returns.submit.spoilt.RemoveSpoiltAdjustmentView
 import models.returns.ReturnsConstants
 
@@ -52,7 +53,8 @@ class RemoveSpoiltAdjustmentController @Inject()(
     implicit request =>
       withPeriodKey(ReturnsConstants.QUERY_PARAM_SPOILT_PERIOD) { spoiltPeriod =>
         spoiltCheckYourAnswersService
-          .buildRemoveViewModel(request.userAnswers.get(SpoiltVolumeByPeriodPage), spoiltPeriod, request.enrolmentVpdId)
+          .removalData(request.userAnswers.get(SpoiltVolumeByPeriodPage), spoiltPeriod, request.enrolmentVpdId)
+          .map(_.map(data => RemoveSpoiltAdjustmentViewModel(data.entry, data.obligation, data.dutyRate)))
           .map {
             case Some(vm) => Ok(view(request.periodKey, spoiltPeriod, form, vm, mode))
             case None => Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
@@ -66,7 +68,8 @@ class RemoveSpoiltAdjustmentController @Inject()(
         form.bindFromRequest().fold(
           formWithErrors =>
             spoiltCheckYourAnswersService
-              .buildRemoveViewModel(request.userAnswers.get(SpoiltVolumeByPeriodPage), spoiltPeriod, request.enrolmentVpdId)
+              .removalData(request.userAnswers.get(SpoiltVolumeByPeriodPage), spoiltPeriod, request.enrolmentVpdId)
+              .map(_.map(data => RemoveSpoiltAdjustmentViewModel(data.entry, data.obligation, data.dutyRate)))
               .map {
                 case Some(vm) => BadRequest(view(request.periodKey, spoiltPeriod, formWithErrors, vm, mode))
                 case None => Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
