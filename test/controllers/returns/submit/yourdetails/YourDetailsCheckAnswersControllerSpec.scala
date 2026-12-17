@@ -45,6 +45,8 @@ class YourDetailsCheckAnswersControllerSpec extends SpecBase with MockitoSugar {
     val mockObligationService = mock[ObligationService]
     when(mockObligationService.getObligations(any[VpdId]())(using any()))
       .thenReturn(Future.successful(Seq(openObligation(periodKey))))
+    when(mockObligationService.getObligation(any[VpdId](), any())(using any()))
+      .thenReturn(Future.successful(openObligation(periodKey)))
     mockObligationService
   }
 
@@ -68,7 +70,7 @@ class YourDetailsCheckAnswersControllerSpec extends SpecBase with MockitoSugar {
         val summaryList = YourDetailsCheckAnswersViewModel(completedAnswers, periodKey)(messages(application)).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(periodKey, summaryList, "June", "2026")(request, messages(application)).toString
+        contentAsString(result) mustEqual view(periodKey, summaryList, openObligation(periodKey))(request, messages(application)).toString
       }
     }
 

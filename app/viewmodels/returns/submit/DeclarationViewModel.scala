@@ -17,12 +17,6 @@
 package viewmodels.returns.submit
 
 import models.identifiers.PeriodKey
-import models.returns.PeriodDisplay
+import models.obligations.Obligation
 
-case class DeclarationViewModel(periodKey: PeriodKey, periodMonth: String, periodYear: String)
-
-object DeclarationViewModel {
-
-  def apply(periodKey: PeriodKey, periodDisplay: PeriodDisplay): DeclarationViewModel =
-    DeclarationViewModel(periodKey, periodDisplay.month, periodDisplay.year)
-}
+case class DeclarationViewModel(periodKey: PeriodKey, obligation: Obligation)

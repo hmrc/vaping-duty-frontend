@@ -33,8 +33,6 @@ import scala.concurrent.Future
 
 class DeclarationControllerSpec extends SpecBase with MockitoSugar {
 
-  private val JUNE = "June"
-  private val YEAR_2026 = "2026"
   private val SUBMIT_ERROR_MESSAGE = "failed"
 
   private lazy val declarationRoute = controllers.returns.submit.routes.DeclarationController.onPageLoad().url
@@ -43,7 +41,7 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
   private lazy val returnsSubmissionRecoveryRoute = controllers.returns.submit.routes.ReturnSubmissionRecoveryController.onPageLoad().url
 
 
-  private val declarationViewModel = DeclarationViewModel(periodKey, JUNE, YEAR_2026)
+  private val declarationViewModel = DeclarationViewModel(periodKey, openObligation(periodKey))
 
   private def applicationWith(mockDeclarationService: DeclarationService) =
     applicationBuilder(returnsUserAnswers = Some(returnsUserAnswers))
@@ -57,7 +55,7 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
     "onPageLoad" - {
 
       "must return OK and the correct view for a GET" in {
-        when(mockDeclarationService.buildViewModel(eqTo(vpdId), eqTo(periodKey), eqTo(returnsUserAnswers))(using any(), any()))
+        when(mockDeclarationService.buildViewModel(eqTo(vpdId), eqTo(periodKey), eqTo(returnsUserAnswers))(using any()))
           .thenReturn(Future.successful(Some(declarationViewModel)))
 
         val application = applicationWith(mockDeclarationService)
@@ -71,11 +69,12 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
 
           status(result) mustEqual OK
           contentAsString(result) mustEqual view(declarationViewModel)(request, messages(application)).toString
+          contentAsString(result) must include("Return for June 2026")
         }
       }
 
       "must redirect to Returns Submission Recovery for a GET if tasks are not completed" in {
-        when(mockDeclarationService.buildViewModel(eqTo(vpdId), eqTo(periodKey), eqTo(returnsUserAnswers))(using any(), any()))
+        when(mockDeclarationService.buildViewModel(eqTo(vpdId), eqTo(periodKey), eqTo(returnsUserAnswers))(using any()))
           .thenReturn(Future.successful(None))
 
         val application = applicationWith(mockDeclarationService)

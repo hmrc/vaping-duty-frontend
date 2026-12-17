@@ -16,6 +16,7 @@
 
 @import components.*
 @import viewmodels.returns.submit.DeclarationViewModel
+@import views.formatters.DateDisplay.*
 @import views.html.helper.CSPNonce
 
 @this(
@@ -34,7 +35,7 @@
 
     <div id="main-content">
     @formHelper(action = Call("POST", s"${controllers.returns.submit.routes.DeclarationController.onSubmit().url}?period=${vm.periodKey.value}"), Symbol("autoComplete") -> "off") {
-        @caption(messages("returns.caption", vm.periodMonth, vm.periodYear))
+        @caption(messages("returns.caption", vm.obligation.periodMonth, vm.obligation.periodYear))
         @h1(messages("returns.declaration.heading"))
 
         @p(Seq(messages("returns.declaration.bySubmitting")))

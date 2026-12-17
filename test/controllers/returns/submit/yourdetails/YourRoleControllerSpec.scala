@@ -53,6 +53,8 @@ class YourRoleControllerSpec extends SpecBase with MockitoSugar {
     val mockObligationService = mock[ObligationService]
     when(mockObligationService.getObligations(any[VpdId]())(using any()))
       .thenReturn(Future.successful(Seq(openObligation(periodKey))))
+    when(mockObligationService.getObligation(any[VpdId](), any())(using any()))
+      .thenReturn(Future.successful(openObligation(periodKey)))
     mockObligationService
   }
 
@@ -76,7 +78,7 @@ class YourRoleControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[YourRoleView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(periodKey, form, NormalMode, "June", "2026")(request, messages(application)).toString
+        contentAsString(result) mustEqual view(periodKey, form, NormalMode, openObligation(periodKey))(request, messages(application)).toString
       }
     }
 
@@ -93,7 +95,7 @@ class YourRoleControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(periodKey, form.fill(validAnswer), CheckMode, "June", "2026")(request, messages(application)).toString
+        contentAsString(result) mustEqual view(periodKey, form.fill(validAnswer), CheckMode, openObligation(periodKey))(request, messages(application)).toString
       }
     }
 
@@ -120,7 +122,7 @@ class YourRoleControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
-        verify(mockObligationService, never()).getObligations(any[VpdId]())(using any())
+        verify(mockObligationService, never()).getObligation(any[VpdId](), any())(using any())
       }
     }
 
@@ -139,7 +141,7 @@ class YourRoleControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(periodKey, boundForm, NormalMode, "June", "2026")(request, messages(application)).toString
+        contentAsString(result) mustEqual view(periodKey, boundForm, NormalMode, openObligation(periodKey))(request, messages(application)).toString
       }
     }
 
