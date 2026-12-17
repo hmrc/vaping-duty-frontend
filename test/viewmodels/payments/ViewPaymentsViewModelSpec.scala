@@ -84,13 +84,6 @@ class ViewPaymentsViewModelSpec extends SpecBase {
     dueDate = LocalDate.of(2025, 2, 25)
   )
 
-  private val testPaymentOverdueCentralAssessmentWithoutPeriod = CentralAssessmentWithoutPeriodCharge(
-    chargeReference = ChargeReference(centralAssessmentChargeReference),
-    amountDue = BigDecimal("3000.00"),
-    dueDate = LocalDate.of(2025, 2, 25),
-    status = PaymentStatus.Overdue
-  )
-
   private val testUnallocatedPayment = PaymentOnAccount(
     amount = BigDecimal("5000.00"),
     paymentDate = Some(LocalDate.of(2025, 1, 15))
@@ -237,20 +230,6 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         row(4).content.asHtml.body must include("Claim repayment")
         row(4).content.asHtml.body must include(s"""href="$repaymentUrl"""")
         row(4).content.asHtml.body must not include "Pay now"
-      }
-
-      "must show a central assessment without a period with the central assessment heading and a pay now link" in {
-        val vm  = ViewPaymentsViewModel(ViewPaymentsResponse(Seq(testPaymentOverdueCentralAssessmentWithoutPeriod), Seq.empty, Seq.empty, None), returnsDateUtils, repaymentUrl)
-        val row = vm.outstandingRows.head
-
-        row.head.content.asHtml.body mustBe "25 February 2025"
-        row(1).content.asHtml.body must include("<strong>Central assessment charge</strong>")
-        row(1).content.asHtml.body must include(centralAssessmentChargeReference)
-        row(2).content.asHtml.body mustBe centralAssessmentAmountInTable
-        row(3).content.asHtml.body must include("Overdue")
-        row(4).content.asHtml.body must include("Pay now")
-        row(4).content.asHtml.body must include(s"""href="${controllers.payments.routes.StartPaymentController.startPayment(ChargeReference(centralAssessmentChargeReference)).url}"""")
-        row(4).content.asHtml.body must not include "Manage"
       }
 
       "must keep payment description and pay now link for an outstanding payment with a positive amount" in {

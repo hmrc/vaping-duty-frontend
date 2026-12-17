@@ -66,16 +66,13 @@ class PaymentsClassifierSpec extends SpecBase {
         outstandingFor(testCentralAssessmentTransaction) mustBe Seq(testCentralAssessmentPayment)
       }
 
-      "must build a central assessment without period charge when the central assessment has no period key" in {
-        outstandingFor(testCentralAssessmentTransaction.copy(periodKey = None)) mustBe Seq(CentralAssessmentWithoutPeriodCharge(
-          testCentralAssessmentPayment.chargeReference, testCentralAssessmentPayment.amountDue, testCentralAssessmentPayment.dueDate, testCentralAssessmentPayment.status
-        ))
-      }
-
-      "must build a central assessment without period charge when the central assessment has no period from date" in {
-        outstandingFor(testCentralAssessmentTransaction.copy(periodFromDate = None)) mustBe Seq(CentralAssessmentWithoutPeriodCharge(
-          testCentralAssessmentPayment.chargeReference, testCentralAssessmentPayment.amountDue, testCentralAssessmentPayment.dueDate, testCentralAssessmentPayment.status
-        ))
+      Seq(
+        "period key"       -> testCentralAssessmentTransaction.copy(periodKey = None),
+        "period from date" -> testCentralAssessmentTransaction.copy(periodFromDate = None)
+      ).foreach { case (missingField, transaction) =>
+        s"must drop a central assessment with no $missingField" in {
+          outstandingFor(transaction) mustBe Seq.empty
+        }
       }
 
       "must build a central assessment interest charge from outstanding central assessment interest" in {

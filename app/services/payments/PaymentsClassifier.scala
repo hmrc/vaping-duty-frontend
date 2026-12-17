@@ -52,29 +52,29 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
   private def toOutstandingCharge(transaction: FinancialTransaction): Option[OutstandingCharge] =
     (transaction.chargeReference, transaction.dueDate) match {
       case (Some(chargeReference), Some(dueDate)) =>
-        Some(toCharge(transaction, chargeReference, dueDate))
+        toCharge(transaction, chargeReference, dueDate)
       case _ =>
         logger.warn(s"[PaymentsClassifier][toOutstandingCharge] Dropping outstanding ${transaction.getClass.getSimpleName} with no charge reference or due date")
         None
     }
 
-  private def toCharge(transaction: FinancialTransaction, chargeReference: ChargeReference, dueDate: LocalDate): OutstandingCharge = {
+  private def toCharge(transaction: FinancialTransaction, chargeReference: ChargeReference, dueDate: LocalDate): Option[OutstandingCharge] = {
     val amountDue = transaction.outstandingAmount
     val status    = statusOf(dueDate)
 
     transaction match {
       case _ if amountDue < 0 =>
-        RepaymentCharge(chargeReference, amountDue, dueDate)
+        Some(RepaymentCharge(chargeReference, amountDue, dueDate))
       case _: ReturnTransaction =>
-        ReturnCharge(chargeReference, amountDue, dueDate, status)
+        Some(ReturnCharge(chargeReference, amountDue, dueDate, status))
       case _: LatePaymentInterestTransaction =>
-        LatePaymentInterestCharge(chargeReference, amountDue, dueDate, status)
+        Some(LatePaymentInterestCharge(chargeReference, amountDue, dueDate, status))
       case t: CentralAssessmentTransaction =>
         toCentralAssessmentCharge(t, chargeReference, dueDate, status)
       case _: CentralAssessmentInterestTransaction =>
-        CentralAssessmentInterestCharge(chargeReference, amountDue, dueDate, status)
+        Some(CentralAssessmentInterestCharge(chargeReference, amountDue, dueDate, status))
       case _: PaymentOnAccountTransaction =>
-        PaymentOnAccountCharge(chargeReference, amountDue, dueDate, status)
+        Some(PaymentOnAccountCharge(chargeReference, amountDue, dueDate, status))
     }
   }
 
@@ -82,18 +82,19 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
   private def statusOf(dueDate: LocalDate): PaymentStatus =
     if (dueDate.isBefore(LocalDate.now(clock))) PaymentStatus.Overdue else PaymentStatus.Due
 
-  // Only a central assessment raised for a known period can be managed, as the manage page needs the missed return's period and its start date
+  // Finance always sends a central assessment with the period of the missed return, so one without it is dropped
   private def toCentralAssessmentCharge(
                                          transaction: CentralAssessmentTransaction,
                                          chargeReference: ChargeReference,
                                          dueDate: LocalDate,
                                          status: PaymentStatus
-                                       ): OutstandingCharge =
+                                       ): Option[CentralAssessmentCharge] =
     (transaction.periodKey, transaction.periodFromDate) match {
       case (Some(periodKey), Some(periodFromDate)) =>
-        CentralAssessmentCharge(chargeReference, transaction.outstandingAmount, dueDate, status, periodKey, periodFromDate)
+        Some(CentralAssessmentCharge(chargeReference, transaction.outstandingAmount, dueDate, status, periodKey, periodFromDate))
       case _ =>
-        CentralAssessmentWithoutPeriodCharge(chargeReference, transaction.outstandingAmount, dueDate, status)
+        logger.warn(s"[PaymentsClassifier][toCentralAssessmentCharge] Dropping central assessment ${chargeReference.value} with no period key or period from date")
+        None
     }
 
   private def toClearedPayment(transaction: FinancialTransaction): Option[ClearedPayment] =

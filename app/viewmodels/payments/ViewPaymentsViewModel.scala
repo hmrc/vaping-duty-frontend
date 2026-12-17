@@ -50,7 +50,7 @@ object ViewPaymentsViewModel {
   }
 
   private def buildOutstandingRow(payment: OutstandingCharge, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): Seq[TableRow] = {
-    val status = statusOf(payment)
+    val status = payment.status
 
     Seq(
       TableRow(
@@ -92,16 +92,6 @@ object ViewPaymentsViewModel {
   private def displayedDueDate(payment: OutstandingCharge): Option[LocalDate] = payment match {
     case _: RepaymentCharge => None
     case other              => Some(other.dueDate)
-  }
-
-  private def statusOf(payment: OutstandingCharge): PaymentStatus = payment match {
-    case c: ReturnCharge                         => c.status
-    case c: LatePaymentInterestCharge            => c.status
-    case c: CentralAssessmentCharge              => c.status
-    case c: CentralAssessmentWithoutPeriodCharge => c.status
-    case c: CentralAssessmentInterestCharge      => c.status
-    case c: PaymentOnAccountCharge               => c.status
-    case _: RepaymentCharge                      => PaymentStatus.NothingToPay
   }
 
   private def manageLink(payment: CentralAssessmentCharge)(implicit messages: Messages): String =
@@ -187,13 +177,12 @@ object ViewPaymentsViewModel {
     }
 
   private def descriptionMessageKey(payment: OutstandingCharge): String = payment match {
-    case _: ReturnCharge                         => "payments.viewPayments.table.description.text"
-    case _: LatePaymentInterestCharge            => "payments.viewPayments.table.description.interest"
-    case _: PaymentOnAccountCharge               => "payments.viewPayments.table.description.text"
-    case _: CentralAssessmentCharge              => "payments.viewPayments.table.description.central"
-    case _: CentralAssessmentWithoutPeriodCharge => "payments.viewPayments.table.description.central"
-    case _: CentralAssessmentInterestCharge      => "payments.viewPayments.table.description.centralInterest"
-    case _: RepaymentCharge                      => "payments.viewPayments.table.description.repayment"
+    case _: ReturnCharge                    => "payments.viewPayments.table.description.text"
+    case _: LatePaymentInterestCharge       => "payments.viewPayments.table.description.interest"
+    case _: PaymentOnAccountCharge          => "payments.viewPayments.table.description.text"
+    case _: CentralAssessmentCharge         => "payments.viewPayments.table.description.central"
+    case _: CentralAssessmentInterestCharge => "payments.viewPayments.table.description.centralInterest"
+    case _: RepaymentCharge                 => "payments.viewPayments.table.description.repayment"
   }
 
   private def statusMessageKey(status: PaymentStatus): String = status match {

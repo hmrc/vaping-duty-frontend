@@ -27,6 +27,7 @@ sealed trait OutstandingCharge {
   def chargeReference: ChargeReference
   def amountDue: BigDecimal
   def dueDate: LocalDate
+  def status: PaymentStatus
 }
 
 final case class ReturnCharge(
@@ -67,19 +68,14 @@ final case class PaymentOnAccountCharge(
                                          status: PaymentStatus
                                        ) extends OutstandingCharge
 
+// A repayment is owed to the user, so there is never anything for them to pay
 final case class RepaymentCharge(
                                   chargeReference: ChargeReference,
                                   amountDue: BigDecimal,
                                   dueDate: LocalDate
-                                ) extends OutstandingCharge
-
-// A central assessment without the period of the missed return, which cannot be managed so is paid like any other charge
-final case class CentralAssessmentWithoutPeriodCharge(
-                                                       chargeReference: ChargeReference,
-                                                       amountDue: BigDecimal,
-                                                       dueDate: LocalDate,
-                                                       status: PaymentStatus
-                                                     ) extends OutstandingCharge
+                                ) extends OutstandingCharge {
+  val status: PaymentStatus = PaymentStatus.NothingToPay
+}
 
 object ReturnCharge
 object LatePaymentInterestCharge
@@ -87,4 +83,3 @@ object CentralAssessmentCharge
 object CentralAssessmentInterestCharge
 object PaymentOnAccountCharge
 object RepaymentCharge
-object CentralAssessmentWithoutPeriodCharge
