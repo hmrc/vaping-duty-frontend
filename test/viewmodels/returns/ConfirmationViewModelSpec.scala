@@ -20,7 +20,6 @@ import base.{SpecBase, UnitSpec}
 import viewmodels.returns.submit.ConfirmationViewModel
 
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 class ConfirmationViewModelSpec extends SpecBase with UnitSpec {
 
@@ -33,35 +32,27 @@ class ConfirmationViewModelSpec extends SpecBase with UnitSpec {
     val obligation = fulfilledObligation(july2024)
     val paymentDueDate = LocalDate.of(2024, 8, 15)
 
-    "must extract and format submission date correctly" in {
-      val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)
+    "must extract the submission date from the processing date in UK time" in {
+      val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))
 
-      val expectedFormat = DateTimeFormatter.ofPattern("d MMMM yyyy")
-      val expectedDate = java.time.LocalDate.ofInstant(
-        returnsResponse.success.processingDate,
-        java.time.ZoneId.of("Europe/London")
-      ).format(expectedFormat)
-
-      vm.submissionDate mustBe expectedDate
+      vm.submissionDate mustBe LocalDate.ofInstant(returnsResponse.success.processingDate, java.time.ZoneId.of("Europe/London"))
     }
 
-    "must extract and format period month/year correctly" in {
-      val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)
+    "must hold the obligation and the payment due date" in {
+      val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))
 
-      val expectedFormat = DateTimeFormatter.ofPattern("MMMM yyyy")
-      val expectedPeriod = obligation.iCFromDate.format(expectedFormat)
-
-      vm.periodMonthYear mustBe expectedPeriod
+      vm.obligation mustBe obligation
+      vm.paymentDueDate mustBe Some(paymentDueDate)
     }
     
     "must extract total duty amount correctly" in {
-      val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)
+      val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))
 
       vm.totalDutyAmount mustBe returnsResponse.success.totalDutyDue.get.totalDue
     }
 
     "must extract and uppercase charge reference when present" in {
-      val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)
+      val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))
 
       vm.chargeReference mustBe defined
       vm.chargeReference mustBe returnsResponse.success.chargeDetails.get.chargeReference
@@ -74,7 +65,7 @@ class ConfirmationViewModelSpec extends SpecBase with UnitSpec {
         )
       )
 
-      val vm = ConfirmationViewModel(responseWithoutChargeRef, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)
+      val vm = ConfirmationViewModel(responseWithoutChargeRef, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))
 
       vm.chargeReference mustBe None
     }
@@ -87,7 +78,7 @@ class ConfirmationViewModelSpec extends SpecBase with UnitSpec {
         )
       )
 
-      val vm = ConfirmationViewModel(responseWithNegativeAmount, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)
+      val vm = ConfirmationViewModel(responseWithNegativeAmount, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))
 
       vm.totalDutyAmount mustBe negativeAmount
       vm.content.toString must include("You are owed")
@@ -98,7 +89,7 @@ class ConfirmationViewModelSpec extends SpecBase with UnitSpec {
     }
 
     "must generate correct content for positive duty amount (user owes money)" in {
-      val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)
+      val vm = ConfirmationViewModel(returnsResponse, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))
 
       vm.totalDutyAmount must be > BigDecimal(0)
       vm.content.toString must include("You must pay")
@@ -119,7 +110,7 @@ class ConfirmationViewModelSpec extends SpecBase with UnitSpec {
         )
       )
 
-      val vm = ConfirmationViewModel(responseWithChapsAmount, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)
+      val vm = ConfirmationViewModel(responseWithChapsAmount, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))
 
       vm.totalDutyAmount mustBe chapsAmount
       vm.content.toString must include("You must pay")
@@ -134,7 +125,7 @@ class ConfirmationViewModelSpec extends SpecBase with UnitSpec {
         )
       )
 
-      val vm = ConfirmationViewModel(responseWithChapsAmount, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)
+      val vm = ConfirmationViewModel(responseWithChapsAmount, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))
 
       vm.content.toString must include("You must pay by CHAPS")
       vm.content.toString must not include "direct-debit-link"
@@ -148,7 +139,7 @@ class ConfirmationViewModelSpec extends SpecBase with UnitSpec {
         )
       )
 
-      val vm = ConfirmationViewModel(responseWithBelowChapsAmount, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)
+      val vm = ConfirmationViewModel(responseWithBelowChapsAmount, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))
 
       vm.content.toString must not include "You must pay by CHAPS"
       vm.content.toString must include("direct-debit-link")
@@ -163,7 +154,7 @@ class ConfirmationViewModelSpec extends SpecBase with UnitSpec {
         )
       )
 
-      val vm = ConfirmationViewModel(responseWithZeroAmount, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate), returnsDateUtils)
+      val vm = ConfirmationViewModel(responseWithZeroAmount, obligation, btaLink, paymentLink, repaymentUrl, Some(paymentDueDate))
 
       vm.totalDutyAmount mustBe zeroAmount
       vm.content.toString must include("You have nothing to pay for this return period")

@@ -19,6 +19,7 @@ package controllers.returns.submit.adjustments
 import base.SpecBase
 import forms.returns.DeclareDutyFormProvider
 import models.NormalMode
+import models.returns.DutyRate
 import models.returns.adjustments.AdjustmentList
 import navigation.{ReturnsFakeNavigator, ReturnsNavigator}
 import org.mockito.ArgumentMatchers.any
@@ -56,16 +57,18 @@ class AdjustmentCheckYourAnswersControllerSpec extends SpecBase with MockitoSuga
         .set(AdjustmentListPage, testAdjustmentList).success.value
 
       val mockViewModel = AdjustmentCheckYourAnswersViewModel(
-        summaryCards = Seq.empty,
-        hasAdjustments = true,
+        declareAdjustment = None,
+        adjustments = Seq(adjustmentEntry.copy(period = october2027)),
+        obligations = Seq(fulfilledObligation(october2027)),
+        periodKey = periodKey,
+        dutyRates = Map(october2027 -> DutyRate(3000)),
         totalAdjustment = BigDecimal(1000),
-        formattedTotalAdjustment = "£1,000.00",
         hasAvailablePeriodsToAdd = true,
         adjustmentReasonMandatory = false,
         mode = NormalMode
       )
 
-      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any(), any()))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
         .thenReturn(Future.successful(mockViewModel))
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
@@ -92,16 +95,18 @@ class AdjustmentCheckYourAnswersControllerSpec extends SpecBase with MockitoSuga
         .set(AddAnotherAdjustmentPage, true).success.value
 
       val mockViewModel = AdjustmentCheckYourAnswersViewModel(
-        summaryCards = Seq.empty,
-        hasAdjustments = true,
+        declareAdjustment = None,
+        adjustments = Seq(adjustmentEntry.copy(period = october2027)),
+        obligations = Seq(fulfilledObligation(october2027)),
+        periodKey = periodKey,
+        dutyRates = Map(october2027 -> DutyRate(3000)),
         totalAdjustment = BigDecimal(1000),
-        formattedTotalAdjustment = "£1,000.00",
         hasAvailablePeriodsToAdd = true,
         adjustmentReasonMandatory = false,
         mode = NormalMode
       )
 
-      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any(), any()))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
         .thenReturn(Future.successful(mockViewModel))
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
@@ -126,7 +131,7 @@ class AdjustmentCheckYourAnswersControllerSpec extends SpecBase with MockitoSuga
         .set(DeclareAdjustmentPage, true).success.value
         .set(AdjustmentListPage, testAdjustmentList).success.value
 
-      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any(), any()))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
         .thenReturn(Future.failed(new RuntimeException("Service unavailable")))
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
@@ -154,16 +159,18 @@ class AdjustmentCheckYourAnswersControllerSpec extends SpecBase with MockitoSuga
       val userAnswers = returnsUserAnswers.set(AdjustmentListPage, testAdjustmentList).success.value
 
       val mockViewModel = AdjustmentCheckYourAnswersViewModel(
-        summaryCards = Seq.empty,
-        hasAdjustments = true,
+        declareAdjustment = None,
+        adjustments = Seq(adjustmentEntry.copy(period = october2027)),
+        obligations = Seq(fulfilledObligation(october2027)),
+        periodKey = periodKey,
+        dutyRates = Map(october2027 -> DutyRate(3000)),
         totalAdjustment = BigDecimal(1000),
-        formattedTotalAdjustment = "£1,000.00",
         hasAvailablePeriodsToAdd = true,
         adjustmentReasonMandatory = false,
         mode = NormalMode
       )
 
-      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any(), any()))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
         .thenReturn(Future.successful(mockViewModel))
       when(mockService.isReasonMandatory(any(), any())(using any()))
         .thenReturn(Future.successful(false))
@@ -198,16 +205,18 @@ class AdjustmentCheckYourAnswersControllerSpec extends SpecBase with MockitoSuga
         .set(DeclareAdjustmentPage, false).success.value
 
       val mockViewModel = AdjustmentCheckYourAnswersViewModel(
-        summaryCards = Seq.empty,
-        hasAdjustments = false,
+        declareAdjustment = None,
+        adjustments = Seq.empty,
+        obligations = Seq.empty,
+        periodKey = periodKey,
+        dutyRates = Map.empty,
         totalAdjustment = BigDecimal(0),
-        formattedTotalAdjustment = "£0.00",
         hasAvailablePeriodsToAdd = true,
         adjustmentReasonMandatory = false,
         mode = NormalMode
       )
 
-      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any(), any()))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
         .thenReturn(Future.successful(mockViewModel))
       when(mockService.cleanupReasonIfNotRequired(any(), any()))
         .thenReturn(Success(userAnswersWithNoAdjustments))
@@ -243,16 +252,18 @@ class AdjustmentCheckYourAnswersControllerSpec extends SpecBase with MockitoSuga
       val userAnswers = returnsUserAnswers.set(AdjustmentListPage, testAdjustmentList).success.value
 
       val mockViewModel = AdjustmentCheckYourAnswersViewModel(
-        summaryCards = Seq.empty,
-        hasAdjustments = true,
+        declareAdjustment = None,
+        adjustments = Seq(adjustmentEntry.copy(period = october2027)),
+        obligations = Seq(fulfilledObligation(october2027)),
+        periodKey = periodKey,
+        dutyRates = Map(october2027 -> DutyRate(3000)),
         totalAdjustment = BigDecimal(1000),
-        formattedTotalAdjustment = "£1,000.00",
         hasAvailablePeriodsToAdd = false,
         adjustmentReasonMandatory = false,
         mode = NormalMode
       )
 
-      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any(), any()))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
         .thenReturn(Future.successful(mockViewModel))
       when(mockService.cleanupReasonIfNotRequired(any(), any()))
         .thenReturn(Success(userAnswers))
@@ -287,16 +298,18 @@ class AdjustmentCheckYourAnswersControllerSpec extends SpecBase with MockitoSuga
       val userAnswers = returnsUserAnswers.set(AdjustmentListPage, testAdjustmentList).success.value
 
       val mockViewModel = AdjustmentCheckYourAnswersViewModel(
-        summaryCards = Seq.empty,
-        hasAdjustments = true,
+        declareAdjustment = None,
+        adjustments = Seq(adjustmentEntry.copy(period = october2027)),
+        obligations = Seq(fulfilledObligation(october2027)),
+        periodKey = periodKey,
+        dutyRates = Map(october2027 -> DutyRate(3000)),
         totalAdjustment = BigDecimal(1000),
-        formattedTotalAdjustment = "£1,000.00",
         hasAvailablePeriodsToAdd = true,
         adjustmentReasonMandatory = false,
         mode = NormalMode
       )
 
-      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any(), any()))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
         .thenReturn(Future.successful(mockViewModel))
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
@@ -321,7 +334,7 @@ class AdjustmentCheckYourAnswersControllerSpec extends SpecBase with MockitoSuga
       val testAdjustmentList = AdjustmentList(adjustments = Seq(adjustmentEntry.copy(period = october2027)))
       val userAnswers = returnsUserAnswers.set(AdjustmentListPage, testAdjustmentList).success.value
 
-      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any(), any()))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
         .thenReturn(Future.failed(new RuntimeException("Service unavailable")))
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
@@ -351,16 +364,18 @@ class AdjustmentCheckYourAnswersControllerSpec extends SpecBase with MockitoSuga
       val userAnswers = returnsUserAnswers.set(AdjustmentListPage, testAdjustmentList).success.value
 
       val mockViewModel = AdjustmentCheckYourAnswersViewModel(
-        summaryCards = Seq.empty,
-        hasAdjustments = true,
+        declareAdjustment = None,
+        adjustments = Seq(adjustmentEntry.copy(period = october2027)),
+        obligations = Seq(fulfilledObligation(october2027)),
+        periodKey = periodKey,
+        dutyRates = Map(october2027 -> DutyRate(3000)),
         totalAdjustment = BigDecimal(1000),
-        formattedTotalAdjustment = "£1,000.00",
         hasAvailablePeriodsToAdd = false,
         adjustmentReasonMandatory = true,
         mode = NormalMode
       )
 
-      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any(), any()))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
         .thenReturn(Future.successful(mockViewModel))
       when(mockService.isReasonMandatory(any(), any())(using any()))
         .thenReturn(Future.successful(true))
@@ -414,16 +429,18 @@ class AdjustmentCheckYourAnswersControllerSpec extends SpecBase with MockitoSuga
           .set(DeclareAdjustmentPage, true).success.value
 
         val mockViewModel = AdjustmentCheckYourAnswersViewModel(
-          summaryCards = Seq.empty,
-          hasAdjustments = false,
+          declareAdjustment = None,
+          adjustments = Seq.empty,
+          obligations = Seq.empty,
+          periodKey = periodKey,
+          dutyRates = Map.empty,
           totalAdjustment = BigDecimal(0),
-          formattedTotalAdjustment = "£0.00",
           hasAvailablePeriodsToAdd = true,
           adjustmentReasonMandatory = false,
           mode = NormalMode
         )
 
-        when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any(), any()))
+        when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
           .thenReturn(Future.successful(mockViewModel))
         when(mockService.isReasonMandatory(any(), any())(using any()))
           .thenReturn(Future.successful(false))
@@ -457,16 +474,18 @@ class AdjustmentCheckYourAnswersControllerSpec extends SpecBase with MockitoSuga
         .set(AdjustmentReasonPage, "old reason").success.value
 
       val mockViewModel = AdjustmentCheckYourAnswersViewModel(
-        summaryCards = Seq.empty,
-        hasAdjustments = true,
+        declareAdjustment = None,
+        adjustments = Seq(adjustmentEntry.copy(period = october2027)),
+        obligations = Seq(fulfilledObligation(october2027)),
+        periodKey = periodKey,
+        dutyRates = Map(october2027 -> DutyRate(3000)),
         totalAdjustment = BigDecimal(100),
-        formattedTotalAdjustment = "£100.00",
         hasAvailablePeriodsToAdd = false,
         adjustmentReasonMandatory = false,
         mode = NormalMode
       )
 
-      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any(), any()))
+      when(mockService.buildViewModel(any(), any(), any(), any(), any())(using any()))
         .thenReturn(Future.successful(mockViewModel))
       when(mockService.isReasonMandatory(any(), any())(using any()))
         .thenReturn(Future.successful(false))

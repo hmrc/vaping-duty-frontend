@@ -27,7 +27,6 @@ import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import services.returns.{ObligationService, ReturnsUserAnswersService}
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.BeforeYouStartViewModel
 import views.html.returns.submit.BeforeYouStartView
 
@@ -55,9 +54,7 @@ class BeforeYouStartControllerSpec extends SpecBase {
           bind[ObligationService].to(mockObligationService)
         )
         .build()
-
-      val returnsDateUtils = application.injector.instanceOf[ReturnsDateUtils]
-      val vm = BeforeYouStartViewModel(obligations, validPeriodKey, returnsDateUtils)(messages(application)).get
+      val vm = BeforeYouStartViewModel(obligations, validPeriodKey).get
 
       when(mockService.set(any())(any())).thenReturn(Future.successful(Right(HttpResponse(OK))))
       when(mockObligationService.getObligations(any())(using any())).thenReturn(Future.successful(obligations))
@@ -71,6 +68,8 @@ class BeforeYouStartControllerSpec extends SpecBase {
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(validPeriodKey, vm)(request, messages(application)).toString
+        contentAsString(result) must include("Return for October 2027")
+        contentAsString(result) must include("The deadline for completing this return is 7 November 2027.")
       }
     }
 
@@ -86,9 +85,7 @@ class BeforeYouStartControllerSpec extends SpecBase {
           bind[ObligationService].to(mockObligationService)
         )
         .build()
-
-      val returnsDateUtils = application.injector.instanceOf[ReturnsDateUtils]
-      val vm = BeforeYouStartViewModel(obligations, validPeriodKey, returnsDateUtils)(messages(application)).get
+      val vm = BeforeYouStartViewModel(obligations, validPeriodKey).get
 
       when(mockService.set(any())(any())).thenReturn(Future.successful(Right(HttpResponse(OK))))
       when(mockObligationService.getObligations(any())(using any())).thenReturn(Future.successful(obligations))

@@ -26,7 +26,6 @@ import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import services.returns.{ObligationService, ReturnsUserAnswersService}
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.TaskListPageViewModel
 import views.html.returns.submit.TaskListView
 
@@ -57,12 +56,15 @@ class TaskListControllerSpec extends SpecBase with MockitoSugar {
         val request = FakeRequest(GET, controllers.returns.submit.routes.TaskListController.onPageLoad().url)
         val result = route(application, request).value
         val view = application.injector.instanceOf[TaskListView]
-        val returnsDateUtils = application.injector.instanceOf[ReturnsDateUtils]
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(
-          TaskListPageViewModel(returnsUserAnswers, Seq(fulfilledObligation(june2026)), periodKey, returnsDateUtils)
+          TaskListPageViewModel(returnsUserAnswers, Seq(fulfilledObligation(june2026)), periodKey)
         )(request).toString
+
+        val content = contentAsString(result)
+        content must include("Return for June 2026")
+        content must include("You must submit this return on or before 7&nbsp;July&nbsp;2026.")
       }
     }
     
@@ -87,11 +89,10 @@ class TaskListControllerSpec extends SpecBase with MockitoSugar {
         val request = FakeRequest(GET, controllers.returns.submit.routes.TaskListController.onPageLoad().url)
         val result = route(application, request).value
         val view = application.injector.instanceOf[TaskListView]
-        val returnsDateUtils = application.injector.instanceOf[ReturnsDateUtils]
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(
-          TaskListPageViewModel(returnsUserAnswers, Seq(openObligation(june2026)), periodKey, returnsDateUtils)
+          TaskListPageViewModel(returnsUserAnswers, Seq(openObligation(june2026)), periodKey)
         )(request).toString
       }
     }

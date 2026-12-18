@@ -23,9 +23,7 @@ import models.identifiers.{PeriodKey, VpdId}
 import models.payments.{StartPaymentRequest, StartPaymentResponse}
 import play.api.Logging
 import play.api.http.Status.INTERNAL_SERVER_ERROR
-import play.api.i18n.Messages
 import uk.gov.hmrc.http.HeaderCarrier
-import utils.ReturnsDateUtils
 import viewmodels.payments.PayCentralAssessmentViewModel
 
 import javax.inject.Inject
@@ -33,16 +31,15 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class PayCentralAssessmentService @Inject()(
                                              financialDataService: FinancialDataService,
-                                             connector: PaymentConnector,
-                                             returnsDateUtils: ReturnsDateUtils
+                                             connector: PaymentConnector
                                            )(using ExecutionContext) extends Logging {
 
   private val START_PAYMENT_ERROR_MESSAGE = "Unable to start payment for charge reference"
 
   def buildViewModel(vpdId: VpdId, chargeReference: ChargeReference, periodKey: PeriodKey)
-                    (using HeaderCarrier, Messages): Future[Either[ErrorModel, PayCentralAssessmentViewModel]] =
+                    (using HeaderCarrier): Future[Either[ErrorModel, PayCentralAssessmentViewModel]] =
     financialDataService.getCentralAssessmentForPeriod(vpdId, chargeReference, periodKey)
-      .map(_.map(PayCentralAssessmentViewModel(_, periodKey, returnsDateUtils)))
+      .map(_.map(PayCentralAssessmentViewModel(_, periodKey)))
 
   def startPayment(
                     vpdId: VpdId,

@@ -16,6 +16,8 @@
 
 @import components.Caption
 @import models.identifiers.PeriodKey
+@import models.obligations.Obligation
+@import views.formatters.DateDisplay.*
 @import viewmodels.LabelSize
 
 @this(
@@ -27,7 +29,7 @@
     caption: Caption
 )
 
-@(periodKey: PeriodKey, form: Form[_], mode: Mode, periodMonth: String, periodYear: String)(implicit request: Request[_], messages: Messages)
+@(periodKey: PeriodKey, form: Form[_], mode: Mode, obligation: Obligation)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = title(form, messages("returns.yourDetails.role.title"))) {
 
@@ -37,7 +39,7 @@
             @govukErrorSummary(ErrorSummaryViewModel(form))
         }
 
-        @caption(messages("returns.caption", periodMonth, periodYear))
+        @caption(messages("returns.caption", obligation.periodMonth, obligation.periodYear))
 
         @govukInput(
             InputViewModel(

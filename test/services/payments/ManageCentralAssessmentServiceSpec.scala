@@ -37,13 +37,13 @@ class ManageCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEac
 
   private val mockFinancialDataService: FinancialDataService = mock[FinancialDataService]
 
-  private val service = new ManageCentralAssessmentService(mockFinancialDataService, mockReturnsUserAnswersService, mockObligationService, returnsDateUtils)
+  private val service = new ManageCentralAssessmentService(mockFinancialDataService, mockReturnsUserAnswersService, mockObligationService)
 
   private val chargeReference = testCentralAssessmentPayment.chargeReference
   private val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
   private val lookupError = ErrorModel(NOT_FOUND, "No central assessment found")
   private val expectedViewModel =
-    ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, centralAssessmentPeriodKey, returnsDateUtils)
+    ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, centralAssessmentPeriodKey)
   private val saveError = ErrorModel(INTERNAL_SERVER_ERROR, "Unexpected error setting user answers, status: 500")
   private val noOpenObligationError = ErrorModel(NOT_FOUND, s"No open obligation found for period $testCentralAssessmentPeriodKey")
   private val obligationsError = ErrorModel(INTERNAL_SERVER_ERROR, s"Unable to retrieve obligations for period $testCentralAssessmentPeriodKey")

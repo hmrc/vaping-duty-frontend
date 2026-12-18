@@ -25,9 +25,7 @@ import models.requests.returns.ReturnsDataRequest
 import models.returns.{AdjustmentsEligibility, ReturnsUserAnswers}
 import play.api.Logging
 import play.api.http.Status.INTERNAL_SERVER_ERROR
-import play.api.i18n.Messages
 import uk.gov.hmrc.http.HeaderCarrier
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.DeclarationViewModel
 
 import scala.concurrent.{ExecutionContext, Future}
@@ -37,27 +35,26 @@ class DeclarationService @Inject()(
                                     obligationService: ObligationService,
                                     cachedObligationsService: CachedObligationsService,
                                     returnsUserAnswersService: ReturnsUserAnswersService,
-                                    submitReturnService: SubmitReturnService,
-                                    returnsDateUtils: ReturnsDateUtils
+                                    submitReturnService: SubmitReturnService
                                   )(using ExecutionContext) extends Logging {
 
   private val SUBMIT_RETURN_FAILED_MESSAGE    = "[DeclarationService][submit] Failed to submit return."
   
   // Saves the live obligations in the user answers so submit does not have to wait on the Obligations API.
   def buildViewModel(vpdId: VpdId, periodKey: PeriodKey, userAnswers: ReturnsUserAnswers)
-                    (using hc: HeaderCarrier, messages: Messages): Future[Option[DeclarationViewModel]] =
+                    (using hc: HeaderCarrier): Future[Option[DeclarationViewModel]] =
   
     for {
       obligations        <- obligationService.getObligations(vpdId)
       _                  <- cachedObligationsService.saveObligations(obligations, userAnswers)
       submissionAvailable = readyToSubmit(userAnswers, obligations)
-    } yield {
-      if (submissionAvailable) {
-        Some(DeclarationViewModel(periodKey, returnsDateUtils.getPeriodDisplay(periodKey, obligations)))
-      } else {
-        None
-      }
-    }
+      viewModel          <- if (submissionAvailable) {
+                              Future.fromTry(ObligationService.requireObligation(periodKey, obligations).toTry)
+                                .map(obligation => Some(DeclarationViewModel(periodKey, obligation)))
+                            } else {
+                              Future.successful(None)
+                            }
+    } yield viewModel
 
   // Uses the obligations saved by buildViewModel, falling back to the live call if nothing has been saved.
   // On success the user answers are cleared; any failure is logged and returned as a Left.

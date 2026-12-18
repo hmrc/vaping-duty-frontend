@@ -17,6 +17,7 @@
 @import views.html.components.*
 @import viewmodels.returns.submit.TaskListPageViewModel
 @import play.twirl.api.Html
+@import views.formatters.DateDisplay.*
 
 @this(
     layout: templates.ReturnsLayout,
@@ -30,12 +31,12 @@
 @(vm:  TaskListPageViewModel)(implicit request: Request[_], messages: Messages)
 @layout(pageTitle = titleNoForm(messages("returns.taskList.title"))) {
 
-    @caption(messages("returns.taskList.caption", vm.returnPeriod, vm.year))
+    @caption(messages("returns.taskList.caption", vm.obligation.periodMonth, vm.obligation.periodYear))
     @h1(messages("returns.taskList.heading"))
 
     @* Using raw HTML here to correctly render nbsp. *@
 
-    <p class="govuk-body-l">@Html(messages("returns.taskList.bodyL", vm.dayDue, vm.dueDate, vm.dueYear.toString))</p>
+    <p class="govuk-body-l">@Html(messages("returns.taskList.bodyL", vm.obligation.iCDueDate.getDayOfMonth.toString, monthName(vm.obligation.iCDueDate.getMonth), vm.obligation.iCDueDate.getYear.toString))</p>
 
     @p(Seq(messages("returns.taskList.body")))
 

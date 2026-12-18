@@ -28,16 +28,17 @@ import uk.gov.hmrc.govukfrontend.views.html.components.{GovukInsetText, GovukWar
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.insettext.InsetText
 import uk.gov.hmrc.govukfrontend.views.viewmodels.warningtext.WarningText
-import utils.{CssConstants, CurrencyFormatter, ReturnsDateUtils}
+import utils.{CssConstants, CurrencyFormatter}
+import views.formatters.DateDisplay.*
 import views.html.components.{Heading2, Link, ListWithLinks, Paragraph}
 
 import java.time.{LocalDate, ZoneId}
 
 case class ConfirmationViewModel(
-                                  submissionDate: String,
-                                  periodMonthYear: String,
+                                  submissionDate: LocalDate,
+                                  obligation: Obligation,
                                   totalDutyAmount: BigDecimal,
-                                  paymentDueDate: Option[String],
+                                  paymentDueDate: Option[LocalDate],
                                   chargeReference: Option[ChargeReference],
                                   content: Html,
                                   btaLink: String,
@@ -55,8 +56,7 @@ object ConfirmationViewModel extends CurrencyFormatter {
     btaLink: String,
     paymentLink: String,
     repaymentUrl: String,
-    paymentDueDate: Option[LocalDate],
-    returnsDateUtils: ReturnsDateUtils
+    paymentDueDate: Option[LocalDate]
   )(implicit messages: Messages): ConfirmationViewModel = {
 
     val totalDutyDue = returnsResponse.success.totalDutyDue.fold(BigDecimal("0"))(_.totalDue)
@@ -69,17 +69,13 @@ object ConfirmationViewModel extends CurrencyFormatter {
       ZONE_ID
     )
 
-    val dueDate = paymentDueDate.map(date => returnsDateUtils.formatDayMonthYear(date))
-
-    val periodMonthYearFormatted = s"${returnsDateUtils.getMonthMessage(obligation.iCFromDate.getMonth)} ${obligation.iCFromDate.getYear}"
-
     new ConfirmationViewModel(
-      submissionDate = returnsDateUtils.formatDayMonthYear(submissionDate),
-      periodMonthYear = periodMonthYearFormatted,
+      submissionDate = submissionDate,
+      obligation = obligation,
       totalDutyAmount = totalDutyDue,
-      paymentDueDate = dueDate,
+      paymentDueDate = paymentDueDate,
       chargeReference = chargeReference,
-      content = getContent(totalDutyDue, dueDate, btaLink, paymentLink, repaymentUrl),
+      content = getContent(totalDutyDue, paymentDueDate.map(_.dayMonthYear), btaLink, paymentLink, repaymentUrl),
       btaLink = btaLink,
       paymentLink = paymentLink,
       periodKey = PeriodKey(obligation.periodKey)

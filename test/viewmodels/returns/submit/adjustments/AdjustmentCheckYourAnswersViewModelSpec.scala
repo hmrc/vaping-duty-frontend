@@ -43,8 +43,7 @@ class AdjustmentCheckYourAnswersViewModelSpec extends SpecBase {
         Some(adjustmentList),
         obligations,
         periodKey,
-        dutyRatesMap,
-        returnsDateUtils
+        dutyRatesMap
       )
 
       vm.hasAdjustments mustBe true
@@ -66,8 +65,7 @@ class AdjustmentCheckYourAnswersViewModelSpec extends SpecBase {
         Some(adjustmentList),
         obligations,
         periodKey,
-        dutyRatesMap,
-        returnsDateUtils
+        dutyRatesMap
       )
 
       val expectedHref = controllers.returns.submit.adjustments.routes.RemoveAdjustmentController.onPageLoad(models.NormalMode).url +
@@ -91,8 +89,7 @@ class AdjustmentCheckYourAnswersViewModelSpec extends SpecBase {
         Some(adjustmentList),
         obligations,
         periodKey,
-        dutyRatesMap,
-        returnsDateUtils
+        dutyRatesMap
       )
 
       vm.totalAdjustment mustBe BigDecimal("3000.00")
@@ -113,8 +110,7 @@ class AdjustmentCheckYourAnswersViewModelSpec extends SpecBase {
         Some(adjustmentList),
         obligations,
         periodKey,
-        dutyRatesMap,
-        returnsDateUtils
+        dutyRatesMap
       )
 
       vm.totalAdjustment mustBe BigDecimal("-3000.00")
@@ -134,8 +130,7 @@ class AdjustmentCheckYourAnswersViewModelSpec extends SpecBase {
         Some(AdjustmentList(Seq(adjustment))),
         obligations,
         periodKey,
-        dutyRatesMap,
-        returnsDateUtils
+        dutyRatesMap
       )
 
       val volumeRow = vm.summaryCards.head.rows.find(_.key.content == Text("Total millilitres of under-declared products")).value
@@ -150,8 +145,7 @@ class AdjustmentCheckYourAnswersViewModelSpec extends SpecBase {
         None,
         obligations,
         periodKey,
-        dutyRatesMap,
-        returnsDateUtils
+        dutyRatesMap
       )
 
       vm.hasAdjustments mustBe false
@@ -174,8 +168,7 @@ class AdjustmentCheckYourAnswersViewModelSpec extends SpecBase {
         Some(adjustmentList),
         obligations,
         periodKey,
-        oneRatePerMl,
-        returnsDateUtils
+        oneRatePerMl
       )
 
       vm.adjustmentReasonMandatory mustBe true
@@ -194,8 +187,7 @@ class AdjustmentCheckYourAnswersViewModelSpec extends SpecBase {
         Some(adjustmentList),
         obligations,
         periodKey,
-        oneRatePerMl,
-        returnsDateUtils
+        oneRatePerMl
       )
 
       vm.adjustmentReasonMandatory mustBe false

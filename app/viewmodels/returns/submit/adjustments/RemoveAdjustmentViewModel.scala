@@ -17,23 +17,5 @@
 package viewmodels.returns.submit.adjustments
 
 import models.obligations.Obligation
-import models.returns.PeriodDisplay
-import models.returns.adjustments.AdjustmentEntry
-import play.api.i18n.Messages
-import utils.ReturnsDateUtils
 
-case class RemoveAdjustmentViewModel(periodDisplay: PeriodDisplay)
-
-object RemoveAdjustmentViewModel {
-
-  def apply(
-             entry: AdjustmentEntry,
-             obligations: Seq[Obligation],
-             returnsDateUtils: ReturnsDateUtils
-           )(implicit messages: Messages): RemoveAdjustmentViewModel = {
-
-    val periodDisplay = returnsDateUtils.getPeriodDisplay(entry.period, obligations)
-
-    RemoveAdjustmentViewModel(periodDisplay)
-  }
-}
+case class RemoveAdjustmentViewModel(obligation: Obligation)

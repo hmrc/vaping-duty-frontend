@@ -17,16 +17,10 @@
 package models.payments
 
 import models.{Enumerable, WithName}
-import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.Aliases.Text
-import uk.gov.hmrc.govukfrontend.views.viewmodels.radios.RadioItem
 
 sealed trait ManageCentralAssessment
 
 object ManageCentralAssessment extends Enumerable.Implicits {
-
-  private val MESSAGE_KEY_PREFIX = "payments.manageCentralAssessment"
-  private val RADIO_ID_PREFIX = "value_"
 
   case object SubmitReturn extends WithName("submitReturn") with ManageCentralAssessment
   case object PayCharge extends WithName("payCharge") with ManageCentralAssessment
@@ -34,15 +28,6 @@ object ManageCentralAssessment extends Enumerable.Implicits {
   val values: Seq[ManageCentralAssessment] = Seq(
     SubmitReturn, PayCharge
   )
-
-  def options(using messages: Messages): Seq[RadioItem] = values.zipWithIndex.map {
-    case (value, index) =>
-      RadioItem(
-        content = Text(messages(s"$MESSAGE_KEY_PREFIX.${value.toString}")),
-        value   = Some(value.toString),
-        id      = Some(s"$RADIO_ID_PREFIX$index")
-      )
-  }
 
   given enumerable: Enumerable[ManageCentralAssessment] =
     Enumerable(values.map(v => v.toString -> v)*)

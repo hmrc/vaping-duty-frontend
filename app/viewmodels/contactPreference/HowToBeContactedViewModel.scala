@@ -20,6 +20,7 @@ import models.contactPreference.PaperlessPreference.{Email, Post}
 import models.contactPreference.{HowToBeContacted, PaperlessPreference, PreferenceUserAnswers}
 import play.api.i18n.Messages
 import play.twirl.api.Html
+import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.radios.RadioItem
 
 case class HowToBeContactedViewModel(content: Html, radioItems: Seq[RadioItem])
@@ -44,7 +45,7 @@ object HowToBeContactedViewModel {
                                           emailOrPost          = emailSuffix,
                                           emailOrPostalAddress = emailPreference
                                           ),
-          radioItems  = HowToBeContacted.options(emailPreferenceKey)
+          radioItems  = options(emailPreferenceKey)
         )
       case Post =>
 
@@ -58,10 +59,19 @@ object HowToBeContactedViewModel {
                                           emailOrPost          = postalSuffix,
                                           emailOrPostalAddress = postalPreference
                                           ),
-          radioItems  = HowToBeContacted.options(postalPreferenceKey)
+          radioItems  = options(postalPreferenceKey)
         )
     }
   }
+
+  private def options(contactPreferenceKey: String)(implicit messages: Messages): Seq[RadioItem] =
+    HowToBeContacted.values.zipWithIndex.map { case (value, index) =>
+      RadioItem(
+        content = Text(messages(s"contactPreference.howToBeContacted.$contactPreferenceKey.${value.toString}")),
+        value   = Some(value.toString),
+        id      = Some(s"value_$index")
+      )
+    }
 
   private def buildViewModel(content: String, radioItems: Seq[RadioItem]) = {
     HowToBeContactedViewModel(content = Html(content), radioItems = radioItems)

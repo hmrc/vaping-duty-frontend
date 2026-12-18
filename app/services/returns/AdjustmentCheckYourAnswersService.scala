@@ -23,9 +23,7 @@ import models.returns.adjustments.{AdjustmentDutyCalculator, AdjustmentList}
 import models.returns.{DutyRate, ReturnsUserAnswers}
 import models.{Mode, NormalMode}
 import pages.returns.adjustments.{AdjustmentListPage, AdjustmentReasonPage, DeclareAdjustmentPage}
-import play.api.i18n.Messages
 import uk.gov.hmrc.http.HeaderCarrier
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.adjustments.{AdjustmentCheckYourAnswersViewModel, RemoveAdjustmentViewModel}
 
 import scala.concurrent.{ExecutionContext, Future}
@@ -35,7 +33,6 @@ import scala.util.Try
 class AdjustmentCheckYourAnswersService @Inject()(
                                                    obligationService: ObligationService,
                                                    dutyRateService: DutyRateService,
-                                                   returnsDateUtils: ReturnsDateUtils,
                                                    sessionRepository: ReturnsUserAnswersService
                                                  )(using ExecutionContext) {
 
@@ -45,7 +42,7 @@ class AdjustmentCheckYourAnswersService @Inject()(
                       periodKey: PeriodKey,
                       vpdId: VpdId,
                       mode: Mode = NormalMode
-                    )(using HeaderCarrier, Messages): Future[AdjustmentCheckYourAnswersViewModel] = {
+                    )(using HeaderCarrier): Future[AdjustmentCheckYourAnswersViewModel] = {
     obligationService.getObligations(vpdId).map { obligations =>
       val dutyRatesMap = getDutyRatesForAdjustments(adjustmentList, obligations)
       AdjustmentCheckYourAnswersViewModel(
@@ -54,7 +51,6 @@ class AdjustmentCheckYourAnswersService @Inject()(
         obligations,
         periodKey,
         dutyRatesMap,
-        returnsDateUtils,
         mode
       )
     }
@@ -64,12 +60,12 @@ class AdjustmentCheckYourAnswersService @Inject()(
                             adjustmentList: Option[AdjustmentList],
                             adjustmentPeriod: PeriodKey,
                             vpdId: VpdId
-                          )(using HeaderCarrier, Messages): Future[Option[RemoveAdjustmentViewModel]] =
+                          )(using HeaderCarrier): Future[Option[RemoveAdjustmentViewModel]] =
     obligationService.getObligations(vpdId).map { obligations =>
       for {
-        entry      <- adjustmentList.map(_.adjustments).getOrElse(Seq.empty).find(_.period == adjustmentPeriod)
-        if obligations.exists(_.periodKey == adjustmentPeriod.toString)
-      } yield RemoveAdjustmentViewModel(entry, obligations, returnsDateUtils)
+        _          <- adjustmentList.map(_.adjustments).getOrElse(Seq.empty).find(_.period == adjustmentPeriod)
+        obligation <- ObligationService.findObligation(adjustmentPeriod, obligations)
+      } yield RemoveAdjustmentViewModel(obligation)
     }
 
   def handleRemoval(

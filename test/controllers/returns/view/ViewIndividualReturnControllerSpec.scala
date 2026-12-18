@@ -27,10 +27,12 @@ import play.api.inject
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import services.returns.ObligationService
-import utils.ReturnsDateUtils
 import viewmodels.returns.view.ViewIndividualReturnViewModel
 import views.html.returns.view.ViewIndividualReturnView
 
+import views.formatters.DateDisplay.*
+
+import java.time.{Instant, LocalDate, ZoneId}
 import scala.concurrent.Future
 
 class ViewIndividualReturnControllerSpec extends SpecBase {
@@ -63,14 +65,14 @@ class ViewIndividualReturnControllerSpec extends SpecBase {
         val request = FakeRequest(GET, routes.ViewIndividualReturnController.onPageLoad(periodKey).url)
 
         val result = route(application, request).value
-
-        val returnsDateUtils = application.injector.instanceOf[ReturnsDateUtils]
-        val vm = ViewIndividualReturnViewModel(createReturnDisplayResponse(), obligations, returnsDateUtils)(using messages(application))
+        val vm = ViewIndividualReturnViewModel(createReturnDisplayResponse(), obligations)(using messages(application))
 
         val view = application.injector.instanceOf[ViewIndividualReturnView]
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(vm, btaLink)(request, messages(application)).toString
+        contentAsString(result) must include("June 2026")
+        contentAsString(result) must include(LocalDate.ofInstant(Instant.now(clock), ZoneId.systemDefault()).dayMonthYear(using messages(application)))
       }
     }
 
@@ -107,9 +109,7 @@ class ViewIndividualReturnControllerSpec extends SpecBase {
         val request = FakeRequest(GET, routes.ViewIndividualReturnController.onPageLoad(periodKey).url)
 
         val result = route(application, request).value
-
-        val returnsDateUtils = application.injector.instanceOf[ReturnsDateUtils]
-        val vm = ViewIndividualReturnViewModel(returnDataWithoutRegularReturn, obligations, returnsDateUtils)(using messages(application))
+        val vm = ViewIndividualReturnViewModel(returnDataWithoutRegularReturn, obligations)(using messages(application))
 
         val view = application.injector.instanceOf[ViewIndividualReturnView]
 

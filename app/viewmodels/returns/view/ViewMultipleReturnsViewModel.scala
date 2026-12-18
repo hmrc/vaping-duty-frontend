@@ -23,9 +23,9 @@ import uk.gov.hmrc.govukfrontend.views.Aliases.PaginationItem
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.tag.Tag
 import uk.gov.hmrc.govukfrontend.views.viewmodels.tasklist.*
-import utils.ReturnsDateUtils
+import views.formatters.DateDisplay.*
 
-import java.time.{LocalDate, Month}
+import java.time.LocalDate
 
 final case class ViewMultipleReturnsViewModel(
                                                outstandingReturnsSection: OutstandingReturnsSection,
@@ -39,7 +39,7 @@ object ViewMultipleReturnsViewModel {
   private val TAG_CLASS_BLUE = "govuk-tag--blue"
   private val TAG_CLASS_RED = "govuk-tag--red"
 
-  def apply(obligations: Seq[Obligation], currentYear: Int, now: LocalDate, returnsDateUtils: ReturnsDateUtils)
+  def apply(obligations: Seq[Obligation], currentYear: Int, now: LocalDate)
            (implicit messages: Messages): ViewMultipleReturnsViewModel = {
 
     val (outstandingObligations, fulfilledObligations) =
@@ -48,7 +48,7 @@ object ViewMultipleReturnsViewModel {
     val outstandingItems =
       outstandingObligations
         .sortBy(_.iCFromDate)(Ordering[LocalDate].reverse)
-        .map(item => createOutstandingTaskListItem(item, now, returnsDateUtils))
+        .map(item => createOutstandingTaskListItem(item, now))
 
     val outstandingSection = OutstandingReturnsSection(
       items = outstandingItems,
@@ -77,7 +77,7 @@ object ViewMultipleReturnsViewModel {
     val completedSection = CompletedReturnsSection(
       year = currentYear.toString,
       items = completedByYear.get(currentYear)
-        .map(_.sortBy(_.iCFromDate)(Ordering[LocalDate].reverse).map(createCompletedTaskListItem(_, returnsDateUtils)))
+        .map(_.sortBy(_.iCFromDate)(Ordering[LocalDate].reverse).map(createCompletedTaskListItem(_)))
         .getOrElse(Seq.empty),
       showEmptyMessage = completedByYear.get(currentYear).isEmpty,
       shouldShowItems = completedByYear.get(currentYear).nonEmpty
@@ -91,12 +91,9 @@ object ViewMultipleReturnsViewModel {
     )
   }
 
-  private def createOutstandingTaskListItem(obligation: Obligation, now: LocalDate, returnsDateUtils: ReturnsDateUtils)
+  private def createOutstandingTaskListItem(obligation: Obligation, now: LocalDate)
                                            (implicit messages: Messages): TaskListItem = {
-
-    val month = Month.of(obligation.iCFromDate.getMonthValue)
-    val year = obligation.iCFromDate.getYear
-    val monthDisplay = s"${returnsDateUtils.getMonthMessage(month)} $year"
+    val monthDisplay = obligation.periodMonthYear
     val isOverdue = obligation.iCDueDate.isBefore(now)
 
     val status = if (isOverdue) {
@@ -119,11 +116,9 @@ object ViewMultipleReturnsViewModel {
     )
   }
 
-  private def createCompletedTaskListItem(obligation: Obligation, returnsDateUtils: ReturnsDateUtils)
+  private def createCompletedTaskListItem(obligation: Obligation)
                                          (implicit messages: Messages): TaskListItem = {
-
-    val month = Month.of(obligation.iCFromDate.getMonthValue)
-    val monthDisplay = returnsDateUtils.getMonthMessage(month)
+    val monthDisplay = obligation.periodMonth
 
     TaskListItem(
       title = TaskListItemTitle(content = Text(monthDisplay)),

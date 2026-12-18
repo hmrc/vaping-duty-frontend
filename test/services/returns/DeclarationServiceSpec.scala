@@ -37,8 +37,6 @@ import scala.concurrent.Future
 
 class DeclarationServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfterEach {
 
-  private val JUNE = "June"
-  private val YEAR_2026 = "2026"
   private val FAILURE_MESSAGE = "boom"
 
   private val mockSubmitReturnService: SubmitReturnService = mock[SubmitReturnService]
@@ -48,8 +46,7 @@ class DeclarationServiceSpec extends SpecBase with MockitoSugar with BeforeAndAf
     mockObligationService,
     mockCachedObligationsService,
     mockReturnsUserAnswersService,
-    mockSubmitReturnService,
-    returnsDateUtils
+    mockSubmitReturnService
   )
 
   private val openObligations: Seq[Obligation] = Seq(openObligation(periodKey))
@@ -100,7 +97,7 @@ class DeclarationServiceSpec extends SpecBase with MockitoSugar with BeforeAndAf
           .success
           .value
 
-        service.buildViewModel(vpdId, periodKey, completedAnswers).futureValue mustBe Some(DeclarationViewModel(periodKey, JUNE, YEAR_2026))
+        service.buildViewModel(vpdId, periodKey, completedAnswers).futureValue mustBe Some(DeclarationViewModel(periodKey, openObligation(periodKey)))
       }
 
       "must return None when answers are not completed for the period" in {

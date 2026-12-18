@@ -18,40 +18,33 @@ package viewmodels.returns.submit
 
 import base.SpecBase
 import models.obligations.Obligation
-import utils.ReturnsDateUtils
 
 class TaskListPageViewModelSpec extends SpecBase {
-
-  private val app = applicationBuilder(returnsUserAnswers = Some(returnsUserAnswers)).build()
-  private implicit val returnsDateUtils: ReturnsDateUtils = app.injector.instanceOf[ReturnsDateUtils]
 
   "TaskListPageViewModel" - {
 
     "must create a view model successfully when matching obligation exists" in {
       val obligations = Seq(openObligation(june2026))
 
-      val result = TaskListPageViewModel(returnsUserAnswers, obligations, june2026, returnsDateUtils)
+      val result = TaskListPageViewModel(returnsUserAnswers, obligations, june2026)
 
-      result.returnPeriod must not be empty
-      result.year must not be empty
-      result.dueDate must not be empty
+      result.obligation mustBe openObligation(june2026)
+      result.periodKey mustBe june2026
     }
 
-    "must create a view model successfully when multiple obligations exist with matching period key" in {
+    "must select the obligation matching the period key when several obligations exist" in {
       val obligations = Seq(openObligation(june2026), openObligation(july2026))
 
-      val result = TaskListPageViewModel(returnsUserAnswers, obligations, june2026, returnsDateUtils)
+      val result = TaskListPageViewModel(returnsUserAnswers, obligations, june2026)
 
-      result.returnPeriod must not be empty
-      result.year must not be empty
-      result.dueDate must not be empty
+      result.obligation mustBe openObligation(june2026)
     }
 
     "must throw IllegalStateException when no matching obligation exists" in {
       val obligations = Seq(openObligation(july2026))
 
       val exception = intercept[IllegalStateException] {
-        TaskListPageViewModel(returnsUserAnswers, obligations, june2026, returnsDateUtils)
+        TaskListPageViewModel(returnsUserAnswers, obligations, june2026)
       }
 
       exception.getMessage must include(s"No obligation found for period key: ${june2026.value}")
@@ -61,7 +54,7 @@ class TaskListPageViewModelSpec extends SpecBase {
       val obligations = Seq.empty[Obligation]
 
       val exception = intercept[IllegalStateException] {
-        TaskListPageViewModel(returnsUserAnswers, obligations, june2026, returnsDateUtils)
+        TaskListPageViewModel(returnsUserAnswers, obligations, june2026)
       }
 
       exception.getMessage must include(s"No obligation found for period key: ${june2026.value}")

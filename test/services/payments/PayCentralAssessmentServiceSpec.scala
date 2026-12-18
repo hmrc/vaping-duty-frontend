@@ -35,12 +35,12 @@ class PayCentralAssessmentServiceSpec extends SpecBase with BeforeAndAfterEach {
   private val mockFinancialDataService: FinancialDataService = mock[FinancialDataService]
   private val mockPaymentConnector: PaymentConnector = mock[PaymentConnector]
 
-  private val service = new PayCentralAssessmentService(mockFinancialDataService, mockPaymentConnector, returnsDateUtils)
+  private val service = new PayCentralAssessmentService(mockFinancialDataService, mockPaymentConnector)
 
   private val chargeReference = testCentralAssessmentPayment.chargeReference
   private val centralAssessmentPeriodKey = PeriodKey(testCentralAssessmentPeriodKey)
   private val lookupError = ErrorModel(NOT_FOUND, "No central assessment found")
-  private val expectedViewModel = PayCentralAssessmentViewModel(testCentralAssessmentForPeriod, centralAssessmentPeriodKey, returnsDateUtils)
+  private val expectedViewModel = PayCentralAssessmentViewModel(testCentralAssessmentForPeriod, centralAssessmentPeriodKey)
   private val centralAssessmentAmountDue = testCentralAssessmentForPeriod.payment.amountDue
   private val returnUrl = "http://localhost:9000/vaping-duty/view-payments"
   private val backUrl = "http://localhost:9000/vaping-duty/pay-central-assessment"

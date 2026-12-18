@@ -17,6 +17,7 @@
 @import utils.CssConstants.boldFontWeight
 @import components._
 @import viewmodels.returns.submit.ConfirmationViewModel
+@import views.formatters.DateDisplay.*
 
 @this(
         layout: templates.ReturnsLayout,
@@ -49,7 +50,7 @@
     }
 
     @p(Seq(
-        Text(messages("returns.confirmation.p.submitted", vm.submissionDate, vm.periodMonthYear))
+        Text(messages("returns.confirmation.p.submitted", vm.submissionDate.dayMonthYear, vm.obligation.periodMonthYear))
     ))
 
     @dynamicContent

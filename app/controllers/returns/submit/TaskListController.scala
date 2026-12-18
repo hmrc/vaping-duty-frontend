@@ -23,7 +23,6 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.returns.{ObligationService, TaskListPreparationService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.ReturnsDateUtils
 import viewmodels.returns.submit.TaskListPageViewModel
 import views.html.returns.submit.TaskListView
 
@@ -38,7 +37,6 @@ class TaskListController @Inject()(
                                     requireData: ReturnsDataRequiredAction,
                                     obligationService: ObligationService,
                                     preparationService: TaskListPreparationService,
-                                    returnsDateUtils: ReturnsDateUtils,
                                     val controllerComponents: MessagesControllerComponents,
                                     view: TaskListView
                                   )(using ExecutionContext) extends FrontendBaseController with I18nSupport {
@@ -54,7 +52,7 @@ class TaskListController @Inject()(
           obligations,
           request.periodKey
         ).map { updatedAnswers =>
-          Ok(view(TaskListPageViewModel(updatedAnswers, obligations, request.periodKey, returnsDateUtils)))
+          Ok(view(TaskListPageViewModel(updatedAnswers, obligations, request.periodKey)))
         }
       }
   }

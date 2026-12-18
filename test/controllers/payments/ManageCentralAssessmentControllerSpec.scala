@@ -65,13 +65,13 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
     testCentralAssessmentReturnsUserAnswers.set(ManageCentralAssessmentPage, ManageCentralAssessment.SubmitReturn).success.value
 
   private val viewModel: ManageCentralAssessmentViewModel =
-    ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, requestPeriodKey, returnsDateUtils)
+    ManageCentralAssessmentViewModel(testCentralAssessmentForPeriod, requestPeriodKey)
 
   private def mockServiceReturning(
                                     viewModelResult: Future[Either[ErrorModel, ManageCentralAssessmentViewModel]]
                                   ): ManageCentralAssessmentService = {
     val mockService: ManageCentralAssessmentService = mock[ManageCentralAssessmentService]
-    when(mockService.buildViewModel(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(requestPeriodKey))(using any(), any()))
+    when(mockService.buildViewModel(eqTo(vpdId), eqChargeReference(chargeReference), eqTo(requestPeriodKey))(using any()))
       .thenReturn(viewModelResult)
     mockService
   }
@@ -101,6 +101,8 @@ class ManageCentralAssessmentControllerSpec extends SpecBase {
 
           status(result) mustEqual OK
           contentAsString(result) mustEqual view(form, viewModel)(request, messages(application)).toString
+          contentAsString(result) must include("November 2026")
+          contentAsString(result) must include("£10,000.98")
         }
       }
 

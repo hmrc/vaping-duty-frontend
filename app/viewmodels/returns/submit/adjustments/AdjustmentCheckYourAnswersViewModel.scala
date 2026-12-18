@@ -24,19 +24,32 @@ import models.returns.adjustments.{AdjustmentDutyCalculator, AdjustmentEntry, Ad
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
-import utils.{CurrencyFormatter, ReturnsDateUtils}
+import services.returns.ObligationService
+import utils.CurrencyFormatter
 import viewmodels.returns.submit.PeriodSelectionHelper
 import viewmodels.returns.VolumeFormatter.formatMl
+import views.formatters.DateDisplay.*
 
 case class AdjustmentCheckYourAnswersViewModel(
-                                                summaryCards: Seq[AdjustmentSummaryCard],
-                                                hasAdjustments: Boolean,
+                                                declareAdjustment: Option[Boolean],
+                                                adjustments: Seq[AdjustmentEntry],
+                                                obligations: Seq[Obligation],
+                                                periodKey: PeriodKey,
+                                                dutyRates: Map[PeriodKey, DutyRate],
                                                 totalAdjustment: BigDecimal,
-                                                formattedTotalAdjustment: String,
                                                 hasAvailablePeriodsToAdd: Boolean,
                                                 adjustmentReasonMandatory: Boolean,
                                                 mode: Mode
-                                              )
+                                              ) {
+
+  def hasAdjustments: Boolean = adjustments.nonEmpty
+
+  def formattedTotalAdjustment: String = CurrencyFormatter.currencyFormatWithLeadingSign(totalAdjustment)
+
+  // Rendered by the view, in the user's language
+  def summaryCards(using Messages): Seq[AdjustmentSummaryCard] =
+    AdjustmentCheckYourAnswersViewModel.summaryCards(this)
+}
 
 object AdjustmentCheckYourAnswersViewModel {
 
@@ -46,37 +59,36 @@ object AdjustmentCheckYourAnswersViewModel {
              obligations: Seq[Obligation],
              periodKey: PeriodKey,
              dutyRates: Map[PeriodKey, DutyRate],
-             returnsDateUtils: ReturnsDateUtils,
              mode: Mode = NormalMode
-           )(implicit messages: Messages): AdjustmentCheckYourAnswersViewModel = {
+           ): AdjustmentCheckYourAnswersViewModel = {
 
     val adjustments = adjustmentList.map(_.adjustments).getOrElse(Seq.empty)
-
-    val summaryCards = declareAdjustment match {
-      case Some(false) =>
-        Seq(buildNoAdjustmentCard(periodKey, mode))
-      case Some(true) if adjustments.isEmpty =>
-        Seq.empty
-      case _ =>
-        adjustments.reverse.map { adjustment =>
-          buildSummaryCard(adjustment, obligations, periodKey, dutyRates, returnsDateUtils, mode)
-        }
-    }
-
-    val hasAvailablePeriodsToAdd = calculateAvailablePeriods(obligations, periodKey, adjustmentList).nonEmpty
-
-    val totals = AdjustmentDutyCalculator.totals(adjustments, dutyRates)
+    val totals      = AdjustmentDutyCalculator.totals(adjustments, dutyRates)
 
     AdjustmentCheckYourAnswersViewModel(
-      summaryCards = summaryCards,
-      hasAdjustments = adjustments.nonEmpty,
-      totalAdjustment = totals.netAdjustment,
-      formattedTotalAdjustment = CurrencyFormatter.currencyFormatWithLeadingSign(totals.netAdjustment),
-      hasAvailablePeriodsToAdd = hasAvailablePeriodsToAdd,
+      declareAdjustment         = declareAdjustment,
+      adjustments               = adjustments,
+      obligations               = obligations,
+      periodKey                 = periodKey,
+      dutyRates                 = dutyRates,
+      totalAdjustment           = totals.netAdjustment,
+      hasAvailablePeriodsToAdd  = calculateAvailablePeriods(obligations, periodKey, adjustmentList).nonEmpty,
       adjustmentReasonMandatory = totals.reasonMandatory,
-      mode = mode
+      mode                      = mode
     )
   }
+
+  private def summaryCards(vm: AdjustmentCheckYourAnswersViewModel)(using messages: Messages): Seq[AdjustmentSummaryCard] =
+    vm.declareAdjustment match {
+      case Some(false) =>
+        Seq(buildNoAdjustmentCard(vm.periodKey, vm.mode))
+      case Some(true) if vm.adjustments.isEmpty =>
+        Seq.empty
+      case _ =>
+        vm.adjustments.reverse.map { adjustment =>
+          buildSummaryCard(adjustment, vm.obligations, vm.periodKey, vm.dutyRates, vm.mode)
+        }
+    }
 
   private def calculateAvailablePeriods(
                                          obligations: Seq[Obligation],
@@ -106,11 +118,10 @@ object AdjustmentCheckYourAnswersViewModel {
                                 obligations: Seq[Obligation],
                                 currentPeriodKey: PeriodKey,
                                 dutyRates: Map[PeriodKey, DutyRate],
-                                returnsDateUtils: ReturnsDateUtils,
                                 mode: Mode
                               )(implicit messages: Messages): AdjustmentSummaryCard = {
 
-    val periodDisplay = formatPeriod(adjustment.period, obligations, returnsDateUtils)
+    val periodDisplay = cardTitle(adjustment.period, obligations)
     val dutyAmount = dutyRates.get(adjustment.period).map(_.calculateDuty(adjustment.volumeInMl)).getOrElse(BigDecimal(0))
 
     val rows = Seq(
@@ -230,8 +241,9 @@ object AdjustmentCheckYourAnswersViewModel {
     )
   }
 
-  private def formatPeriod(periodKey: PeriodKey, obligations: Seq[Obligation], returnsDateUtils: ReturnsDateUtils)(implicit messages: Messages): String = {
-    returnsDateUtils.formatPeriodDisplay(periodKey, obligations)
-  }
+  // scalafix:off DisableSyntax.throw
+  private def cardTitle(periodKey: PeriodKey, obligations: Seq[Obligation])(implicit messages: Messages): String =
+    ObligationService.requireObligation(periodKey, obligations).fold(throw _, _.periodMonthYear)
+  // scalafix:on DisableSyntax.throw
 
 }

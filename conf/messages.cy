@@ -288,7 +288,6 @@ returns.spoiltCheckYourAnswers.volume.change.hidden = cyfanswm mililitrau o gynh
 returns.removeSpoiltAdjustment.title = A ydych am ddileu’ch cynhyrchion sydd wedi’u difetha ar gyfer mis {0} {1}?
 returns.removeSpoiltAdjustment.caption = Cynhyrchion fepio sydd wedi’u difetha
 returns.removeSpoiltAdjustment.question = A ydych am ddileu’ch cynhyrchion sydd wedi’u difetha ar gyfer mis {0} {1}?
-returns.removeSpoiltAdjustment.month = Mis
 returns.spoiltVolumeByPeriod.hint = Cyfanswm mililitrau o gynhyrchion fepio sydd wedi’u difetha
 
 returns.declareDutySuspense.title = Cynhyrchion fepio gorffenedig a ddaeth i law neu a symudwyd o dan ohiriad tollau
@@ -588,7 +587,6 @@ returns.adjustmentCheckYourAnswers.volume.change.hidden.overDeclared = cyfanswm 
 returns.removeAdjustment.title = A ydych am ddileu’ch addasiad ar gyfer mis {0} {1}?
 returns.removeAdjustment.caption = Addasiadau wedi’u gor-ddatgan neu wedi’u tan-ddatgan
 returns.removeAdjustment.question = A ydych am ddileu’ch addasiad ar gyfer mis {0} {1}?
-returns.removeAdjustment.month = Mis
 
 returns.adjustmentReason.title = Pam wnaethoch chi wneud yr addasiadau hyn?
 returns.adjustmentReason.heading = Pam wnaethoch chi wneud yr addasiadau hyn?

@@ -76,6 +76,7 @@ class RemoveSpoiltAdjustmentControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
+        contentAsString(result) must include("Do you want to remove your October 2027 spoilt products?")
       }
     }
 
