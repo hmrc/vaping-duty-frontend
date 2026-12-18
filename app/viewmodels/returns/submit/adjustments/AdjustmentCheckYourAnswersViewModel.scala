@@ -26,7 +26,7 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.{CurrencyFormatter, ReturnsDateUtils}
 import viewmodels.returns.submit.PeriodSelectionHelper
-import viewmodels.returns.VolumeFormatter
+import viewmodels.returns.VolumeFormatter.formatMl
 
 case class AdjustmentCheckYourAnswersViewModel(
                                                 summaryCards: Seq[AdjustmentSummaryCard],
@@ -202,7 +202,7 @@ object AdjustmentCheckYourAnswersViewModel {
 
     SummaryListRow(
       key = Key(content = Text(volumeKey)),
-      value = Value(content = Text(VolumeFormatter.formatVolume(volume))),
+      value = Value(content = Text(formatMl(volume))),
       actions = Some(Actions(items = Seq(
         ActionItem(
           href = buildAdjustmentUrl(

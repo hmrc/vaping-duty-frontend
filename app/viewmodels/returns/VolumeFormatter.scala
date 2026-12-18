@@ -22,13 +22,11 @@ import java.util.Locale
 
 object VolumeFormatter {
 
-  def formatNumber(volume: BigDecimal): String = {
+  def formatMl(volumeInMl: BigDecimal): String = {
     val formatter = NumberFormat.getInstance(Locale.UK)
     formatter.setMinimumFractionDigits(0)
     formatter.setMaximumFractionDigits(1)
     formatter.setRoundingMode(RoundingMode.DOWN)
-    formatter.format(volume.bigDecimal)
+    s"${formatter.format(volumeInMl.bigDecimal)} ml"
   }
-
-  def formatVolume(volume: BigDecimal): String = s"${formatNumber(volume)} ml"
 }

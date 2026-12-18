@@ -25,7 +25,7 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.{CurrencyFormatter, ReturnsDateUtils}
 import viewmodels.returns.submit.PeriodSelectionHelper
-import viewmodels.returns.VolumeFormatter
+import viewmodels.returns.VolumeFormatter.formatMl
 
 case class SpoiltCheckYourAnswersViewModel(
                                             summaryCards: Seq[SpoiltSummaryCard],
@@ -177,7 +177,7 @@ object SpoiltCheckYourAnswersViewModel {
                             )(implicit messages: Messages): SummaryListRow = {
     SummaryListRow(
       key = Key(content = Text(messages("returns.spoiltCheckYourAnswers.volume"))),
-      value = Value(content = Text(VolumeFormatter.formatVolume(volume))),
+      value = Value(content = Text(formatMl(volume))),
       actions = Some(Actions(items = Seq(
         ActionItem(
           href = buildSpoiltUrl(

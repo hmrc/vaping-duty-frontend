@@ -25,7 +25,7 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{SummaryList, SummaryListRow}
 import viewmodels.checkAnswers.ReturnsSummary
 import viewmodels.govuk.summarylist.*
-import viewmodels.returns.VolumeFormatter.formatVolume
+import viewmodels.returns.VolumeFormatter.formatMl
 import viewmodels.implicits.*
 
 case class DeclareDutyCheckAnswersViewModel(
@@ -54,7 +54,7 @@ object DeclareDutyCheckAnswersViewModel {
           DeclareDutyCheckAnswersViewModel(
             heading = messages("returns.declareDutyCheckAnswers.heading", ReturnsSummary.currencyFormat(dutyAmount)),
             periodDisplay = periodDisplay,
-            volumeFormatted = Some(formatVolume(volumeInMl)),
+            volumeFormatted = Some(formatMl(volumeInMl)),
             dutyDue = ReturnsSummary.currencyFormat(dutyAmount),
             summaryList = buildSummaryListWithDuty(declareDuty, volumeInMl, dutyAmount, periodKey, mode)
           )
@@ -112,7 +112,7 @@ object DeclareDutyCheckAnswersViewModel {
                             (implicit messages: Messages): SummaryListRow = {
     SummaryListRowViewModel(
       key = "returns.declareDutyCheckAnswers.volume",
-      value = ValueViewModel(Text(formatVolume(volumeInMl))),
+      value = ValueViewModel(Text(formatMl(volumeInMl))),
       actions = Seq(
         ActionItemViewModel(
           "site.change",

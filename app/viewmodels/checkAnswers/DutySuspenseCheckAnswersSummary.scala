@@ -26,7 +26,7 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{SummaryList, SummaryListRow}
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
-import viewmodels.returns.VolumeFormatter
+import viewmodels.returns.VolumeFormatter.formatMl
 
 object DutySuspenseCheckAnswersSummary {
 
@@ -46,8 +46,8 @@ object DutySuspenseCheckAnswersSummary {
          |${messages("returns.dutySuspenseCheckAnswers.productMoved")}""".stripMargin)
     
     val valueHtml = Html(
-      s"""${VolumeFormatter.formatVolume(volumes.volumeReceived)}<br>
-         |${VolumeFormatter.formatVolume(volumes.volumeMoved)}""".stripMargin
+      s"""${formatMl(volumes.volumeReceived)}<br>
+         |${formatMl(volumes.volumeMoved)}""".stripMargin
     )
 
     SummaryListRowViewModel(

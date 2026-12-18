@@ -23,7 +23,7 @@ import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.{CssConstants, CurrencyFormatter, ReturnsDateUtils}
-import viewmodels.returns.VolumeFormatter
+import viewmodels.returns.VolumeFormatter.formatMl
 
 final case class AdjustmentsSectionBuilder(
   overDeclaration: Option[OverDeclaration],
@@ -73,7 +73,7 @@ final case class AdjustmentsSectionBuilder(
             ),
             SummaryListRow(
               key = Key(content = Text(messages("viewIndividualReturn.adjustments.amountUnderDeclared"))),
-              value = Value(content = Text(messages("viewIndividualReturn.millilitres", VolumeFormatter.formatNumber(ConvertToMl(firstItem.amountUnderDeclared).toMl))))
+              value = Value(content = Text(formatMl(ConvertToMl(firstItem.amountUnderDeclared).toMl)))
             ),
             SummaryListRow(
               key = Key(content = Text(messages("viewIndividualReturn.adjustments.dutyDue"))),
@@ -91,7 +91,7 @@ final case class AdjustmentsSectionBuilder(
             ),
             SummaryListRow(
               key = Key(content = Text(messages("viewIndividualReturn.adjustments.amountOverDeclared"))),
-              value = Value(content = Text(messages("viewIndividualReturn.millilitres", VolumeFormatter.formatNumber(ConvertToMl(firstItem.amountOverDeclared).toMl))))
+              value = Value(content = Text(formatMl(ConvertToMl(firstItem.amountOverDeclared).toMl)))
             ),
             SummaryListRow(
               key = Key(content = Text(messages("viewIndividualReturn.adjustments.dutyDue"))),
@@ -110,7 +110,7 @@ final case class AdjustmentsSectionBuilder(
               ),
               SummaryListRow(
                 key = Key(content = Text(messages("viewIndividualReturn.adjustments.amountUnderDeclared"))),
-                value = Value(content = Text(messages("viewIndividualReturn.millilitres", VolumeFormatter.formatNumber(ConvertToMl(item.amountUnderDeclared).toMl))))
+                value = Value(content = Text(formatMl(ConvertToMl(item.amountUnderDeclared).toMl)))
               ),
               SummaryListRow(
                 key = Key(content = Text(messages("viewIndividualReturn.adjustments.dutyDue"))),
@@ -133,7 +133,7 @@ final case class AdjustmentsSectionBuilder(
               ),
               SummaryListRow(
                 key = Key(content = Text(messages("viewIndividualReturn.adjustments.amountOverDeclared"))),
-                value = Value(content = Text(messages("viewIndividualReturn.millilitres", VolumeFormatter.formatNumber(ConvertToMl(item.amountOverDeclared).toMl))))
+                value = Value(content = Text(formatMl(ConvertToMl(item.amountOverDeclared).toMl)))
               ),
               SummaryListRow(
                 key = Key(content = Text(messages("viewIndividualReturn.adjustments.dutyDue"))),
@@ -151,7 +151,7 @@ final case class AdjustmentsSectionBuilder(
               ),
               SummaryListRow(
                 key = Key(content = Text(messages("viewIndividualReturn.adjustments.amountOverDeclared"))),
-                value = Value(content = Text(messages("viewIndividualReturn.millilitres", VolumeFormatter.formatNumber(ConvertToMl(item.amountOverDeclared).toMl))))
+                value = Value(content = Text(formatMl(ConvertToMl(item.amountOverDeclared).toMl)))
               ),
               SummaryListRow(
                 key = Key(content = Text(messages("viewIndividualReturn.adjustments.dutyDue"))),

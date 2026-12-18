@@ -23,7 +23,7 @@ import models.returns.view.*
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.{CurrencyFormatter, ReturnsDateUtils}
-import viewmodels.returns.VolumeFormatter
+import viewmodels.returns.VolumeFormatter.formatMl
 
 import java.time.{Instant, LocalDate, LocalDateTime, ZoneId}
 
@@ -73,7 +73,7 @@ object ViewIndividualReturnViewModel extends CurrencyFormatter {
     val (amountProduced, dutyDueAmount) = vapingProducts match {
       case Some(vp) if vp.returns.nonEmpty =>
         val regularReturn = vp.returns.head
-        (Some(VolumeFormatter.formatNumber(ConvertToMl(regularReturn.amountProducedLiquid).toMl)), Some(currencyFormatInTable(regularReturn.dutyDue)))
+        (Some(formatMl(ConvertToMl(regularReturn.amountProducedLiquid).toMl)), Some(currencyFormatInTable(regularReturn.dutyDue)))
       case _ =>
         (None, None)
     }

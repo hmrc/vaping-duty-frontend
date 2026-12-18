@@ -21,38 +21,32 @@ import org.scalatest.matchers.must.Matchers
 
 class VolumeFormatterSpec extends AnyFreeSpec with Matchers {
 
-  "VolumeFormatter.formatVolume" - {
+  "VolumeFormatter.formatMl" - {
 
     "must not add a comma to numbers of 999 or less" in {
-      VolumeFormatter.formatVolume(BigDecimal("0")) mustBe "0 ml"
-      VolumeFormatter.formatVolume(BigDecimal("999")) mustBe "999 ml"
+      VolumeFormatter.formatMl(BigDecimal("0")) mustBe "0 ml"
+      VolumeFormatter.formatMl(BigDecimal("999")) mustBe "999 ml"
     }
 
     "must keep a single non-zero decimal place" in {
-      VolumeFormatter.formatVolume(BigDecimal("999.9")) mustBe "999.9 ml"
+      VolumeFormatter.formatMl(BigDecimal("999.9")) mustBe "999.9 ml"
     }
 
     "must add commas to numbers over 999" in {
-      VolumeFormatter.formatVolume(BigDecimal("1000")) mustBe "1,000 ml"
-      VolumeFormatter.formatVolume(BigDecimal("12345")) mustBe "12,345 ml"
-      VolumeFormatter.formatVolume(BigDecimal("1000000")) mustBe "1,000,000 ml"
+      VolumeFormatter.formatMl(BigDecimal("1000")) mustBe "1,000 ml"
+      VolumeFormatter.formatMl(BigDecimal("12345")) mustBe "12,345 ml"
+      VolumeFormatter.formatMl(BigDecimal("1000000")) mustBe "1,000,000 ml"
     }
 
     "must drop trailing zero decimals" in {
-      VolumeFormatter.formatVolume(BigDecimal("100.0")) mustBe "100 ml"
-      VolumeFormatter.formatVolume(BigDecimal("1000.00")) mustBe "1,000 ml"
+      VolumeFormatter.formatMl(BigDecimal("100.0")) mustBe "100 ml"
+      VolumeFormatter.formatMl(BigDecimal("1000.00")) mustBe "1,000 ml"
     }
 
     "must truncate extra decimal places rather than round" in {
-      VolumeFormatter.formatVolume(BigDecimal("1234.56")) mustBe "1,234.5 ml"
-      VolumeFormatter.formatVolume(BigDecimal("999.99")) mustBe "999.9 ml"
+      VolumeFormatter.formatMl(BigDecimal("1234.56")) mustBe "1,234.5 ml"
+      VolumeFormatter.formatMl(BigDecimal("999.99")) mustBe "999.9 ml"
     }
   }
 
-  "VolumeFormatter.formatNumber" - {
-
-    "must format without the ml suffix" in {
-      VolumeFormatter.formatNumber(BigDecimal("1000000")) mustBe "1,000,000"
-    }
-  }
 }

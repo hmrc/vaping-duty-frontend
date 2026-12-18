@@ -25,7 +25,7 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{ActionItem, SummaryList, SummaryListRow}
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
-import viewmodels.returns.VolumeFormatter
+import viewmodels.returns.VolumeFormatter.formatMl
 
 case class DutySuspenseCheckAnswersViewModel(
   heading: String,
@@ -82,7 +82,7 @@ object DutySuspenseCheckAnswersViewModel {
                                      (implicit messages: Messages): SummaryListRow = {
     SummaryListRowViewModel(
       key = "returns.dutySuspenseCheckAnswers.productReceived",
-      value = ValueViewModel(Text(VolumeFormatter.formatVolume(volumes.volumeReceived))),
+      value = ValueViewModel(Text(formatMl(volumes.volumeReceived))),
       actions = Seq.empty
     )
   }
@@ -91,7 +91,7 @@ object DutySuspenseCheckAnswersViewModel {
                                   (implicit messages: Messages): SummaryListRow = {
     SummaryListRowViewModel(
       key = "returns.dutySuspenseCheckAnswers.productMoved",
-      value = ValueViewModel(Text(VolumeFormatter.formatVolume(volumes.volumeMoved))),
+      value = ValueViewModel(Text(formatMl(volumes.volumeMoved))),
       actions = Seq.empty
     )
   }

@@ -99,7 +99,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
 
       result.chargeReference mustBe Some(ChargeReference("XVC123456789012"))
       result.hasVapingProductsDeclaration mustBe true
-      result.amountProducedLiquid mustBe Some("1,000,000")
+      result.amountProducedLiquid mustBe Some("1,000,000 ml")
       result.dutyDue mustBe Some("£3,150.00")
       result.totalDutySpoiltProducts mustBe "-£100.00"
       result.monthYear mustBe "June 2026"
@@ -159,7 +159,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
       val result = ViewIndividualReturnViewModel(responseWithDeclaration, Seq(fulfilledObligation(june2026)), returnsDateUtils)
 
       result.hasVapingProductsDeclaration mustBe true
-      result.amountProducedLiquid mustBe Some("2,000,000")
+      result.amountProducedLiquid mustBe Some("2,000,000 ml")
       result.dutyDue mustBe Some("£1,000.00")
     }
   }
