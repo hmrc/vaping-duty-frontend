@@ -29,25 +29,28 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
   private val VPD_CONTRACT_OBJECT_TYPE = "ZVPD"
 
   def classify(response: FinancialTransactionsResponse): ViewPaymentsResponse = {
-    val (paymentsOnAccount, charges) = response.transactions.partition(isVpdPaymentOnAccount)
+    val paymentsOnAccount = response.transactions.collect { case t: PaymentOnAccountTransaction => t }
+    val charges           = response.transactions.collect { case t: ChargeTransaction => t }
 
     ViewPaymentsResponse(
       outstanding         = charges.filter(_.outstandingAmount != 0).flatMap(toOutstandingCharge),
-      paymentOnAccount    = paymentsOnAccount.collect { case t: PaymentOnAccountTransaction => toPaymentOnAccount(t) },
-      cleared             = charges.filter(_.clearedAmount > 0).flatMap(toClearedPayment),
+      paymentOnAccount    = paymentsOnAccount.filter(isVpdPaymentOnAccount).map(toPaymentOnAccount),
+      cleared             = charges.filter(_.clearedAmount > 0).filter(hasChargeReference),
       totalAccountBalance = response.totalAccountBalance
     )
   }
 
-  private def isVpdPaymentOnAccount(transaction: FinancialTransaction): Boolean = transaction match {
-    case t: PaymentOnAccountTransaction => t.contractObjectType.contains(VPD_CONTRACT_OBJECT_TYPE)
-    case _                              => false
-  }
+  // Finance only requests VPD data, so a payment on account on another contract object is not expected
+  private def isVpdPaymentOnAccount(transaction: PaymentOnAccountTransaction): Boolean =
+    transaction.contractObjectType.contains(VPD_CONTRACT_OBJECT_TYPE) || {
+      logger.warn("[PaymentsClassifier][isVpdPaymentOnAccount] Dropping payment on account that is not on the VPD contract object")
+      false
+    }
 
   private def toPaymentOnAccount(transaction: PaymentOnAccountTransaction): PaymentOnAccount =
     PaymentOnAccount(amount = transaction.totalAmount.abs, paymentDate = transaction.postingDate)
 
-  private def toOutstandingCharge(transaction: FinancialTransaction): Option[OutstandingCharge] =
+  private def toOutstandingCharge(transaction: ChargeTransaction): Option[OutstandingCharge] =
     (transaction.chargeReference, transaction.dueDate) match {
       case (Some(chargeReference), Some(dueDate)) =>
         toCharge(transaction, chargeReference, dueDate)
@@ -56,7 +59,7 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
         None
     }
 
-  private def toCharge(transaction: FinancialTransaction, chargeReference: ChargeReference, dueDate: LocalDate): Option[OutstandingCharge] = {
+  private def toCharge(transaction: ChargeTransaction, chargeReference: ChargeReference, dueDate: LocalDate): Option[OutstandingCharge] = {
     val amountDue = transaction.outstandingAmount
     val status    = statusOf(dueDate)
 
@@ -71,8 +74,6 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
         toCentralAssessmentCharge(t, chargeReference, dueDate, status)
       case _: CentralAssessmentInterestTransaction =>
         Some(CentralAssessmentInterestCharge(chargeReference, amountDue, dueDate, status))
-      case _: PaymentOnAccountTransaction =>
-        Some(PaymentOnAccountCharge(chargeReference, amountDue, dueDate, status))
     }
   }
 
@@ -93,9 +94,10 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
         None
     }
 
-  private def toClearedPayment(transaction: FinancialTransaction): Option[ClearedPayment] =
-    transaction.chargeReference.map(ClearedPayment(_, transaction.clearedAmount, transaction.clearedDate)).orElse {
-      logger.warn(s"[PaymentsClassifier][toClearedPayment] Dropping cleared ${transaction.getClass.getSimpleName} with no charge reference")
-      None
+  // A cleared row shows its charge reference, so a cleared transaction without one cannot be shown
+  private def hasChargeReference(transaction: ChargeTransaction): Boolean =
+    transaction.chargeReference.isDefined || {
+      logger.warn(s"[PaymentsClassifier][hasChargeReference] Dropping cleared ${transaction.getClass.getSimpleName} with no charge reference")
+      false
     }
 }

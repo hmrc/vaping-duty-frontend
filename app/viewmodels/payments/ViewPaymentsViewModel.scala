@@ -17,6 +17,7 @@
 package viewmodels.payments
 
 import controllers.payments.routes
+import models.ChargeReference
 import models.payments.*
 import models.returns.ReturnsConstants
 import play.api.i18n.Messages
@@ -37,6 +38,12 @@ final case class ViewPaymentsViewModel(
 object ViewPaymentsViewModel {
   private val govukTag = GovukTag()
 
+  private val RETURN_DESCRIPTION_KEY           = "payments.viewPayments.table.description.return"
+  private val INTEREST_DESCRIPTION_KEY         = "payments.viewPayments.table.description.interest"
+  private val CENTRAL_DESCRIPTION_KEY          = "payments.viewPayments.table.description.central"
+  private val CENTRAL_INTEREST_DESCRIPTION_KEY = "payments.viewPayments.table.description.centralInterest"
+  private val REPAYMENT_DESCRIPTION_KEY        = "payments.viewPayments.table.description.repayment"
+
   def apply(payments: ViewPaymentsResponse, returnsDateUtils: ReturnsDateUtils, repaymentUrl: String)(implicit messages: Messages): ViewPaymentsViewModel = {
     val totalOwed = payments.totalAccountBalance.getOrElse(BigDecimal(0))
 
@@ -45,7 +52,7 @@ object ViewPaymentsViewModel {
       hasOutstandingBalance = totalOwed > 0,
       outstandingRows = payments.outstanding.map(buildOutstandingRow(_, returnsDateUtils, repaymentUrl)),
       paymentOnAccountRows = payments.paymentOnAccount.map(buildPaymentOnAccountRow(_, returnsDateUtils, repaymentUrl)),
-      clearedRows = payments.cleared.map(buildClearedRow(_, returnsDateUtils))
+      clearedRows = payments.cleared.flatMap(t => t.chargeReference.map(buildClearedRow(t, _, returnsDateUtils)))
     )
   }
 
@@ -154,18 +161,19 @@ object ViewPaymentsViewModel {
       )
     )
 
-  private def buildClearedRow(payment: ClearedPayment, returnsDateUtils: ReturnsDateUtils)(implicit messages: Messages): Seq[TableRow] =
+  private def buildClearedRow(transaction: ChargeTransaction, chargeReference: ChargeReference, returnsDateUtils: ReturnsDateUtils)
+                             (implicit messages: Messages): Seq[TableRow] =
     Seq(
       TableRow(
-        content = Text(formatDateWithTranslatedMonth(payment.clearedDate, returnsDateUtils))
+        content = Text(formatDateWithTranslatedMonth(transaction.clearedDate, returnsDateUtils))
       ),
       TableRow(
         content = HtmlContent(
-          s"""<strong>${messages("payments.viewPayments.cleared.description.text")}</strong><br>${messages("payments.viewPayments.table.chargeReference")}: ${payment.chargeReference}"""
+          s"""<strong>${messages(clearedDescriptionMessageKey(transaction))}</strong><br>${messages("payments.viewPayments.table.chargeReference")}: $chargeReference"""
         )
       ),
       TableRow(
-        content = Text(CurrencyFormatter.currencyFormatInTable(payment.amountPaid)),
+        content = Text(CurrencyFormatter.currencyFormatInTable(transaction.clearedAmount)),
         classes = CssConstants.tableCellNumeric
       )
     )
@@ -177,12 +185,18 @@ object ViewPaymentsViewModel {
     }
 
   private def descriptionMessageKey(payment: OutstandingCharge): String = payment match {
-    case _: ReturnCharge                    => "payments.viewPayments.table.description.return"
-    case _: LatePaymentInterestCharge       => "payments.viewPayments.table.description.interest"
-    case _: PaymentOnAccountCharge          => "payments.viewPayments.table.description.text"
-    case _: CentralAssessmentCharge         => "payments.viewPayments.table.description.central"
-    case _: CentralAssessmentInterestCharge => "payments.viewPayments.table.description.centralInterest"
-    case _: RepaymentCharge                 => "payments.viewPayments.table.description.repayment"
+    case _: ReturnCharge                    => RETURN_DESCRIPTION_KEY
+    case _: LatePaymentInterestCharge       => INTEREST_DESCRIPTION_KEY
+    case _: CentralAssessmentCharge         => CENTRAL_DESCRIPTION_KEY
+    case _: CentralAssessmentInterestCharge => CENTRAL_INTEREST_DESCRIPTION_KEY
+    case _: RepaymentCharge                 => REPAYMENT_DESCRIPTION_KEY
+  }
+
+  private def clearedDescriptionMessageKey(transaction: ChargeTransaction): String = transaction match {
+    case _: ReturnTransaction                    => RETURN_DESCRIPTION_KEY
+    case _: LatePaymentInterestTransaction       => INTEREST_DESCRIPTION_KEY
+    case _: CentralAssessmentTransaction         => CENTRAL_DESCRIPTION_KEY
+    case _: CentralAssessmentInterestTransaction => CENTRAL_INTEREST_DESCRIPTION_KEY
   }
 
   private def statusMessageKey(status: PaymentStatus): String = status match {

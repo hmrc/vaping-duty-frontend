@@ -16,11 +16,10 @@
 
 package models.payments
 
-// The payments shown on the view-payments page, classified from the finance transactions by PaymentsClassifier
 final case class ViewPaymentsResponse(
                                        outstanding: Seq[OutstandingCharge],
                                        paymentOnAccount: Seq[PaymentOnAccount],
-                                       cleared: Seq[ClearedPayment],
+                                       cleared: Seq[ChargeTransaction],
                                        totalAccountBalance: Option[BigDecimal]
                                      )
 

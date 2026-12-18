@@ -395,25 +395,13 @@ trait TestData extends ObligationsBuilders {
     totalAccountBalance = testTotalAccountBalance
   )
 
-  val testClearedPayment: ClearedPayment = ClearedPayment(
-    chargeReference = ChargeReference("VPD38270541980"),
-    amountPaid = BigDecimal("750.00"),
-    clearedDate = Some(LocalDate.parse("2026-10-09"))
-  )
-
   val testPaymentOnAccount: PaymentOnAccount = PaymentOnAccount(
     amount = BigDecimal("150.00"),
     paymentDate = Some(LocalDate.parse("2026-10-18"))
   )
 
-  val testPaymentsResponse: ViewPaymentsResponse = ViewPaymentsResponse(
-    outstanding = Seq(testOutstandingPayment),
-    paymentOnAccount = Seq(testPaymentOnAccount),
-    cleared = Seq(testClearedPayment),
-    totalAccountBalance = testTotalAccountBalance
-  )
-
-  // Finance transactions that PaymentsClassifier turns into testPaymentsResponse
+  // Finance transactions that PaymentsClassifier turns into testPaymentsResponse.
+  // Defined before testPaymentsResponse, which uses the cleared transaction directly.
   val testOutstandingReturnTransaction: ReturnTransaction = ReturnTransaction(
     chargeReference = Some(testOutstandingPayment.chargeReference),
     outstandingAmount = testOutstandingPayment.amountDue,
@@ -425,10 +413,17 @@ trait TestData extends ObligationsBuilders {
   )
 
   val testClearedReturnTransaction: ReturnTransaction = testOutstandingReturnTransaction.copy(
-    chargeReference = Some(testClearedPayment.chargeReference),
+    chargeReference = Some(ChargeReference("VPD38270541980")),
     outstandingAmount = BigDecimal("0"),
-    clearedAmount = testClearedPayment.amountPaid,
-    clearedDate = testClearedPayment.clearedDate
+    clearedAmount = BigDecimal("750.00"),
+    clearedDate = Some(LocalDate.parse("2026-10-09"))
+  )
+
+  val testPaymentsResponse: ViewPaymentsResponse = ViewPaymentsResponse(
+    outstanding = Seq(testOutstandingPayment),
+    paymentOnAccount = Seq(testPaymentOnAccount),
+    cleared = Seq(testClearedReturnTransaction),
+    totalAccountBalance = testTotalAccountBalance
   )
 
   val testPaymentOnAccountTransaction: PaymentOnAccountTransaction = PaymentOnAccountTransaction(

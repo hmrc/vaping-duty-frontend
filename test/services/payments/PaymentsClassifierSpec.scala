@@ -80,15 +80,20 @@ class PaymentsClassifierSpec extends SpecBase {
           Seq(CentralAssessmentInterestCharge(chargeReference, t.outstandingAmount, dueDate, status))
       }
 
-      "must build a payment on account charge from an outstanding payment on account that is not on the VPD contract object" in {
+      "must drop a payment on account that is not on the VPD contract object, as finance only sends VPD data" in {
         val transaction = testPaymentOnAccountTransaction.copy(
-          chargeReference = t.chargeReference, outstandingAmount = t.outstandingAmount, dueDate = t.dueDate, contractObjectType = Some(NON_VPD_CONTRACT)
+          chargeReference = t.chargeReference,
+          outstandingAmount = t.outstandingAmount,
+          clearedAmount = partClearedAmount,
+          dueDate = t.dueDate,
+          contractObjectType = Some(NON_VPD_CONTRACT)
         )
 
         val result = classified(transaction)
 
-        result.outstanding mustBe Seq(PaymentOnAccountCharge(chargeReference, t.outstandingAmount, dueDate, status))
+        result.outstanding mustBe empty
         result.paymentOnAccount mustBe empty
+        result.cleared mustBe empty
       }
 
       "must build a repayment charge from any outstanding charge with a negative amount" in {
@@ -139,8 +144,25 @@ class PaymentsClassifierSpec extends SpecBase {
     }
 
     "for cleared payments" - {
-      "must build a cleared payment from a transaction with a cleared amount" in {
-        classified(testClearedReturnTransaction).cleared mustBe Seq(testClearedPayment)
+      "must keep a transaction with a cleared amount as a cleared payment" in {
+        classified(testClearedReturnTransaction).cleared mustBe Seq(testClearedReturnTransaction)
+      }
+
+      "must keep a cleared transaction with no due date, as a cleared row does not show one" in {
+        val noDueDate = testClearedReturnTransaction.copy(dueDate = None)
+
+        classified(noDueDate).cleared mustBe Seq(noDueDate)
+      }
+
+      "must keep a cleared central assessment with no period, as a cleared row does not show one" in {
+        val noPeriod = testCentralAssessmentTransaction.copy(
+          outstandingAmount = BigDecimal("0"),
+          clearedAmount = partClearedAmount,
+          periodKey = None,
+          periodFromDate = None
+        )
+
+        classified(noPeriod).cleared mustBe Seq(noPeriod)
       }
 
       "must show a part paid charge as both outstanding and cleared" in {
@@ -153,7 +175,7 @@ class PaymentsClassifierSpec extends SpecBase {
         val result = classified(partPaid)
 
         result.outstanding mustBe Seq(testCentralAssessmentPayment.copy(amountDue = partOutstandingAmount))
-        result.cleared mustBe Seq(ClearedPayment(testCentralAssessmentPayment.chargeReference, partClearedAmount, Some(LocalDate.parse("2026-12-01"))))
+        result.cleared mustBe Seq(partPaid)
       }
 
       "must drop a cleared payment with no charge reference" in {

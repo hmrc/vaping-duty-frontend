@@ -29,6 +29,9 @@ sealed trait FinancialTransaction {
   def dueDate: Option[LocalDate]
 }
 
+// A transaction for a charge the user owes or has paid - every transaction except a payment on account
+sealed trait ChargeTransaction extends FinancialTransaction
+
 final case class ReturnTransaction(
                                     chargeReference: Option[ChargeReference],
                                     outstandingAmount: BigDecimal,
@@ -37,7 +40,7 @@ final case class ReturnTransaction(
                                     dueDate: Option[LocalDate],
                                     periodKey: Option[String],
                                     periodFromDate: Option[LocalDate]
-                                  ) extends FinancialTransaction
+                                  ) extends ChargeTransaction
 
 final case class LatePaymentInterestTransaction(
                                                  chargeReference: Option[ChargeReference],
@@ -45,7 +48,7 @@ final case class LatePaymentInterestTransaction(
                                                  clearedAmount: BigDecimal,
                                                  clearedDate: Option[LocalDate],
                                                  dueDate: Option[LocalDate]
-                                               ) extends FinancialTransaction
+                                               ) extends ChargeTransaction
 
 final case class CentralAssessmentTransaction(
                                                chargeReference: Option[ChargeReference],
@@ -55,7 +58,7 @@ final case class CentralAssessmentTransaction(
                                                dueDate: Option[LocalDate],
                                                periodKey: Option[String],
                                                periodFromDate: Option[LocalDate]
-                                             ) extends FinancialTransaction
+                                             ) extends ChargeTransaction
 
 final case class CentralAssessmentInterestTransaction(
                                                        chargeReference: Option[ChargeReference],
@@ -63,7 +66,7 @@ final case class CentralAssessmentInterestTransaction(
                                                        clearedAmount: BigDecimal,
                                                        clearedDate: Option[LocalDate],
                                                        dueDate: Option[LocalDate]
-                                                     ) extends FinancialTransaction
+                                                     ) extends ChargeTransaction
 
 final case class PaymentOnAccountTransaction(
                                               chargeReference: Option[ChargeReference],

@@ -61,13 +61,6 @@ final case class CentralAssessmentInterestCharge(
                                                   status: PaymentStatus
                                                 ) extends OutstandingCharge
 
-final case class PaymentOnAccountCharge(
-                                         chargeReference: ChargeReference,
-                                         amountDue: BigDecimal,
-                                         dueDate: LocalDate,
-                                         status: PaymentStatus
-                                       ) extends OutstandingCharge
-
 // A repayment is owed to the user, so there is never anything for them to pay
 final case class RepaymentCharge(
                                   chargeReference: ChargeReference,
@@ -81,5 +74,4 @@ object ReturnCharge
 object LatePaymentInterestCharge
 object CentralAssessmentCharge
 object CentralAssessmentInterestCharge
-object PaymentOnAccountCharge
 object RepaymentCharge
