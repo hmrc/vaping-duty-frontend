@@ -16,6 +16,17 @@
 
 package viewmodels.returns
 
+import java.math.RoundingMode
+import java.text.NumberFormat
+import java.util.Locale
+
 object VolumeFormatter {
-  def formatVolume(volume: BigDecimal): String = s"$volume ml"
+
+  def formatMl(volumeInMl: BigDecimal): String = {
+    val formatter = NumberFormat.getInstance(Locale.UK)
+    formatter.setMinimumFractionDigits(0)
+    formatter.setMaximumFractionDigits(1)
+    formatter.setRoundingMode(RoundingMode.DOWN)
+    s"${formatter.format(volumeInMl.bigDecimal)} ml"
+  }
 }

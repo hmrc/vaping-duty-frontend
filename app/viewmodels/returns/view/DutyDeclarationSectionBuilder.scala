@@ -33,7 +33,7 @@ final case class DutyDeclarationSectionBuilder(
         amountProducedLiquid.map { amount =>
           SummaryListRow(
             key = Key(content = Text(messages("viewIndividualReturn.amountProducedLiquid"))),
-            value = Value(content = Text(messages("viewIndividualReturn.millilitres", amount)))
+            value = Value(content = Text(amount))
           )
         },
         dutyDue.map { duty =>

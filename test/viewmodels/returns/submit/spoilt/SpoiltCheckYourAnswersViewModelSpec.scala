@@ -84,6 +84,24 @@ class SpoiltCheckYourAnswersViewModelSpec extends SpecBase {
       dutyRow.value.content mustBe Text("-£3,000")
     }
 
+    "must format the volume with commas" in {
+      val entry = SpoiltVolumeByPeriod(volume = BigDecimal("1000000"), periodKey = october2027)
+      val obligations = Seq(fulfilledObligation(october2027))
+
+      val vm = SpoiltCheckYourAnswersViewModel(
+        Some(true),
+        Some(List(entry)),
+        obligations,
+        periodKey,
+        dutyRatesMap,
+        returnsDateUtils,
+        mode = NormalMode
+      )
+
+      val volumeRow = vm.summaryCards.head.rows.find(_.key.content == Text("Total millilitres of declared vaping products")).value
+      volumeRow.value.content mustBe Text("1,000,000 ml")
+    }
+
     "must handle no spoilt products declared" in {
       val obligations = Seq(fulfilledObligation(october2027))
 

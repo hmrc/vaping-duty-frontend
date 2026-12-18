@@ -21,10 +21,11 @@ import models.identifiers.PeriodKey
 import models.obligations.Obligation
 import models.returns.{DutyRate, SpoiltVolumeByPeriod}
 import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.{CurrencyFormatter, ReturnsDateUtils}
 import viewmodels.returns.submit.PeriodSelectionHelper
+import viewmodels.returns.VolumeFormatter.formatMl
 
 case class SpoiltCheckYourAnswersViewModel(
                                             summaryCards: Seq[SpoiltSummaryCard],
@@ -176,7 +177,7 @@ object SpoiltCheckYourAnswersViewModel {
                             )(implicit messages: Messages): SummaryListRow = {
     SummaryListRow(
       key = Key(content = Text(messages("returns.spoiltCheckYourAnswers.volume"))),
-      value = Value(content = HtmlContent(s"${volume.toString} ml")),
+      value = Value(content = Text(formatMl(volume))),
       actions = Some(Actions(items = Seq(
         ActionItem(
           href = buildSpoiltUrl(

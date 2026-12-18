@@ -195,7 +195,7 @@ class AdjustmentsSectionBuilderSpec extends SpecBase with TestData {
         )
         val result = builder.build()
 
-        result.head.rows(2).value.content.asHtml.toString must include("100,000.00 ml")
+        result.head.rows(2).value.content.asHtml.toString must include("100,000 ml")
       }
 
       "lookup period key correctly" in {

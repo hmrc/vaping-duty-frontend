@@ -99,7 +99,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
 
       result.chargeReference mustBe Some(ChargeReference("XVC123456789012"))
       result.hasVapingProductsDeclaration mustBe true
-      result.amountProducedLiquid mustBe Some("1,000,000.00")
+      result.amountProducedLiquid mustBe Some("1,000,000 ml")
       result.dutyDue mustBe Some("£3,150.00")
       result.totalDutySpoiltProducts mustBe "-£100.00"
       result.monthYear mustBe "June 2026"
@@ -159,7 +159,7 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
       val result = ViewIndividualReturnViewModel(responseWithDeclaration, Seq(fulfilledObligation(june2026)), returnsDateUtils)
 
       result.hasVapingProductsDeclaration mustBe true
-      result.amountProducedLiquid mustBe Some("2,000,000.00")
+      result.amountProducedLiquid mustBe Some("2,000,000 ml")
       result.dutyDue mustBe Some("£1,000.00")
     }
   }
@@ -310,9 +310,9 @@ class ViewIndividualReturnViewModelSpec extends SpecBase with TestData {
       result.get.rows(0).key.content.asHtml.toString must include(messages("viewIndividualReturn.dutySuspense.question"))
       result.get.rows(0).value.content.asHtml.toString must include(messages("viewIndividualReturn.dutySuspense.yes"))
       result.get.rows(1).key.content.asHtml.toString must include(messages("viewIndividualReturn.dutySuspense.productReceived"))
-      result.get.rows(1).value.content.asHtml.toString must include("300,000.00 ml")
+      result.get.rows(1).value.content.asHtml.toString must include("300,000 ml")
       result.get.rows(2).key.content.asHtml.toString must include(messages("viewIndividualReturn.dutySuspense.productMoved"))
-      result.get.rows(2).value.content.asHtml.toString must include("150,000.00 ml")
+      result.get.rows(2).value.content.asHtml.toString must include("150,000 ml")
     }
 
     "must show 'Nothing to declare' when volumeMovedFromDutySuspense is 0" in {

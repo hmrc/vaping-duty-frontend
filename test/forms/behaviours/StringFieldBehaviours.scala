@@ -29,7 +29,7 @@ trait StringFieldBehaviours extends FieldBehaviours {
 
         forAll(stringsLongerThan(maxLength) -> "longString") {
           (string: String) =>
-            val result = form.bind(Map(fieldName -> string)).apply(fieldName)
+            val result = form.bind(Map(fieldName -> checkFilteredLength(string, maxLength))).apply(fieldName)
             result.errors must contain only lengthError
         }
       }
@@ -52,12 +52,13 @@ trait StringFieldBehaviours extends FieldBehaviours {
 }
 
 private def checkFilteredLength(s: String, maxLength: Int): String = {
-  // Removing whitespace from input could make some strings in this test be below the max length when bound.
-  // Appending the input string to itself when the length is too short.
-  val filteredString = s.filterNot(_.isWhitespace)
+  // Formatters remove whitespace or call trim, and trim also strips control characters (e.g. \u0000) that
+  // isWhitespace does not match. Removing both here stops a bound string dropping to maxLength or below.
+  // Padding the filtered string to maxLength + 1 when the length is too short.
+  val filteredString = s.filterNot(c => c.isWhitespace || c.isControl)
 
   if (filteredString.lengthIs <= maxLength) {
-    filteredString.appendedAll(s)
+    filteredString.padTo(maxLength + 1, 'a')
   } else {
     filteredString
   }

@@ -67,13 +67,8 @@ class SpoiltCheckYourAnswersService @Inject()(
     obligationService.getObligations(vpdId).map { obligations =>
       for {
         entry      <- spoiltList.getOrElse(List.empty).find(_.periodKey == spoiltPeriod)
-        obligation <- obligations.find(_.periodKey == spoiltPeriod.toString)
-      } yield RemoveSpoiltAdjustmentViewModel(
-        entry,
-        obligations,
-        dutyRateService.getDutyRateForDate(obligation.iCFromDate),
-        returnsDateUtils
-      )
+        if obligations.exists(_.periodKey == spoiltPeriod.toString)
+      } yield RemoveSpoiltAdjustmentViewModel(entry, obligations, returnsDateUtils)
     }
 
   def handleRemoval(

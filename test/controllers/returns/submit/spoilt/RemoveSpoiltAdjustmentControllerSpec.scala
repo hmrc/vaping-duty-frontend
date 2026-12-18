@@ -19,7 +19,7 @@ package controllers.returns.submit.spoilt
 import base.SpecBase
 import models.NormalMode
 import models.identifiers.PeriodKey
-import models.returns.{DutyRate, ReturnsUserAnswers, SpoiltVolumeByPeriod}
+import models.returns.{ReturnsUserAnswers, SpoiltVolumeByPeriod}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
@@ -28,7 +28,7 @@ import pages.returns.{DeclareSpoiltProductsPage, SpoiltVolumeByPeriodPage}
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import services.returns.{DutyRateService, ObligationService, ReturnsUserAnswersService}
+import services.returns.{ObligationService, ReturnsUserAnswersService}
 
 import scala.concurrent.Future
 
@@ -50,12 +50,6 @@ class RemoveSpoiltAdjustmentControllerSpec extends SpecBase with MockitoSugar {
     mockObligationService
   }
 
-  private def stubbedDutyRateService: DutyRateService = {
-    val mockDutyRateService = mock[DutyRateService]
-    when(mockDutyRateService.getDutyRateForDate(any())).thenReturn(DutyRate(3000))
-    mockDutyRateService
-  }
-
   private def obligationServiceWithNoMatchingObligation: ObligationService = {
     val mockObligationService = mock[ObligationService]
     when(mockObligationService.getObligations(any())(using any()))
@@ -72,8 +66,7 @@ class RemoveSpoiltAdjustmentControllerSpec extends SpecBase with MockitoSugar {
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
         .overrides(
-          bind[ObligationService].toInstance(stubbedObligationService),
-          bind[DutyRateService].toInstance(stubbedDutyRateService)
+          bind[ObligationService].toInstance(stubbedObligationService)
         )
         .build()
 
@@ -102,8 +95,7 @@ class RemoveSpoiltAdjustmentControllerSpec extends SpecBase with MockitoSugar {
     "must redirect to Journey Recovery for a GET when the spoiltPeriod does not match any entry" in {
       val application = applicationBuilder(returnsUserAnswers = Some(returnsUserAnswers))
         .overrides(
-          bind[ObligationService].toInstance(stubbedObligationService),
-          bind[DutyRateService].toInstance(stubbedDutyRateService)
+          bind[ObligationService].toInstance(stubbedObligationService)
         )
         .build()
 
@@ -132,8 +124,7 @@ class RemoveSpoiltAdjustmentControllerSpec extends SpecBase with MockitoSugar {
         applicationBuilder(returnsUserAnswers = Some(userAnswers))
           .overrides(
             bind[ReturnsUserAnswersService].toInstance(mockSessionRepository),
-            bind[ObligationService].toInstance(stubbedObligationService),
-            bind[DutyRateService].toInstance(stubbedDutyRateService)
+            bind[ObligationService].toInstance(stubbedObligationService)
           )
           .build()
 
@@ -198,8 +189,7 @@ class RemoveSpoiltAdjustmentControllerSpec extends SpecBase with MockitoSugar {
         applicationBuilder(returnsUserAnswers = Some(userAnswers))
           .overrides(
             bind[ReturnsUserAnswersService].toInstance(mockSessionRepository),
-            bind[ObligationService].toInstance(stubbedObligationService),
-            bind[DutyRateService].toInstance(stubbedDutyRateService)
+            bind[ObligationService].toInstance(stubbedObligationService)
           )
           .build()
 
@@ -233,8 +223,7 @@ class RemoveSpoiltAdjustmentControllerSpec extends SpecBase with MockitoSugar {
         applicationBuilder(returnsUserAnswers = Some(userAnswers))
           .overrides(
             bind[ReturnsUserAnswersService].toInstance(mockSessionRepository),
-            bind[ObligationService].toInstance(stubbedObligationService),
-            bind[DutyRateService].toInstance(stubbedDutyRateService)
+            bind[ObligationService].toInstance(stubbedObligationService)
           )
           .build()
 
@@ -260,8 +249,7 @@ class RemoveSpoiltAdjustmentControllerSpec extends SpecBase with MockitoSugar {
 
       val application = applicationBuilder(returnsUserAnswers = Some(userAnswers))
         .overrides(
-          bind[ObligationService].toInstance(stubbedObligationService),
-          bind[DutyRateService].toInstance(stubbedDutyRateService)
+          bind[ObligationService].toInstance(stubbedObligationService)
         )
         .build()
 

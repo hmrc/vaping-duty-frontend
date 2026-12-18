@@ -32,7 +32,7 @@ class DutyDeclarationSectionBuilderSpec extends SpecBase {
       "return Some with 3 rows when declaration exists" in {
         val builder = DutyDeclarationSectionBuilder(
           hasVapingProductsDeclaration = true,
-          amountProducedLiquid = Some("2,000,000.00"),
+          amountProducedLiquid = Some("2,000,000 ml"),
           dutyDue = Some("£1,000")
         )
         val result = builder.build()
@@ -56,7 +56,7 @@ class DutyDeclarationSectionBuilderSpec extends SpecBase {
       "include question row with 'Yes' when declaration exists" in {
         val builder = DutyDeclarationSectionBuilder(
           hasVapingProductsDeclaration = true,
-          amountProducedLiquid = Some("2,000,000.00"),
+          amountProducedLiquid = Some("2,000,000 ml"),
           dutyDue = Some("£1,000")
         )
         val result = builder.build()
@@ -79,19 +79,19 @@ class DutyDeclarationSectionBuilderSpec extends SpecBase {
       "include amount produced row when declaration exists" in {
         val builder = DutyDeclarationSectionBuilder(
           hasVapingProductsDeclaration = true,
-          amountProducedLiquid = Some("2,000,000.00"),
+          amountProducedLiquid = Some("2,000,000 ml"),
           dutyDue = Some("£1,000")
         )
         val result = builder.build()
 
         result.get.rows(1).key.content.asHtml.toString must include(messages("viewIndividualReturn.amountProducedLiquid"))
-        result.get.rows(1).value.content.asHtml.toString must include("2,000,000.00 ml")
+        result.get.rows(1).value.content.asHtml.toString must include("2,000,000 ml")
       }
 
       "include duty due row with bold formatting when declaration exists" in {
         val builder = DutyDeclarationSectionBuilder(
           hasVapingProductsDeclaration = true,
-          amountProducedLiquid = Some("2,000,000.00"),
+          amountProducedLiquid = Some("2,000,000 ml"),
           dutyDue = Some("£1,000")
         )
         val result = builder.build()

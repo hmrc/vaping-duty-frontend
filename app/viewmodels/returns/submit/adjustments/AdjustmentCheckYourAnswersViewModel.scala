@@ -22,10 +22,11 @@ import models.obligations.Obligation
 import models.returns.DutyRate
 import models.returns.adjustments.{AdjustmentDutyCalculator, AdjustmentEntry, AdjustmentList, AdjustmentType}
 import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.{CurrencyFormatter, ReturnsDateUtils}
 import viewmodels.returns.submit.PeriodSelectionHelper
+import viewmodels.returns.VolumeFormatter.formatMl
 
 case class AdjustmentCheckYourAnswersViewModel(
                                                 summaryCards: Seq[AdjustmentSummaryCard],
@@ -201,7 +202,7 @@ object AdjustmentCheckYourAnswersViewModel {
 
     SummaryListRow(
       key = Key(content = Text(volumeKey)),
-      value = Value(content = HtmlContent(s"${volume.toString} ml")),
+      value = Value(content = Text(formatMl(volume))),
       actions = Some(Actions(items = Seq(
         ActionItem(
           href = buildAdjustmentUrl(

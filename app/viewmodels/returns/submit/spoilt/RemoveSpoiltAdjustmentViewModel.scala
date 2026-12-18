@@ -17,38 +17,22 @@
 package viewmodels.returns.submit.spoilt
 
 import models.obligations.Obligation
-import models.returns.{DutyRate, PeriodDisplay, SpoiltVolumeByPeriod}
+import models.returns.{PeriodDisplay, SpoiltVolumeByPeriod}
 import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
-import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
-import utils.{CurrencyFormatter, ReturnsDateUtils}
+import utils.ReturnsDateUtils
 
-case class RemoveSpoiltAdjustmentViewModel(rows: Seq[SummaryListRow], periodDisplay: PeriodDisplay)
+case class RemoveSpoiltAdjustmentViewModel(periodDisplay: PeriodDisplay)
 
 object RemoveSpoiltAdjustmentViewModel {
 
   def apply(
              entry: SpoiltVolumeByPeriod,
              obligations: Seq[Obligation],
-             dutyRate: DutyRate,
              returnsDateUtils: ReturnsDateUtils
            )(implicit messages: Messages): RemoveSpoiltAdjustmentViewModel = {
 
     val periodDisplay = returnsDateUtils.getPeriodDisplay(entry.periodKey, obligations)
-    val formattedDuty = CurrencyFormatter.currencyFormatWithLeadingSign(-dutyRate.calculateDuty(entry.volume))
 
-    val rows = Seq(
-      row("returns.removeSpoiltAdjustment.month", periodDisplay.formatted),
-      row("returns.spoiltVolumeByPeriod.hint", entry.volume.toString),
-      row("returns.spoiltCheckYourAnswers.duty", formattedDuty)
-    )
-
-    RemoveSpoiltAdjustmentViewModel(rows, periodDisplay)
+    RemoveSpoiltAdjustmentViewModel(periodDisplay)
   }
-
-  private def row(keyMessage: String, value: String)(implicit messages: Messages): SummaryListRow =
-    SummaryListRow(
-      key = Key(content = Text(messages(keyMessage))),
-      value = Value(content = Text(value))
-    )
 }

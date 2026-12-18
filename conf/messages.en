@@ -512,7 +512,6 @@ viewIndividualReturn.vapingProductsDeclaration.no = No
 viewIndividualReturn.amountProducedLiquid = Amount produced
 viewIndividualReturn.dutyDue = Duty due
 viewIndividualReturn.totalDutyDue = Total duty due
-viewIndividualReturn.millilitres = {0} ml
 viewIndividualReturn.spoiltProducts.h3 = Declare any spoilt products
 viewIndividualReturn.spoiltProducts.question = Do you have any spoilt vaping products to declare?
 viewIndividualReturn.spoiltProducts.yes = Yes

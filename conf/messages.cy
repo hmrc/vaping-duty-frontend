@@ -486,7 +486,6 @@ viewIndividualReturn.vapingProductsDeclaration.no = Na
 viewIndividualReturn.amountProducedLiquid = Swm a gynhyrchwyd
 viewIndividualReturn.dutyDue = Toll sy’n ddyledus
 viewIndividualReturn.totalDutyDue = Cyfanswm y dollau sy’n ddyledus
-viewIndividualReturn.millilitres = {0} ml
 viewIndividualReturn.spoiltProducts.h3 = Datganwch unrhyw gynhyrchion sydd wedi difetha
 viewIndividualReturn.spoiltProducts.question = A oes gennych unrhyw gynhyrchion fepio sydd wedi’u difetha i’w datgan?
 viewIndividualReturn.spoiltProducts.yes = Iawn
