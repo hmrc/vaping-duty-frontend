@@ -371,6 +371,8 @@ trait TestData extends ObligationsBuilders {
 
   val testCentralAssessmentPeriodKey: String = "26KK"
   val testCentralAssessmentPeriodFromDate: LocalDate = LocalDate.parse("2026-11-01")
+  val testReturnPeriodKey: String = "26KJ"
+  val testReturnPeriodFromDate: LocalDate = LocalDate.parse("2026-10-01")
 
   val testCentralAssessmentPayment: CentralAssessmentCharge = CentralAssessmentCharge(
     chargeReference = ChargeReference("XCVPD0000000001"),
@@ -396,25 +398,27 @@ trait TestData extends ObligationsBuilders {
     totalAccountBalance = testTotalAccountBalance
   )
 
+  val testPaymentOnAccountDate: LocalDate = LocalDate.parse("2026-10-18")
+
   val testPaymentOnAccount: PaymentOnAccount = PaymentOnAccount(
     amount = BigDecimal("150.00"),
-    paymentDate = Some(LocalDate.parse("2026-10-18"))
+    paymentDate = Some(testPaymentOnAccountDate)
   )
 
   // Finance transactions that PaymentsClassifier turns into testPaymentsResponse.
   // Defined before testPaymentsResponse, which uses the cleared transaction directly.
   val testOutstandingReturnTransaction: Return = Return(
-    chargeReference = Some(testOutstandingPayment.chargeReference),
+    chargeReference = testOutstandingPayment.chargeReference,
     outstandingAmount = testOutstandingPayment.amountDue,
     clearedAmount = BigDecimal("0"),
     clearedDate = None,
-    dueDate = Some(testOutstandingPayment.dueDate),
-    periodKey = None,
-    periodFromDate = None
+    dueDate = testOutstandingPayment.dueDate,
+    periodKey = testReturnPeriodKey,
+    periodFromDate = testReturnPeriodFromDate
   )
 
   val testClearedReturnTransaction: Return = testOutstandingReturnTransaction.copy(
-    chargeReference = Some(ChargeReference("VPD38270541980")),
+    chargeReference = ChargeReference("VPD38270541980"),
     outstandingAmount = BigDecimal("0"),
     clearedAmount = BigDecimal("750.00"),
     clearedDate = Some(LocalDate.parse("2026-10-09"))
@@ -428,24 +432,18 @@ trait TestData extends ObligationsBuilders {
   )
 
   val testPaymentOnAccountTransaction: PaymentOnAccountTransaction = PaymentOnAccountTransaction(
-    chargeReference = None,
-    outstandingAmount = BigDecimal("0"),
-    clearedAmount = BigDecimal("0"),
-    clearedDate = None,
-    dueDate = testPaymentOnAccount.paymentDate,
     totalAmount = -testPaymentOnAccount.amount,
-    postingDate = testPaymentOnAccount.paymentDate,
-    contractObjectType = Some("ZVPD")
+    postingDate = testPaymentOnAccountDate
   )
 
   val testCentralAssessmentTransaction: CentralAssessment = CentralAssessment(
-    chargeReference = Some(testCentralAssessmentPayment.chargeReference),
+    chargeReference = testCentralAssessmentPayment.chargeReference,
     outstandingAmount = testCentralAssessmentPayment.amountDue,
     clearedAmount = BigDecimal("0"),
     clearedDate = None,
-    dueDate = Some(testCentralAssessmentPayment.dueDate),
-    periodKey = Some(testCentralAssessmentPayment.periodKey),
-    periodFromDate = Some(testCentralAssessmentPayment.periodFromDate)
+    dueDate = testCentralAssessmentPayment.dueDate,
+    periodKey = testCentralAssessmentPayment.periodKey,
+    periodFromDate = testCentralAssessmentPayment.periodFromDate
   )
 
   val testTransactionsResponse: FinancialTransactionsResponse = FinancialTransactionsResponse(

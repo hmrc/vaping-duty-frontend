@@ -119,17 +119,6 @@ class FinancialDataServiceSpec extends SpecBase {
       }
     }
 
-    "must return a not found error when the central assessment has no period" in {
-      val withoutPeriod = testCentralAssessmentTransactionsResponse.copy(
-        transactions = Seq(testCentralAssessmentTransaction.copy(periodKey = None))
-      )
-      val service = serviceReturning(Future.successful(withoutPeriod))
-
-      whenReady(service.getCentralAssessmentForPeriod(vpdId, testCentralAssessmentPayment.chargeReference, centralAssessmentPeriodKey)) { result =>
-        result.left.map(_.status) mustBe Left(NOT_FOUND)
-      }
-    }
-
     "must return an internal server error when the financial data cannot be retrieved" in {
       val service = serviceReturning(Future.failed(new RuntimeException("Connector error")))
 
@@ -242,7 +231,7 @@ class FinancialDataServiceSpec extends SpecBase {
       val expectedDueDate = LocalDate.of(2024, 3, 15)
 
       val paymentsResponse = FinancialTransactionsResponse(
-        Seq(testOutstandingReturnTransaction.copy(chargeReference = Some(chargeReference), dueDate = Some(expectedDueDate))),
+        Seq(testOutstandingReturnTransaction.copy(chargeReference = chargeReference, dueDate = expectedDueDate)),
         Some(BigDecimal("100"))
       )
       
@@ -262,7 +251,7 @@ class FinancialDataServiceSpec extends SpecBase {
 
       val paymentsResponse = FinancialTransactionsResponse(
         Seq(testOutstandingReturnTransaction.copy(
-          chargeReference = Some(chargeReference), outstandingAmount = BigDecimal("-100.00"), dueDate = Some(expectedDueDate)
+          chargeReference = chargeReference, outstandingAmount = BigDecimal("-100.00"), dueDate = expectedDueDate
         )),
         Some(BigDecimal("-100"))
       )

@@ -21,62 +21,55 @@ import play.api.libs.json.*
 
 import java.time.LocalDate
 
-sealed trait FinancialTransaction {
-  def chargeReference: Option[ChargeReference]
+sealed trait FinancialTransaction
+
+sealed trait Charge extends FinancialTransaction {
+  def chargeReference: ChargeReference
   def outstandingAmount: BigDecimal
   def clearedAmount: BigDecimal
   def clearedDate: Option[LocalDate]
-  def dueDate: Option[LocalDate]
+  def dueDate: LocalDate
 }
 
-// A transaction for a charge the user owes or has paid - every transaction except a payment on account
-sealed trait Charge extends FinancialTransaction
-
 final case class Return(
-  chargeReference: Option[ChargeReference],
+  chargeReference: ChargeReference,
   outstandingAmount: BigDecimal,
   clearedAmount: BigDecimal,
   clearedDate: Option[LocalDate],
-  dueDate: Option[LocalDate],
-  periodKey: Option[String],
-  periodFromDate: Option[LocalDate]
+  dueDate: LocalDate,
+  periodKey: String,
+  periodFromDate: LocalDate
 ) extends Charge
 
 final case class LatePaymentInterest(
-  chargeReference: Option[ChargeReference],
+  chargeReference: ChargeReference,
   outstandingAmount: BigDecimal,
   clearedAmount: BigDecimal,
   clearedDate: Option[LocalDate],
-  dueDate: Option[LocalDate]
+  dueDate: LocalDate
 ) extends Charge
 
 final case class CentralAssessment(
-  chargeReference: Option[ChargeReference],
+  chargeReference: ChargeReference,
   outstandingAmount: BigDecimal,
   clearedAmount: BigDecimal,
   clearedDate: Option[LocalDate],
-  dueDate: Option[LocalDate],
-  periodKey: Option[String],
-  periodFromDate: Option[LocalDate]
+  dueDate: LocalDate,
+  periodKey: String,
+  periodFromDate: LocalDate
 ) extends Charge
 
 final case class CentralAssessmentInterest(
-  chargeReference: Option[ChargeReference],
+  chargeReference: ChargeReference,
   outstandingAmount: BigDecimal,
   clearedAmount: BigDecimal,
   clearedDate: Option[LocalDate],
-  dueDate: Option[LocalDate]
+  dueDate: LocalDate
 ) extends Charge
 
 final case class PaymentOnAccount(
-  chargeReference: Option[ChargeReference],
-  outstandingAmount: BigDecimal,
-  clearedAmount: BigDecimal,
-  clearedDate: Option[LocalDate],
-  dueDate: Option[LocalDate],
   totalAmount: BigDecimal,
-  postingDate: Option[LocalDate],
-  contractObjectType: Option[String]
+  postingDate: LocalDate
 ) extends FinancialTransaction
 
 object Return {

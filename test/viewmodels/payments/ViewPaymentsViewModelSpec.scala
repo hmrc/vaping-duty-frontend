@@ -90,10 +90,10 @@ class ViewPaymentsViewModelSpec extends SpecBase {
     paymentDate = Some(LocalDate.of(2025, 1, 15))
   )
 
-  private val clearedChargeReference = Some(ChargeReference("XD123456789012"))
+  private val clearedChargeReference = ChargeReference("XD123456789012")
   private val clearedAmount          = BigDecimal("10000.00")
   private val clearedDate            = Some(LocalDate.of(2025, 1, 10))
-  private val clearedDueDate         = Some(LocalDate.of(2024, 12, 25))
+  private val clearedDueDate         = LocalDate.of(2024, 12, 25)
 
   private val testClearedTransaction = Return(
     chargeReference = clearedChargeReference,
@@ -101,8 +101,8 @@ class ViewPaymentsViewModelSpec extends SpecBase {
     clearedAmount = clearedAmount,
     clearedDate = clearedDate,
     dueDate = clearedDueDate,
-    periodKey = None,
-    periodFromDate = None
+    periodKey = testReturnPeriodKey,
+    periodFromDate = testReturnPeriodFromDate
   )
 
   private val testPaymentsResponse = ViewPaymentsResponse(
@@ -168,7 +168,7 @@ class ViewPaymentsViewModelSpec extends SpecBase {
         "Late payment interest" ->
           LatePaymentInterest(clearedChargeReference, BigDecimal("0"), clearedAmount, clearedDate, clearedDueDate),
         "Central assessment" ->
-          CentralAssessment(clearedChargeReference, BigDecimal("0"), clearedAmount, clearedDate, clearedDueDate, None, None),
+          CentralAssessment(clearedChargeReference, BigDecimal("0"), clearedAmount, clearedDate, clearedDueDate, testCentralAssessmentPeriodKey, testCentralAssessmentPeriodFromDate),
         "Central assessment late payment interest" ->
           CentralAssessmentInterest(clearedChargeReference, BigDecimal("0"), clearedAmount, clearedDate, clearedDueDate)
       ).foreach { case (heading, transaction) =>

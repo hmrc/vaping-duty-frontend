@@ -17,7 +17,6 @@
 package viewmodels.payments
 
 import controllers.payments.routes
-import models.ChargeReference
 import models.payments.*
 import models.payments.transactions.{CentralAssessment, CentralAssessmentInterest, Charge, LatePaymentInterest, Return}
 import models.returns.ReturnsConstants
@@ -53,7 +52,7 @@ object ViewPaymentsViewModel {
       hasOutstandingBalance = totalOwed > 0,
       outstandingRows = payments.outstanding.map(buildOutstandingRow(_, returnsDateUtils, repaymentUrl)),
       paymentOnAccountRows = payments.paymentOnAccount.map(buildPaymentOnAccountRow(_, returnsDateUtils, repaymentUrl)),
-      clearedRows = payments.cleared.flatMap(t => t.chargeReference.map(buildClearedRow(t, _, returnsDateUtils)))
+      clearedRows = payments.cleared.map(buildClearedRow(_, returnsDateUtils))
     )
   }
 
@@ -162,7 +161,7 @@ object ViewPaymentsViewModel {
       )
     )
 
-  private def buildClearedRow(transaction: Charge, chargeReference: ChargeReference, returnsDateUtils: ReturnsDateUtils)
+  private def buildClearedRow(transaction: Charge, returnsDateUtils: ReturnsDateUtils)
                              (implicit messages: Messages): Seq[TableRow] =
     Seq(
       TableRow(
@@ -170,7 +169,7 @@ object ViewPaymentsViewModel {
       ),
       TableRow(
         content = HtmlContent(
-          s"""<strong>${messages(clearedDescriptionMessageKey(transaction))}</strong><br>${messages("payments.viewPayments.table.chargeReference")}: $chargeReference"""
+          s"""<strong>${messages(clearedDescriptionMessageKey(transaction))}</strong><br>${messages("payments.viewPayments.table.chargeReference")}: ${transaction.chargeReference}"""
         )
       ),
       TableRow(

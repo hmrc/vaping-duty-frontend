@@ -21,9 +21,13 @@ import play.api.libs.json.{JsError, JsPath, JsString, JsSuccess, Json}
 
 class FinancialTransactionSpec extends SpecBase {
 
-  private val UNKNOWN_CODE      = "9999"
-  private val PERIOD_KEY_FIELD  = "periodKey"
-  private val TOTAL_AMOUNT_FIELD = "totalAmount"
+  private val UNKNOWN_CODE           = "9999"
+  private val CHARGE_REFERENCE_FIELD = "chargeReference"
+  private val DUE_DATE_FIELD         = "dueDate"
+  private val PERIOD_KEY_FIELD       = "periodKey"
+  private val PERIOD_FROM_DATE_FIELD = "periodFromDate"
+  private val TOTAL_AMOUNT_FIELD     = "totalAmount"
+  private val POSTING_DATE_FIELD     = "postingDate"
 
   private val t = testOutstandingReturnTransaction
   private val mainTransactionPath = JsPath \ FinancialTransaction.MAIN_TRANSACTION_FIELD
@@ -62,16 +66,19 @@ class FinancialTransactionSpec extends SpecBase {
         JsError(mainTransactionPath, FinancialTransaction.MISSING_MAIN_TRANSACTION_ERROR)
     }
 
-    "must read a central assessment with no period key, leaving the period check to PaymentsClassifier" in {
-      val json = Json.toJsObject(testCentralAssessmentTransaction: FinancialTransaction) - PERIOD_KEY_FIELD
+    // Finance drops a document missing a required field, so one arriving here means the two services are out of step
+    Seq(
+      t                                -> Seq(CHARGE_REFERENCE_FIELD, DUE_DATE_FIELD, PERIOD_KEY_FIELD, PERIOD_FROM_DATE_FIELD),
+      testCentralAssessmentTransaction -> Seq(CHARGE_REFERENCE_FIELD, DUE_DATE_FIELD, PERIOD_KEY_FIELD, PERIOD_FROM_DATE_FIELD),
+      testPaymentOnAccountTransaction  -> Seq(TOTAL_AMOUNT_FIELD, POSTING_DATE_FIELD)
+    ).foreach { case (transaction, requiredFields) =>
+      requiredFields.foreach { field =>
+        s"must fail to read a ${transaction.getClass.getSimpleName} with no $field" in {
+          val json = Json.toJsObject(transaction: FinancialTransaction) - field
 
-      json.validate[FinancialTransaction] mustBe JsSuccess(testCentralAssessmentTransaction.copy(periodKey = None))
-    }
-
-    "must fail to read a payment on account with no total amount" in {
-      val json = Json.toJsObject(testPaymentOnAccountTransaction: FinancialTransaction) - TOTAL_AMOUNT_FIELD
-
-      json.validate[FinancialTransaction] mustBe a[JsError]
+          json.validate[FinancialTransaction] mustBe a[JsError]
+        }
+      }
     }
   }
 
