@@ -137,16 +137,14 @@ class AdjustmentCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar w
 
   "buildRemoveViewModel" - {
 
-    "must return the entry, its obligation and its duty rate when both are found" in {
+    "must return the obligation for the entry's period when the entry and its obligation are found" in {
       val entry = overDeclaredAdjustment(february2024, ml(1000))
       val obligationForEntry = openObligation(february2024)
 
       stubObligations(Seq(openObligation(january2024), obligationForEntry))
-      when(mockDutyRateService.getDutyRateForDate(eqTo(obligationForEntry.iCFromDate)))
-        .thenReturn(TEN_POUNDS_PER_10ML)
 
       service.buildRemoveViewModel(Some(AdjustmentList(Seq(entry))), february2024, vpdId).futureValue mustBe
-        Some(RemoveAdjustmentViewModel(entry, obligationForEntry, TEN_POUNDS_PER_10ML))
+        Some(RemoveAdjustmentViewModel(obligationForEntry))
     }
 
     "must return None when the entry is not in the adjustment list" in {

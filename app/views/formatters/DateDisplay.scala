@@ -37,7 +37,6 @@ object DateDisplay {
     def periodYear: String                      = obligation.iCFromDate.getYear.toString
     def periodMonthYear(using Messages): String = obligation.iCFromDate.monthYear
     def dueDayMonth(using Messages): String     = obligation.iCDueDate.dayMonth
-    def dueDayMonthYear(using Messages): String = obligation.iCDueDate.dayMonthYear
   }
 
   private def monthKeySuffix(month: Month): String = month match {

@@ -17,7 +17,5 @@
 package viewmodels.returns.submit.adjustments
 
 import models.obligations.Obligation
-import models.returns.DutyRate
-import models.returns.adjustments.AdjustmentEntry
 
-case class RemoveAdjustmentViewModel(entry: AdjustmentEntry, obligation: Obligation, dutyRate: DutyRate)
+case class RemoveAdjustmentViewModel(obligation: Obligation)

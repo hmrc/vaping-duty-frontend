@@ -130,8 +130,7 @@ class AdjustmentCheckYourAnswersViewModelSpec extends SpecBase {
         Some(AdjustmentList(Seq(adjustment))),
         obligations,
         periodKey,
-        dutyRatesMap,
-        returnsDateUtils
+        dutyRatesMap
       )
 
       val volumeRow = vm.summaryCards.head.rows.find(_.key.content == Text("Total millilitres of under-declared products")).value

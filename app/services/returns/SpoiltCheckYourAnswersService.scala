@@ -62,13 +62,9 @@ class SpoiltCheckYourAnswersService @Inject()(
                           )(using HeaderCarrier): Future[Option[RemoveSpoiltAdjustmentViewModel]] =
     obligationService.getObligations(vpdId).map { obligations =>
       for {
-        entry      <- spoiltList.getOrElse(List.empty).find(_.periodKey == spoiltPeriod)
+        _          <- spoiltList.getOrElse(List.empty).find(_.periodKey == spoiltPeriod)
         obligation <- ObligationService.findObligation(spoiltPeriod, obligations)
-      } yield RemoveSpoiltAdjustmentViewModel(
-        entry,
-        obligation,
-        dutyRateService.getDutyRateForDate(obligation.iCFromDate)
-      )
+      } yield RemoveSpoiltAdjustmentViewModel(obligation)
     }
 
   def handleRemoval(

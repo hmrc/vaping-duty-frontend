@@ -85,17 +85,15 @@ class SpoiltCheckYourAnswersServiceSpec extends SpecBase with MockitoSugar with 
 
   "buildRemoveViewModel" - {
 
-    "must return the entry, its obligation and its duty rate when both are found" in {
+    "must return the obligation for the entry's period when the entry and its obligation are found" in {
       val spoiltEntry = SpoiltVolumeByPeriod(volume = BigDecimal(1000), periodKey = spoiltPeriodKey)
       val obligationForSpoilt = openObligation(spoiltPeriodKey)
 
       when(mockObligationService.getObligations(eqTo(vpdId))(using any()))
         .thenReturn(Future.successful(Seq(openObligation(periodKey), obligationForSpoilt)))
-      when(mockDutyRateService.getDutyRateForDate(eqTo(obligationForSpoilt.iCFromDate)))
-        .thenReturn(TEN_POUNDS_PER_10ML)
 
       service.buildRemoveViewModel(Some(List(spoiltEntry)), spoiltPeriodKey, vpdId).futureValue mustBe
-        Some(RemoveSpoiltAdjustmentViewModel(spoiltEntry, obligationForSpoilt, TEN_POUNDS_PER_10ML))
+        Some(RemoveSpoiltAdjustmentViewModel(obligationForSpoilt))
     }
 
     "must return None when the entry is not in the spoilt list" in {

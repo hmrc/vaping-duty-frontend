@@ -22,12 +22,8 @@ import models.returns.ConvertToMl
 import models.returns.view.*
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
-<<<<<<< HEAD
-import utils.{CurrencyFormatter, ReturnsDateUtils}
-import viewmodels.returns.VolumeFormatter.formatMl
-=======
 import utils.CurrencyFormatter
->>>>>>> 691ff3b1 ([VPD-2191] tidy up of return date utils)
+import viewmodels.returns.VolumeFormatter.formatMl
 
 import java.time.{Instant, LocalDate, ZoneId}
 

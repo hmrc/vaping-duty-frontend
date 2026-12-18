@@ -298,7 +298,6 @@ returns.spoiltCheckYourAnswers.volume.change.hidden = total millilitres of decla
 returns.removeSpoiltAdjustment.title = Do you want to remove your {0} {1} spoilt products?
 returns.removeSpoiltAdjustment.caption = Spoilt vaping products
 returns.removeSpoiltAdjustment.question = Do you want to remove your {0} {1} spoilt products?
-returns.removeSpoiltAdjustment.month = Month
 
 returns.declareDutySuspense.title = Finished vaping products received or moved under duty suspension
 returns.declareDutySuspense.heading = Finished vaping products received or moved under duty suspension
@@ -617,7 +616,6 @@ returns.adjustmentCheckYourAnswers.volume.change.hidden.overDeclared = total mil
 returns.removeAdjustment.title = Do you want to remove your {0} {1} adjustment?
 returns.removeAdjustment.caption = Over or under-declared adjustments
 returns.removeAdjustment.question = Do you want to remove your {0} {1} adjustment?
-returns.removeAdjustment.month = Month
 
 returns.adjustmentReason.title = Why did you make these adjustments?
 returns.adjustmentReason.heading = Why did you make these adjustments?

@@ -91,7 +91,6 @@ class SpoiltCheckYourAnswersViewModelSpec extends SpecBase {
         obligations,
         periodKey,
         dutyRatesMap,
-        returnsDateUtils,
         mode = NormalMode
       )
 

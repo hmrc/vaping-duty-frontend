@@ -63,13 +63,9 @@ class AdjustmentCheckYourAnswersService @Inject()(
                           )(using HeaderCarrier): Future[Option[RemoveAdjustmentViewModel]] =
     obligationService.getObligations(vpdId).map { obligations =>
       for {
-        entry      <- adjustmentList.map(_.adjustments).getOrElse(Seq.empty).find(_.period == adjustmentPeriod)
+        _          <- adjustmentList.map(_.adjustments).getOrElse(Seq.empty).find(_.period == adjustmentPeriod)
         obligation <- ObligationService.findObligation(adjustmentPeriod, obligations)
-      } yield RemoveAdjustmentViewModel(
-        entry,
-        obligation,
-        dutyRateService.getDutyRateForDate(obligation.iCFromDate)
-      )
+      } yield RemoveAdjustmentViewModel(obligation)
     }
 
   def handleRemoval(

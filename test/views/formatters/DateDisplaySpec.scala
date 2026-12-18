@@ -89,7 +89,6 @@ class DateDisplaySpec extends SpecBase {
       "must render the due date from the obligation's due date" in {
         given Messages = english
         obligation.dueDayMonth mustBe "7 March"
-        obligation.dueDayMonthYear mustBe "7 March 2026"
       }
 
       "must render the period in Welsh" in {

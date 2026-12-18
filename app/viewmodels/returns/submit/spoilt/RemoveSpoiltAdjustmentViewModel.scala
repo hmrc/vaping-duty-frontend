@@ -17,6 +17,5 @@
 package viewmodels.returns.submit.spoilt
 
 import models.obligations.Obligation
-import models.returns.{DutyRate, SpoiltVolumeByPeriod}
 
-case class RemoveSpoiltAdjustmentViewModel(entry: SpoiltVolumeByPeriod, obligation: Obligation, dutyRate: DutyRate)
+case class RemoveSpoiltAdjustmentViewModel(obligation: Obligation)
