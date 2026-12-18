@@ -16,10 +16,12 @@
 
 package models.payments
 
+import models.payments.transactions.Charge
+
 final case class ViewPaymentsResponse(
                                        outstanding: Seq[OutstandingCharge],
                                        paymentOnAccount: Seq[PaymentOnAccount],
-                                       cleared: Seq[ChargeTransaction],
+                                       cleared: Seq[Charge],
                                        totalAccountBalance: Option[BigDecimal]
                                      )
 

@@ -19,6 +19,7 @@ package viewmodels.payments
 import controllers.payments.routes
 import models.ChargeReference
 import models.payments.*
+import models.payments.transactions.{CentralAssessment, CentralAssessmentInterest, Charge, LatePaymentInterest, Return}
 import models.returns.ReturnsConstants
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.{HtmlContent, TableRow, Tag, Text}
@@ -161,7 +162,7 @@ object ViewPaymentsViewModel {
       )
     )
 
-  private def buildClearedRow(transaction: ChargeTransaction, chargeReference: ChargeReference, returnsDateUtils: ReturnsDateUtils)
+  private def buildClearedRow(transaction: Charge, chargeReference: ChargeReference, returnsDateUtils: ReturnsDateUtils)
                              (implicit messages: Messages): Seq[TableRow] =
     Seq(
       TableRow(
@@ -192,11 +193,11 @@ object ViewPaymentsViewModel {
     case _: RepaymentCharge                 => REPAYMENT_DESCRIPTION_KEY
   }
 
-  private def clearedDescriptionMessageKey(transaction: ChargeTransaction): String = transaction match {
-    case _: ReturnTransaction                    => RETURN_DESCRIPTION_KEY
-    case _: LatePaymentInterestTransaction       => INTEREST_DESCRIPTION_KEY
-    case _: CentralAssessmentTransaction         => CENTRAL_DESCRIPTION_KEY
-    case _: CentralAssessmentInterestTransaction => CENTRAL_INTEREST_DESCRIPTION_KEY
+  private def clearedDescriptionMessageKey(transaction: Charge): String = transaction match {
+    case _: Return                    => RETURN_DESCRIPTION_KEY
+    case _: LatePaymentInterest       => INTEREST_DESCRIPTION_KEY
+    case _: CentralAssessment         => CENTRAL_DESCRIPTION_KEY
+    case _: CentralAssessmentInterest => CENTRAL_INTEREST_DESCRIPTION_KEY
   }
 
   private def statusMessageKey(status: PaymentStatus): String = status match {

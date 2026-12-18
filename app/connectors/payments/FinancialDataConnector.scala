@@ -18,7 +18,7 @@ package connectors.payments
 
 import config.FrontendAppConfig
 import models.identifiers.VpdId
-import models.payments.FinancialTransactionsResponse
+import models.payments.transactions.FinancialTransactionsResponse
 import play.api.Logging
 import uk.gov.hmrc.http.*
 import uk.gov.hmrc.http.client.HttpClientV2

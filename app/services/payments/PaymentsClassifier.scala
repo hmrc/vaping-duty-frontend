@@ -18,6 +18,7 @@ package services.payments
 
 import models.ChargeReference
 import models.payments.*
+import models.payments.transactions.{PaymentOnAccount as PaymentOnAccountTransaction, *}
 import play.api.Logging
 
 import java.time.{Clock, LocalDate}
@@ -30,7 +31,7 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
 
   def classify(response: FinancialTransactionsResponse): ViewPaymentsResponse = {
     val paymentsOnAccount = response.transactions.collect { case t: PaymentOnAccountTransaction => t }
-    val charges           = response.transactions.collect { case t: ChargeTransaction => t }
+    val charges           = response.transactions.collect { case t: Charge => t }
 
     ViewPaymentsResponse(
       outstanding         = charges.filter(_.outstandingAmount != 0).flatMap(toOutstandingCharge),
@@ -50,7 +51,7 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
   private def toPaymentOnAccount(transaction: PaymentOnAccountTransaction): PaymentOnAccount =
     PaymentOnAccount(amount = transaction.totalAmount.abs, paymentDate = transaction.postingDate)
 
-  private def toOutstandingCharge(transaction: ChargeTransaction): Option[OutstandingCharge] =
+  private def toOutstandingCharge(transaction: Charge): Option[OutstandingCharge] =
     (transaction.chargeReference, transaction.dueDate) match {
       case (Some(chargeReference), Some(dueDate)) =>
         toCharge(transaction, chargeReference, dueDate)
@@ -59,20 +60,20 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
         None
     }
 
-  private def toCharge(transaction: ChargeTransaction, chargeReference: ChargeReference, dueDate: LocalDate): Option[OutstandingCharge] = {
+  private def toCharge(transaction: Charge, chargeReference: ChargeReference, dueDate: LocalDate): Option[OutstandingCharge] = {
     val amountDue = transaction.outstandingAmount
     val status    = statusOf(dueDate)
 
     transaction match {
       case _ if amountDue < 0 =>
         Some(RepaymentCharge(chargeReference, amountDue, dueDate))
-      case _: ReturnTransaction =>
+      case _: Return =>
         Some(ReturnCharge(chargeReference, amountDue, dueDate, status))
-      case _: LatePaymentInterestTransaction =>
+      case _: LatePaymentInterest =>
         Some(LatePaymentInterestCharge(chargeReference, amountDue, dueDate, status))
-      case t: CentralAssessmentTransaction =>
+      case t: CentralAssessment =>
         toCentralAssessmentCharge(t, chargeReference, dueDate, status)
-      case _: CentralAssessmentInterestTransaction =>
+      case _: CentralAssessmentInterest =>
         Some(CentralAssessmentInterestCharge(chargeReference, amountDue, dueDate, status))
     }
   }
@@ -81,7 +82,7 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
     if (dueDate.isBefore(LocalDate.now(clock))) PaymentStatus.Overdue else PaymentStatus.Due
 
   private def toCentralAssessmentCharge(
-                                         transaction: CentralAssessmentTransaction,
+                                         transaction: CentralAssessment,
                                          chargeReference: ChargeReference,
                                          dueDate: LocalDate,
                                          status: PaymentStatus
@@ -95,7 +96,7 @@ class PaymentsClassifier @Inject()(clock: Clock) extends Logging {
     }
 
   // A cleared row shows its charge reference, so a cleared transaction without one cannot be shown
-  private def hasChargeReference(transaction: ChargeTransaction): Boolean =
+  private def hasChargeReference(transaction: Charge): Boolean =
     transaction.chargeReference.isDefined || {
       logger.warn(s"[PaymentsClassifier][hasChargeReference] Dropping cleared ${transaction.getClass.getSimpleName} with no charge reference")
       false

@@ -20,7 +20,8 @@ import base.SpecBase
 import connectors.payments.FinancialDataConnector
 import models.ChargeReference
 import models.identifiers.PeriodKey
-import models.payments.{FinancialTransactionsResponse, ViewPaymentsResponse}
+import models.payments.ViewPaymentsResponse
+import models.payments.transactions.FinancialTransactionsResponse
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar.mock

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package models.payments
+package models.payments.transactions
 
 import base.SpecBase
 import play.api.libs.json.{JsError, JsPath, JsString, JsSuccess, Json}
@@ -30,10 +30,10 @@ class FinancialTransactionSpec extends SpecBase {
 
   private val transactionsWithCode: Seq[(FinancialTransaction, String)] = Seq(
     t -> FinancialTransaction.RETURN_CODE,
-    LatePaymentInterestTransaction(t.chargeReference, t.outstandingAmount, t.clearedAmount, t.clearedDate, t.dueDate) ->
+    LatePaymentInterest(t.chargeReference, t.outstandingAmount, t.clearedAmount, t.clearedDate, t.dueDate) ->
       FinancialTransaction.LATE_PAYMENT_INTEREST_CODE,
     testCentralAssessmentTransaction -> FinancialTransaction.CENTRAL_ASSESSMENT_CODE,
-    CentralAssessmentInterestTransaction(t.chargeReference, t.outstandingAmount, t.clearedAmount, t.clearedDate, t.dueDate) ->
+    CentralAssessmentInterest(t.chargeReference, t.outstandingAmount, t.clearedAmount, t.clearedDate, t.dueDate) ->
       FinancialTransaction.CENTRAL_ASSESSMENT_INTEREST_CODE,
     testPaymentOnAccountTransaction -> FinancialTransaction.PAYMENT_ON_ACCOUNT_CODE
   )

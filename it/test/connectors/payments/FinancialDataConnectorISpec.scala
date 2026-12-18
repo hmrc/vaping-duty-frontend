@@ -19,7 +19,7 @@ package connectors.payments
 import base.ISpecBase
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import data.TestData
-import models.payments.FinancialTransactionsResponse
+import models.payments.transactions.FinancialTransactionsResponse
 import play.api.Application
 import play.api.http.Status.*
 import play.api.libs.json.Json

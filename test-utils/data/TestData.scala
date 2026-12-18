@@ -21,6 +21,7 @@ import models.contactPreference.{PreferenceUserAnswers, SubscriptionSummary, Use
 import models.emailverification.*
 import models.identifiers.*
 import models.payments.*
+import models.payments.transactions.{PaymentOnAccount as PaymentOnAccountTransaction, *}
 import models.returns.*
 import models.returns.adjustments.{AdjustmentEntry, AdjustmentList, AdjustmentType}
 import models.returns.submit.{ReturnCreateRequest, ReturnSubmittedResponse}
@@ -402,7 +403,7 @@ trait TestData extends ObligationsBuilders {
 
   // Finance transactions that PaymentsClassifier turns into testPaymentsResponse.
   // Defined before testPaymentsResponse, which uses the cleared transaction directly.
-  val testOutstandingReturnTransaction: ReturnTransaction = ReturnTransaction(
+  val testOutstandingReturnTransaction: Return = Return(
     chargeReference = Some(testOutstandingPayment.chargeReference),
     outstandingAmount = testOutstandingPayment.amountDue,
     clearedAmount = BigDecimal("0"),
@@ -412,7 +413,7 @@ trait TestData extends ObligationsBuilders {
     periodFromDate = None
   )
 
-  val testClearedReturnTransaction: ReturnTransaction = testOutstandingReturnTransaction.copy(
+  val testClearedReturnTransaction: Return = testOutstandingReturnTransaction.copy(
     chargeReference = Some(ChargeReference("VPD38270541980")),
     outstandingAmount = BigDecimal("0"),
     clearedAmount = BigDecimal("750.00"),
@@ -437,7 +438,7 @@ trait TestData extends ObligationsBuilders {
     contractObjectType = Some("ZVPD")
   )
 
-  val testCentralAssessmentTransaction: CentralAssessmentTransaction = CentralAssessmentTransaction(
+  val testCentralAssessmentTransaction: CentralAssessment = CentralAssessment(
     chargeReference = Some(testCentralAssessmentPayment.chargeReference),
     outstandingAmount = testCentralAssessmentPayment.amountDue,
     clearedAmount = BigDecimal("0"),

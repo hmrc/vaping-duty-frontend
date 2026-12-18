@@ -19,6 +19,7 @@ package services.payments
 import base.SpecBase
 import models.ChargeReference
 import models.payments.*
+import models.payments.transactions.*
 
 import java.time.LocalDate
 
@@ -58,7 +59,7 @@ class PaymentsClassifierSpec extends SpecBase {
       }
 
       "must build a late payment interest charge from outstanding late payment interest" in {
-        outstandingFor(LatePaymentInterestTransaction(t.chargeReference, t.outstandingAmount, t.clearedAmount, t.clearedDate, t.dueDate)) mustBe
+        outstandingFor(LatePaymentInterest(t.chargeReference, t.outstandingAmount, t.clearedAmount, t.clearedDate, t.dueDate)) mustBe
           Seq(LatePaymentInterestCharge(chargeReference, t.outstandingAmount, dueDate, status))
       }
 
@@ -76,7 +77,7 @@ class PaymentsClassifierSpec extends SpecBase {
       }
 
       "must build a central assessment interest charge from outstanding central assessment interest" in {
-        outstandingFor(CentralAssessmentInterestTransaction(t.chargeReference, t.outstandingAmount, t.clearedAmount, t.clearedDate, t.dueDate)) mustBe
+        outstandingFor(CentralAssessmentInterest(t.chargeReference, t.outstandingAmount, t.clearedAmount, t.clearedDate, t.dueDate)) mustBe
           Seq(CentralAssessmentInterestCharge(chargeReference, t.outstandingAmount, dueDate, status))
       }
 

@@ -19,6 +19,7 @@ package viewmodels.payments
 import base.SpecBase
 import models.ChargeReference
 import models.payments.*
+import models.payments.transactions.{CentralAssessment, CentralAssessmentInterest, LatePaymentInterest, Return}
 import utils.ReturnsDateUtils
 
 import java.time.LocalDate
@@ -94,7 +95,7 @@ class ViewPaymentsViewModelSpec extends SpecBase {
   private val clearedDate            = Some(LocalDate.of(2025, 1, 10))
   private val clearedDueDate         = Some(LocalDate.of(2024, 12, 25))
 
-  private val testClearedTransaction = ReturnTransaction(
+  private val testClearedTransaction = Return(
     chargeReference = clearedChargeReference,
     outstandingAmount = BigDecimal("0"),
     clearedAmount = clearedAmount,
@@ -165,11 +166,11 @@ class ViewPaymentsViewModelSpec extends SpecBase {
       Seq(
         "Return" -> testClearedTransaction,
         "Late payment interest" ->
-          LatePaymentInterestTransaction(clearedChargeReference, BigDecimal("0"), clearedAmount, clearedDate, clearedDueDate),
+          LatePaymentInterest(clearedChargeReference, BigDecimal("0"), clearedAmount, clearedDate, clearedDueDate),
         "Central assessment" ->
-          CentralAssessmentTransaction(clearedChargeReference, BigDecimal("0"), clearedAmount, clearedDate, clearedDueDate, None, None),
+          CentralAssessment(clearedChargeReference, BigDecimal("0"), clearedAmount, clearedDate, clearedDueDate, None, None),
         "Central assessment late payment interest" ->
-          CentralAssessmentInterestTransaction(clearedChargeReference, BigDecimal("0"), clearedAmount, clearedDate, clearedDueDate)
+          CentralAssessmentInterest(clearedChargeReference, BigDecimal("0"), clearedAmount, clearedDate, clearedDueDate)
       ).foreach { case (heading, transaction) =>
         s"must show the same bold '$heading' heading as the outstanding table for a cleared ${transaction.getClass.getSimpleName}" in {
           val vm = ViewPaymentsViewModel(ViewPaymentsResponse(Seq.empty, Seq.empty, Seq(transaction), None), returnsDateUtils, repaymentUrl)
