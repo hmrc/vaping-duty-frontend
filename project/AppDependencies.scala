@@ -2,7 +2,7 @@ import sbt.*
 
 object AppDependencies {
 
-  private val bootstrapVersion = "10.9.0"
+  private val bootstrapVersion = "10.10.0"
   private val hmrcMongoVersion = "2.15.0"
 
   val compile = Seq(
