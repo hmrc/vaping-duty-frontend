@@ -33,6 +33,7 @@
     <p class="govuk-body">
         @govukButton(
             ButtonViewModel(messages("site.signIn"))
+                .preventingDoubleClick()
                 .asLink(signInURL)
         )
     </p>

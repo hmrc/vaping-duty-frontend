@@ -38,6 +38,7 @@
     @formHelper(action = controllers.contactPreference.routes.SubmitEmailController.onSubmit(), Symbol("autoComplete") -> "off") {
         @govukButton(
             ButtonViewModel(messages("site.saveAndContinue"))
+                .preventingDoubleClick()
         )
     }
 }

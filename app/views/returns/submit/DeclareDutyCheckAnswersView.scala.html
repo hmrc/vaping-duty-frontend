@@ -41,6 +41,6 @@
     )
 
     @formHelper(action = Call("POST", s"${controllers.returns.submit.routes.DeclareDutyCheckAnswersController.onSubmit(mode).url}?period=${periodKey.value}"), Symbol("autoComplete") -> "off") {
-        @govukButton(ButtonViewModel(messages("site.saveAndContinue")))
+        @govukButton(ButtonViewModel(messages("site.saveAndContinue")).preventingDoubleClick())
     }
 }

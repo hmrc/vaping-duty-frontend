@@ -104,6 +104,6 @@
     @p(Seq(messages("returns.CheckYourAnswers.p.making")))
 
     @formHelper(action = Call("POST", s"${controllers.returns.submit.routes.CheckYourAnswersController.onSubmit().url}?period=${periodKey.value}"), Symbol("autoComplete") -> "off") {
-        @govukButton(ButtonViewModel(messages("site.saveAndContinue")))
+        @govukButton(ButtonViewModel(messages("site.saveAndContinue")).preventingDoubleClick())
     }
 }

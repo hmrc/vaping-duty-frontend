@@ -110,6 +110,7 @@
 
     @govukButton(
         ButtonViewModel(messages("viewIndividualReturn.goToBta"))
+            .preventingDoubleClick()
         .asLink(btaLink)
     )
 

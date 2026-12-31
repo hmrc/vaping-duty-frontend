@@ -31,6 +31,7 @@
   
     @govukButton(
         ButtonViewModel(messages("site.continue"))
+            .preventingDoubleClick()
             .asLink(vm.continue)
     )
 }

@@ -30,6 +30,7 @@
     <p class="govuk-body">
         @govukButton(
             ButtonViewModel(messages("site.startAgain"))
+                .preventingDoubleClick()
                 .asLink(btaLink)
         )
     </p>

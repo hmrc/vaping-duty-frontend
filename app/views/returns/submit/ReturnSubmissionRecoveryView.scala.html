@@ -42,6 +42,7 @@
 
     @govukButton(
         ButtonViewModel(messages("site.continue"))
+            .preventingDoubleClick()
             .asLink(s"${controllers.returns.submit.routes.TaskListController.onPageLoad().url}?period=${periodKey.value}")
     )
 }

@@ -47,6 +47,7 @@
 
     @govukButton(
         ButtonViewModel(messages("payments.payCentralAssessment.payNow"))
+            .preventingDoubleClick()
             .asLink(vm.payNowUrl)
     )
 }
